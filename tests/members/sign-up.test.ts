@@ -131,6 +131,17 @@ describe('the details', () => {
     expect(after.data).toEqual([{ name: 'Asta Prøvesen', phone: '+45 12 34 56 78' }])
   })
 
+  test.each(['12345678', '12.34.56.78', '(+45) 12-34-56-78', '0045 12345678'])(
+    'accept the phone number %s',
+    async (phone) => {
+      const person = await signedInWithoutDetails()
+
+      const { error } = await person.rpc('complete_sign_up', { ...details, phone })
+
+      expect(error).toBeNull()
+    },
+  )
+
   test.each([
     ['no name', { name: '' }, 'name_missing'],
     ['a name of only spaces', { name: ' \t\u00a0 ' }, 'name_missing'],

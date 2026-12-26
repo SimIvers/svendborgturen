@@ -34,7 +34,7 @@ export function EmailStep() {
 
 export function CodeStep() {
   const { email } = (useLocation().state ?? {}) as { email?: string }
-  const [again, setAgain] = useState<'sent' | Problem>()
+  const [newCode, setNewCode] = useState<'sending' | 'sent' | Problem>()
   if (!email) return <Navigate to="/opret-profil" replace />
 
   return (
@@ -45,7 +45,7 @@ export function CodeStep() {
       intro={text.signUp.code.intro(email)}
       submitLabel={text.continue}
       onSubmit={async ({ code = '' }) => {
-        setAgain(undefined)
+        setNewCode(undefined)
         const token = code.replace(/\s/g, '')
         if (!token) return { code: 'otp_expired' }
         // This also signs in someone who already has an account. They go straight to the app.
@@ -58,17 +58,18 @@ export function CodeStep() {
             type="button"
             className="text-button"
             onClick={async () => {
-              setAgain(undefined)
+              if (newCode === 'sending') return
+              setNewCode('sending')
               const { error } = await sendCode(email)
-              setAgain(error ? problemFrom(error) : 'sent')
+              setNewCode(error ? problemFrom(error) : 'sent')
             }}
           >
             {text.signUp.code.again}
           </button>
           <p role="status" className="help">
-            {again === 'sent' && text.signUp.code.sentAgain}
+            {newCode === 'sent' && text.signUp.code.sentAgain}
           </p>
-          {again && again !== 'sent' && <ProblemText problem={again} />}
+          {newCode && newCode !== 'sending' && newCode !== 'sent' && <ProblemText problem={newCode} />}
         </>
       }
     >
@@ -154,10 +155,10 @@ function DetailsStep({ onDone }: { onDone: () => Promise<void> }) {
         if (!adult) missing.adult = 'not_adult'
         if (Object.keys(missing).length) return missing
 
-        const { error } = await supabase.rpc('complete_sign_up', { name, phone, is_adult: true })
+        const { error, status } = await supabase.rpc('complete_sign_up', { name, phone, is_adult: true })
         // They may have finished on another phone, or the answer to the first try got lost.
         if (error && error.message !== 'already_a_member') {
-          const problem = problemFrom(error)
+          const problem = problemFrom({ ...error, status })
           return { [fieldOf[problem] ?? 'form']: problem }
         }
         await onDone()

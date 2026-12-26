@@ -3,6 +3,8 @@ import type { Problem } from './text'
 /** Checks a new password, and returns what is wrong with it. */
 export async function problemWithPassword(password: string): Promise<Problem | undefined> {
   if (password.length < 8) return 'weak_password'
+  // The sign-in service's limit. It counts bytes, and æ, ø and å take two each.
+  if (new TextEncoder().encode(password).length > 72) return 'password_too_long'
   try {
     if (await isLeaked(password)) return 'password_leaked'
   } catch {

@@ -92,6 +92,20 @@ test('a wrong email is explained before anything is sent', async ({ page }) => {
   await expectAccessible(page)
 })
 
+test('pressing "send a new code" twice does not show an error', async ({ page }) => {
+  const email = madeUpEmail()
+  await page.goto('/opret-profil')
+  await page.getByLabel('E-mail').fill(email)
+  await press(page, 'Send kode')
+  await codeFor(email)
+  await page.waitForTimeout(2100) // Longer than supabase/config.jsonc makes people wait.
+
+  await page.getByRole('button', { name: 'Send en ny kode' }).dblclick()
+
+  await expect(page.getByRole('status')).toHaveText('Vi har sendt en ny kode.')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
 test('a wrong code is refused, and a new one can be sent', async ({ page }) => {
   const email = madeUpEmail()
   await page.goto('/opret-profil')
@@ -144,6 +158,29 @@ test("a password that can't be checked is not accepted", async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Vi kan ikke tjekke adgangskoden lige nu')
 })
 
+test('a password that is too long for the sign-in service is explained', async ({ page }) => {
+  await leakedPasswords(page)
+  await confirmEmail(page)
+
+  await choosePassword(page, 'æ'.repeat(37))
+
+  await expect(page.getByRole('alert')).toHaveText('Adgangskoden er for lang. Vælg en kortere.')
+})
+
+test('losing the connection while giving details is explained', async ({ page }) => {
+  await leakedPasswords(page)
+  await confirmEmail(page)
+  await choosePassword(page)
+  await page.getByLabel('Navn').fill('Asta Prøvesen')
+  await page.getByLabel('Telefon').fill('12 34 56 78')
+  await page.getByLabel('Jeg er 18 år eller ældre').check()
+  await page.route('**/rest/v1/**', (route) => route.abort())
+
+  await press(page, 'Opret profil')
+
+  await expect(page.getByRole('alert')).toContainText('Vi kan ikke få forbindelse')
+})
+
 test('all details are required, and what was typed is kept', async ({ page }) => {
   await leakedPasswords(page)
   await confirmEmail(page)
@@ -154,7 +191,7 @@ test('all details are required, and what was typed is kept', async ({ page }) =>
 
   await expect(page.getByRole('alert')).toHaveText([
     'Skriv dit navn.',
-    'Skriv et telefonnummer med mindst 8 tal.',
+    'Skriv et telefonnummer med mindst 8 tal og uden bogstaver.',
     'Du skal være 18 år eller ældre for at være med.',
   ])
   await expect(page.getByLabel('Navn')).toBeFocused()
@@ -200,4 +237,34 @@ test('a member without a connection is told so and can try again', async ({ page
   await page.unroute('**/rest/v1/**')
   await press(page, 'Prøv igen')
   await expect(heading(page, 'Find ture')).toBeVisible()
+})
+
+test('a member who returns without a connection after hours away is not shown as signed out', async ({ page }) => {
+  await signInNewMember(page)
+  await page.route(/\/(rest|auth)\/v1\//, (route) => route.abort())
+  await page.clock.setFixedTime(Date.now() + 3 * 60 * 60 * 1000)
+
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('Vi kan ikke få forbindelse', { timeout: 10_000 })
+
+  await page.unroute(/\/(rest|auth)\/v1\//)
+  await page.clock.setFixedTime(Date.now())
+  await press(page, 'Prøv igen')
+  await expect(heading(page, 'Find ture')).toBeVisible()
+})
+
+test('a member whose sign-in is no longer valid comes to the front page', async ({ page }) => {
+  await signInNewMember(page)
+  await page.route('**/auth/v1/token*', (route) =>
+    route.fulfill({
+      status: 400,
+      headers: { 'access-control-allow-origin': '*' },
+      json: { code: 'refresh_token_not_found', message: 'Invalid Refresh Token: Refresh Token Not Found' },
+    }),
+  )
+  await page.clock.setFixedTime(Date.now() + 3 * 60 * 60 * 1000)
+
+  await page.reload()
+
+  await expect(heading(page, 'Kør sammen til toget')).toBeVisible()
 })

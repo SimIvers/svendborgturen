@@ -33,7 +33,7 @@ begin
     raise exception 'name_too_long';
   end if;
   -- No phone number in the world has more than 15 digits.
-  if tidy_phone is null or tidy_phone !~ '^\+?[0-9 ()-]+$' or digits not between 8 and 15 then
+  if tidy_phone is null or tidy_phone !~ '^[0-9 ()+.-]+$' or digits not between 8 and 15 then
     raise exception 'phone_invalid';
   end if;
   if is_adult is not true then

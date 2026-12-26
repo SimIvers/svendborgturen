@@ -13,9 +13,9 @@ Supabase handles codes and passwords. Its settings for a developer's computer ar
 | Checking codes, per internet address | 30 per 5 minutes | Stops someone from guessing a code |
 | Asking for codes, per internet address | 30 per 5 minutes | |
 | Signing in, per internet address | 150 per 5 minutes, at most 30 at once | Stops someone from guessing passwords |
-| Email texts "Confirm signup" and "Magic link" | Both `supabase/templates/code.html` | The same text, so the email doesn't tell whether an account exists |
+| Emails "Confirm signup" and "Magic link" | Both with the subject "Din kode til Svendborgturen" and the text in `supabase/templates/code.html` | The same text, so the email doesn't tell whether an account exists |
 
-The three limits per internet address are Supabase's defaults (read 26 December 2026 in [its documentation](https://supabase.com/docs/guides/auth/rate-limits)). **The copy on your computer doesn't apply them**, so no test covers them. Check them by hand on the test version: the 31st wrong code within five minutes must be refused with "too many requests" (429).
+The three limits per internet address are Supabase's defaults (read 26 December 2026 in [its documentation](https://supabase.com/docs/guides/auth/rate-limits)). **The copy on your computer doesn't apply them**, so no test covers them. Check them by hand on the test version: the 31st wrong code within five minutes must be refused with "too many requests" (429). No test covers that a code expires after an hour either, so try an old code there too.
 
 ## Leaked passwords
 
