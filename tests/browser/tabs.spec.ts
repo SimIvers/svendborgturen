@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test'
+import { expectAccessible } from './accessibility'
+
+test('the app opens on Find trips', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Find ture' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Find ture' })).toHaveAttribute('aria-current', 'page')
+})
+
+for (const label of ['Find ture', 'Mine ture', 'Min profil']) {
+  test(`the tab "${label}" opens, is the only one marked as active, and is accessible`, async ({ page }) => {
+    await page.goto('/')
+    const tabs = page.getByRole('navigation')
+
+    await tabs.getByRole('link', { name: label }).click()
+
+    await expect(page.getByRole('heading', { level: 1, name: label })).toBeVisible()
+    await expect(tabs.getByRole('link')).toHaveCount(3)
+    await expect(tabs.locator('[aria-current="page"]')).toHaveText([label])
+    await expectAccessible(page)
+  })
+}
+
+test("the phone's back button returns to the previous tab", async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Min profil' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Min profil' })).toBeVisible()
+
+  await page.goBack()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Find ture' })).toBeVisible()
+})
