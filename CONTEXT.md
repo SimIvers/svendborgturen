@@ -31,3 +31,15 @@ _Avoid_: Using "cancel" for a passenger giving up a seat, delete
 **Leave** (afmelde sig):
 A passenger gives up their booking, and the trip still runs.
 _Avoid_: Cancel, unbook
+
+**Delete an account** (slette sin konto):
+A member closes their own account. They may join again later.
+_Avoid_: Remove, deactivate
+
+**Remove a member** (fjerne et medlem):
+The person running the service closes someone else's account because of misuse. The same email can't join again.
+_Avoid_: Delete, ban, block
+
+**Contact details** (kontaktoplysninger):
+A member's phone number and email.
+_Avoid_: Profile
