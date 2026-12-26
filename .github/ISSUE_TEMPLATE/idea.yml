@@ -1,0 +1,18 @@
+name: Idé
+description: Foreslå noget nyt eller en forbedring
+labels: [enhancement, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Alt, du skriver her, kan ses af alle.** Skriv ikke telefonnumre, adresser eller andres navne.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Hvad kan forbedres?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Hvad kunne gøres bedre?
