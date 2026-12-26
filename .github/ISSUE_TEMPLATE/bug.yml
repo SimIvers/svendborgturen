@@ -1,0 +1,36 @@
+name: Fejl
+description: Noget i appen virker ikke, som det skal
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tak, fordi du hjælper. **Alt, du skriver her, kan ses af alle.** Skriv ikke telefonnumre, adresser eller andres navne, og tjek også billeder for dem.
+  - type: textarea
+    id: what
+    attributes:
+      label: Hvad skete der?
+      description: Skriv også, hvad du havde forventet.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Hvad gjorde du lige inden?
+      placeholder: |
+        1. Jeg åbnede Find ture
+        2. Jeg trykkede på ...
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: Hvornår skete det?
+      placeholder: I dag cirka kl. 7.15
+  - type: dropdown
+    id: phone
+    attributes:
+      label: Hvilken telefon bruger du?
+      options: [iPhone, Android, Andet]
+    validations:
+      required: true
