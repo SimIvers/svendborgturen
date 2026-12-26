@@ -22,27 +22,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       actions: read
     steps:
-      # Without these settings, GitHub would release to live without asking.
-      - name: Check that live needs approval, and that only main can be released
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check-release-settings.sh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          for version in test live; do
-            if ! settings=$(gh api "repos/$GITHUB_REPOSITORY/environments/$version"); then
-              echo "::error::The environment '$version' is missing. See docs/releases.md."
-              exit 1
-            fi
-            if ! jq -e '.deployment_branch_policy != null' <<<"$settings" >/dev/null; then
-              echo "::error::The environment '$version' can be used from any branch. Limit it to main, see docs/releases.md."
-              exit 1
-            fi
-          done
-          if ! jq -e 'any(.protection_rules[]; .type == "required_reviewers")' <<<"$settings" >/dev/null; then
-            echo "::error::The environment 'live' does not ask for approval. Turn on required reviewers, see docs/releases.md."
-            exit 1
-          fi
 
   test:
     name: Test version
@@ -54,11 +43,18 @@ jobs:
       url: ${{ steps.release.outputs.address }}
     # One at a time, so two merges close together can't update the database at once.
     concurrency: release-test
+    outputs:
+      database: ${{ steps.release.outputs.database }}
     steps:
-      - &checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
+      - &newest
+        name: Check that this is the newest change
+        run: |
+          newest=$(git ls-remote origin refs/heads/main | cut -f 1)
+          if [ "$newest" != "$GITHUB_SHA" ]; then
+            echo "::error::Something newer has been merged since. Use the newest release instead."
+            exit 1
+          fi
       - &node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -67,12 +63,12 @@ jobs:
         run: npm ci
       - id: release
         run: scripts/release.sh test
-        env: &keys
+        env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           DATABASE_ADDRESS: ${{ secrets.DATABASE_ADDRESS }}
           DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
 
   live:
     name: Live version
@@ -85,15 +81,15 @@ jobs:
       url: ${{ steps.release.outputs.address }}
     steps:
       - *checkout
-      - name: Check that this is the newest change
-        run: |
-          newest=$(git ls-remote origin refs/heads/main | cut -f 1)
-          if [ "$newest" != "$GITHUB_SHA" ]; then
-            echo "::error::Something newer has been merged since. Approve the newest release instead."
-            exit 1
-          fi
+      - *newest
       - *node
       - *install
       - id: release
         run: scripts/release.sh live
-        env: *keys
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DATABASE_ADDRESS: ${{ secrets.DATABASE_ADDRESS }}
+          DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          TEST_DATABASE: ${{ needs.test.outputs.database }}

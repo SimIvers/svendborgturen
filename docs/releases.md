@@ -31,8 +31,8 @@ The old app is back within a minute or two. Reload the page to see it. If GitHub
 Three things to know:
 
 - **Only the app goes back, not the database.** Nothing that members have saved is lost.
-- **Press it once.** Pressing it again goes back to the version you just left.
-- **The next release brings the newest code again.** Fix the mistake, or undo it with **Revert** on its pull request, before you approve another release.
+- **Press it once.** Pressing it again goes back to the version you just left. If the same faulty app comes back, choose an older version at Cloudflare as described above.
+- **The next release brings the newest code again.** Fix the mistake, or undo it with the **Revert** button on its pull request, before you approve another release.
 
 ### Rule for changing the database
 
@@ -58,7 +58,7 @@ They will be filled by the first release. They must exist first, so that each ke
 1. Open [Cloudflare](https://dash.cloudflare.com) and choose **Workers & Pages** (it may be under **Compute**).
 2. Press **Create**, choose the **Hello World** example, name it exactly `svendborgturen-test`, and press **Deploy**.
 3. Do the same again with the name `svendborgturen`.
-4. On the **Workers & Pages** page, find **Account ID** and copy it. You need it in step 3.
+4. On the **Workers & Pages** page, find **Account ID** and copy it. You need it in part 3 below. It is not a secret.
 
 ### 2. Make two places for keys at GitHub
 
@@ -75,21 +75,25 @@ Open [Actions variables](https://github.com/SimIvers/svendborgturen/settings/var
 
 ### 4. Add the keys for test, then for live
 
-Do this whole step twice: first for `test`, then for `live`. Keep the [environment](https://github.com/SimIvers/svendborgturen/settings/environments) open in one browser tab, and fetch the keys in another.
+A *secret* is a value that GitHub stores and never shows again. Do this whole part twice: first for `test`, then for `live`. Keep the [environment](https://github.com/SimIvers/svendborgturen/settings/environments) open in one browser tab, and fetch the keys in another.
 
-**From Cloudflare, one secret.** Open **Manage Account**, **Account API Tokens**, and press **Create Token**. Choose to start from scratch, set the scope to **Specified Workers**, choose only `svendborgturen-test` (the second time only `svendborgturen`), and choose the role **Editor**. Create it and copy it, because it is shown only once.
+**From Cloudflare, one secret.** This key (Cloudflare calls it a *token*) lets GitHub update one app and nothing else. Open **Manage Account**, **Account API Tokens**, and press **Create Token**. Choose to start from scratch, set the scope to **Specified Workers**, choose only `svendborgturen-test` (the second time only `svendborgturen`), and choose the role **Editor**. Create it and copy it, because it is shown only once.
 
 - **Add environment secret**: `CLOUDFLARE_API_TOKEN`
 
-**From Supabase, two secrets and one variable.** Open the project `svendborgturen-test` (the second time `svendborgturen-live`).
+**From Supabase, three secrets.** Open the project `svendborgturen-test` (the second time `svendborgturen-live`). You made both when you created the accounts.
 
-- Press **Connect** at the top, choose **Session pooler**, and copy the address. Leave `[YOUR-PASSWORD]` in it as it is.
+- Press **Connect** at the top, choose **Session pooler** (the kind of address that GitHub can reach), and copy the address. Leave `[YOUR-PASSWORD]` in it as it is.
   **Add environment secret**: `DATABASE_ADDRESS`
 - Take the database password from your password manager. If you don't have it, make a new one with **Reset database password** in the same window.
   **Add environment secret**: `DATABASE_PASSWORD`
-- Open **Project Settings**, **API Keys**, and copy the **Publishable key**. It is made to be public, so it is a variable and not a secret.
-  **Add environment variable**: `SUPABASE_PUBLISHABLE_KEY`
+- Open **Project Settings**, **API Keys**, and copy the **Publishable key**, which starts with `sb_publishable_`. Don't use the secret key on the same page.
+  **Add environment secret**: `SUPABASE_PUBLISHABLE_KEY`
 
-Each environment now has three secrets and one variable.
+Each environment now has four secrets.
 
-If a release fails at Cloudflare with "Authentication error" and code 10000, some users have solved it by also giving the key the permission **Workers Scripts: Read** for the account.
+### 5. Try the way back once
+
+After the first release, use **Go back to the previous version** on **test**. There is no older Svendborgturen yet, so the test address should show Cloudflare's "Hello World". Press it once more to get the app back.
+
+If a release fails at Cloudflare with "Authentication error" and code 10000, some users have solved it by editing the key at Cloudflare and adding a second permission, **Workers Scripts: Read**, for the whole account. It allows reading, not changing.

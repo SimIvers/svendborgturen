@@ -7,6 +7,7 @@ create table public.last_wake (
 alter table public.last_wake enable row level security;
 
 -- Anyone may call it, as the hosting doesn't sign in. It takes nothing, returns nothing and only sets this one time.
+-- It uses now() and not app_now(), because this is a real event and not a rule about time.
 create function public.stay_awake() returns void
 language sql volatile security definer
 set search_path = ''

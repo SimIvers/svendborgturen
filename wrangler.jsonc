@@ -1,8 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // How Cloudflare hosts the app. "test" and "live" are two separate copies.
-  // The release fills in each copy's own database address and key, see .github/workflows/release.yml.
-  "name": "svendborgturen",
+  // The release fills in each copy's own database address and key, see scripts/release.sh.
+  // This first name is never used. It is different so that nobody can release to live by accident.
+  "name": "svendborgturen-unused",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,

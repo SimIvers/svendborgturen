@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Which version should go back?
+        description: Which copy of the app should go back?
         type: choice
         options: [test, live]
 
@@ -16,15 +16,30 @@ env:
   DO_NOT_TRACK: 1
 
 jobs:
+  protections:
+    name: Release settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check-release-settings.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   go-back:
     name: Go back
+    needs: protections
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: ${{ inputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc

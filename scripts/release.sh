@@ -19,9 +19,21 @@ if [[ ! $DATABASE_ADDRESS =~ ^postgres(ql)?://postgres\.([a-z0-9]+):\[[^]]*\]@[^
   echo "::error::DATABASE_ADDRESS is not the Session pooler address with the password left out. See docs/releases.md."
   exit 1
 fi
-supabase_url="https://${BASH_REMATCH[2]}.supabase.co"
+project=${BASH_REMATCH[2]}
+supabase_url="https://$project.supabase.co"
+
+if [ "$version" = live ] && [ "$project" = "${TEST_DATABASE:?The name of the test database is needed}" ]; then
+  echo "::error::Live has been given the keys of the test database. See docs/releases.md."
+  exit 1
+fi
+if [[ $SUPABASE_PUBLISHABLE_KEY != sb_publishable_* ]]; then
+  echo "::error::SUPABASE_PUBLISHABLE_KEY must be the key that starts with sb_publishable_. Never use the secret key here."
+  exit 1
+fi
+
 password=$(jq -rn '$ENV.DATABASE_PASSWORD | @uri')
-echo "::add-mask::$password" # GitHub hides the password itself, but not this spelling of it.
+# GitHub hides the password itself in the log, but not this spelling of it. In this command, % is written %25.
+echo "::add-mask::${password//%/%25}"
 database="${DATABASE_ADDRESS/\[*\]/$password}?sslmode=require"
 
 echo "Updating the $version database"
@@ -48,7 +60,7 @@ for attempt in {1..12}; do
   # The header makes Cloudflare treat this as someone opening a page.
   if curl --fail --silent --max-time 10 --header 'Sec-Fetch-Mode: navigate' "$address/mine-ture" | cmp --silent - "dist/$version/index.html"; then
     echo "The $version version is updated: $address"
-    if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "address=$address" >>"$GITHUB_OUTPUT"; fi
+    if [ -n "${GITHUB_OUTPUT:-}" ]; then printf '%s\n' "address=$address" "database=$project" >>"$GITHUB_OUTPUT"; fi
     exit 0
   fi
   sleep 5
