@@ -50,6 +50,26 @@ h1 {
   padding: calc(20px + env(safe-area-inset-top)) 20px 32px;
 }
 
+/* Only in the test version. It stays at the top, so it can't be mistaken for the real app. */
+.test-version {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: calc(10px + env(safe-area-inset-top)) 20px 10px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.test-version strong {
+  margin-right: 6px;
+}
+
+.test-version + .screen {
+  padding-top: 20px;
+}
+
 .tabs {
   position: sticky;
   bottom: 0;
