@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { expectAccessible } from './accessibility'
+import { signInNewMember } from './people'
+
+test.beforeEach(async ({ page }) => {
+  await signInNewMember(page)
+})
 
 test('the app opens on Find trips', async ({ page }) => {
   await page.goto('/')

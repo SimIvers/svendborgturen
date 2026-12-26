@@ -7,4 +7,73 @@ export const text = {
     myTrips: 'Mine ture',
     myProfile: 'Min profil',
   },
+  back: 'Tilbage',
+  tryAgain: 'Prøv igen',
+  signIn: 'Log ind',
+  signOut: 'Log ud',
+  email: 'E-mail',
+  password: 'Adgangskode',
+  showPassword: 'Vis',
+  continue: 'Fortsæt',
+  welcome: {
+    from: 'Svendborg',
+    to: 'Nyborg',
+    title: 'Kør sammen til toget',
+    intro: 'Find en ledig plads, eller tag nogen med. Af og for pendlere.',
+    signUpFirst: 'Du skal have en profil for at se turene.',
+    signUp: 'Opret profil',
+  },
+  signUp: {
+    step: (step: number) => `Trin ${step} af 4`,
+    otherEmail: 'Brug en anden e-mail',
+    email: {
+      title: 'Hvad er din e-mail?',
+      intro: 'Vi sender en kode, så vi ved, at den er din.',
+      help: 'Vi bruger din e-mail til koder og vigtige beskeder om din konto. Når du kører en tur, kan dine passagerer se den. Når du booker en plads, kan chaufføren se den. Det kan ingen andre medlemmer.',
+      submit: 'Send kode',
+    },
+    code: {
+      title: 'Skriv koden',
+      intro: (email: string) => `Vi har sendt den til ${email}.`,
+      label: 'Kode',
+      help: 'Koden har 6 tal og virker i en time.',
+      again: 'Send en ny kode',
+      sentAgain: 'Vi har sendt en ny kode.',
+    },
+    password: {
+      title: 'Vælg en adgangskode',
+      intro: 'Den bruger du, næste gang du logger ind.',
+      help: 'Mindst 8 tegn.',
+    },
+    details: {
+      title: 'Fortæl, hvem du er',
+      name: 'Navn',
+      nameHelp:
+        'Alle medlemmer kan se dit navn på de ture, du kører. Når du booker en plads, ser kun chaufføren og de andre passagerer det.',
+      phone: 'Telefon',
+      phoneHelp:
+        'Så I kan ringe eller skrive til hinanden om turen. Når du kører, kan dine passagerer se nummeret. Når du booker en plads, kan chaufføren se det. Det kan ingen andre medlemmer.',
+      adult: 'Jeg er 18 år eller ældre',
+      submit: 'Opret profil',
+    },
+  },
+  /** What to tell people when something is refused. The names come from the sign-in service, the database and the app. */
+  problems: {
+    email_address_invalid: 'Skriv en rigtig e-mail, for eksempel navn@eksempel.dk.',
+    over_email_send_rate_limit: 'Vi kan ikke sende en kode lige nu. Vent et minut, og prøv igen.',
+    over_request_rate_limit: 'Der har været for mange forsøg. Vent fem minutter, og prøv igen.',
+    otp_expired: 'Koden er forkert eller for gammel. Prøv igen, eller få en ny.',
+    invalid_credentials: 'E-mail eller adgangskode er forkert.',
+    weak_password: 'Adgangskoden skal have mindst 8 tegn.',
+    password_leaked: 'Adgangskoden er kendt fra et læk på en anden hjemmeside. Vælg en anden.',
+    password_not_checked: 'Vi kan ikke tjekke adgangskoden lige nu. Prøv igen om lidt.',
+    name_missing: 'Skriv dit navn.',
+    name_too_long: 'Navnet må højst have 100 tegn.',
+    phone_invalid: 'Skriv et telefonnummer med mindst 8 tal.',
+    not_adult: 'Du skal være 18 år eller ældre for at være med.',
+    no_connection: 'Vi kan ikke få forbindelse. Tjek dit internet, og prøv igen.',
+    unknown: 'Noget gik galt. Prøv igen om lidt.',
+  },
 }
+
+export type Problem = keyof typeof text.problems

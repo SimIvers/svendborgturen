@@ -1,8 +1,8 @@
-import { createClient } from '@supabase/supabase-js'
-import { randomUUID } from 'node:crypto'
 import { afterEach, inject } from 'vitest'
+import { emailedCode } from '../emails'
+import * as madeUp from '../made-up-people'
 
-const { url, publicKey, secretKey } = inject('database')
+const database = inject('database')
 
 let testTime: string | undefined
 
@@ -18,9 +18,9 @@ afterEach(() => {
   testTime = undefined
 })
 
-function connect(key: string) {
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
+/** Someone who has not signed in. */
+export function visitor() {
+  return madeUp.connect(database, database.publicKey, {
     global: {
       fetch: (input, init) => {
         const headers = new Headers(init?.headers)
@@ -31,20 +31,18 @@ function connect(key: string) {
   })
 }
 
-/** Someone who has not signed in. */
-export function visitor() {
-  return connect(publicKey)
+/** The newest code emailed to an address, once this many have been sent. */
+export const codeFor = (email: string, count = 1) => emailedCode(database, email, count)
+
+async function signedIn(login: { email: string; password: string }) {
+  const person = visitor()
+  const { error } = await person.auth.signInWithPassword(login)
+  if (error) throw error
+  return person
 }
+
+/** A new made-up person who is signed in, but has not given their details yet. */
+export const signedInWithoutDetails = async () => signedIn(await madeUp.createAccount(database))
 
 /** A new made-up member, signed in the same way as in the app. */
-export async function signedInMember() {
-  const login = { email: `${randomUUID()}@example.com`, password: randomUUID() }
-
-  const created = await connect(secretKey).auth.admin.createUser({ ...login, email_confirm: true })
-  if (created.error) throw created.error
-
-  const member = connect(publicKey)
-  const signedIn = await member.auth.signInWithPassword(login)
-  if (signedIn.error) throw signedIn.error
-  return member
-}
+export const signedInMember = async () => signedIn(await madeUp.createMember(database))

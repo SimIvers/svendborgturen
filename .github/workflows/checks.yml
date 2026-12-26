@@ -57,6 +57,7 @@ jobs:
       - *node
       - *install
       - run: npx playwright install --with-deps chromium
+      - run: npm run db:start
       - run: npm run test:browser
 
   secrets:

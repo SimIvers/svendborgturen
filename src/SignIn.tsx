@@ -1,0 +1,23 @@
+import { Field, Form, PasswordField } from './Form'
+import { problemFrom } from './problems'
+import { supabase } from './supabase'
+import { text } from './text'
+
+export function SignIn() {
+  return (
+    <Form
+      title={text.signIn}
+      back="/"
+      submitLabel={text.signIn}
+      onSubmit={async ({ email = '', password = '' }) => {
+        // An empty field can't be right either, and gets the same answer.
+        if (!email.trim() || !password) return { form: 'invalid_credentials' }
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+        if (error) return { form: problemFrom(error) }
+      }}
+    >
+      <Field name="email" label={text.email} type="email" autoComplete="username" />
+      <PasswordField name="password" label={text.password} autoComplete="current-password" />
+    </Form>
+  )
+}

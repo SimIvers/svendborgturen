@@ -1,0 +1,29 @@
+import { Link } from 'react-router'
+import { text } from './text'
+
+/** What everyone sees until they sign in. */
+export function Welcome() {
+  return (
+    <main className="screen welcome">
+      <title>{text.appName}</title>
+      <p className="name">{text.appName}</p>
+      <div className="route" aria-hidden="true">
+        <span>{text.welcome.from}</span>
+        <span>{text.welcome.to}</span>
+      </div>
+      <div className="intro">
+        <h1>{text.welcome.title}</h1>
+        <p>{text.welcome.intro}</p>
+        <p>{text.welcome.signUpFirst}</p>
+      </div>
+      <div className="actions">
+        <Link to="/opret-profil" className="button">
+          {text.welcome.signUp}
+        </Link>
+        <Link to="/log-ind" className="button secondary">
+          {text.signIn}
+        </Link>
+      </div>
+    </main>
+  )
+}

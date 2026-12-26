@@ -1,0 +1,203 @@
+import { expect, test, type Page } from '@playwright/test'
+import { createHash } from 'node:crypto'
+import { madeUpEmail } from '../emails'
+import { expectAccessible } from './accessibility'
+import { codeFor, leakedPasswords, signIn, signInNewMember } from './people'
+
+const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
+const press = (page: Page, name: string) => page.getByRole('button', { name }).click()
+
+/** Goes from the front page to the step where a password is chosen. */
+async function confirmEmail(page: Page, email = madeUpEmail()) {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Opret profil' }).click()
+  await page.getByLabel('E-mail').fill(email)
+  await press(page, 'Send kode')
+  await page.getByLabel('Kode').fill(await codeFor(email))
+  await press(page, 'Fortsæt')
+  await expect(heading(page, 'Vælg en adgangskode')).toBeVisible()
+  return email
+}
+
+async function choosePassword(page: Page, password = 'k7-Fjord-sejler') {
+  await page.getByLabel('Adgangskode').fill(password)
+  await press(page, 'Fortsæt')
+}
+
+test('a visitor signs up, stays signed in, signs out and signs in again', async ({ page }) => {
+  await leakedPasswords(page)
+  const email = madeUpEmail()
+  const password = 'k7-Fjord-sejler'
+
+  await page.goto('/')
+  await expect(heading(page, 'Kør sammen til toget')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('link', { name: 'Opret profil' }).click()
+
+  await expect(heading(page, 'Hvad er din e-mail?')).toBeVisible()
+  await expect(page.getByText('kan dine passagerer se den')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByLabel('E-mail').fill(email)
+  await press(page, 'Send kode')
+
+  await expect(heading(page, 'Skriv koden')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByLabel('Kode').fill(await codeFor(email))
+  await press(page, 'Fortsæt')
+
+  await expect(heading(page, 'Vælg en adgangskode')).toBeVisible()
+  await expectAccessible(page)
+  await choosePassword(page, password)
+
+  await expect(heading(page, 'Fortæl, hvem du er')).toBeVisible()
+  await expect(page.getByText('kan dine passagerer se nummeret')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByLabel('Navn').fill('Asta Prøvesen')
+  await page.getByLabel('Telefon').fill('12 34 56 78')
+  await page.getByLabel('Jeg er 18 år eller ældre').check()
+  await press(page, 'Opret profil')
+
+  await expect(heading(page, 'Find ture')).toBeVisible()
+  await page.reload()
+  await expect(heading(page, 'Find ture')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Min profil' }).click()
+  await press(page, 'Log ud')
+  await expect(heading(page, 'Kør sammen til toget')).toBeVisible()
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+
+  await page.getByRole('link', { name: 'Log ind' }).click()
+  await expect(heading(page, 'Log ind')).toBeVisible()
+  await expectAccessible(page)
+  await signIn(page, { email, password })
+  await expect(heading(page, 'Find ture')).toBeVisible()
+})
+
+test('a visitor sees the front page whichever address they open', async ({ page }) => {
+  await page.goto('/mine-ture')
+
+  await expect(heading(page, 'Kør sammen til toget')).toBeVisible()
+  await expect(page.getByText('Du skal have en profil for at se turene')).toBeVisible()
+})
+
+test('a wrong email is explained before anything is sent', async ({ page }) => {
+  await page.goto('/opret-profil')
+
+  await page.getByLabel('E-mail').fill('asta')
+  await press(page, 'Send kode')
+
+  await expect(page.getByRole('alert')).toHaveText('Skriv en rigtig e-mail, for eksempel navn@eksempel.dk.')
+  await expect(page.getByLabel('E-mail')).toBeFocused()
+  await expect(page.getByLabel('E-mail')).toHaveValue('asta')
+  await expectAccessible(page)
+})
+
+test('a wrong code is refused, and a new one can be sent', async ({ page }) => {
+  const email = madeUpEmail()
+  await page.goto('/opret-profil')
+  await page.getByLabel('E-mail').fill(email)
+  await press(page, 'Send kode')
+  const first = await codeFor(email)
+
+  await page.getByLabel('Kode').fill(first === '123456' ? '654321' : '123456')
+  await press(page, 'Fortsæt')
+  await expect(page.getByRole('alert')).toHaveText('Koden er forkert eller for gammel. Prøv igen, eller få en ny.')
+
+  await expect(async () => {
+    await press(page, 'Send en ny kode')
+    await expect(page.getByRole('status')).toHaveText('Vi har sendt en ny kode.', { timeout: 500 })
+  }).toPass()
+  await page.getByLabel('Kode').fill(await codeFor(email, 2))
+  await press(page, 'Fortsæt')
+
+  await expect(heading(page, 'Vælg en adgangskode')).toBeVisible()
+})
+
+test('a leaked password is refused, and the password is not sent to the list', async ({ page }) => {
+  const leaked = 'sommer2024'
+  const sent = await leakedPasswords(page, [leaked])
+  await confirmEmail(page)
+
+  await choosePassword(page, 'kort')
+  await expect(page.getByRole('alert')).toHaveText('Adgangskoden skal have mindst 8 tegn.')
+  expect(sent).toEqual([])
+
+  await choosePassword(page, leaked)
+  await expect(page.getByRole('alert')).toContainText('Adgangskoden er kendt fra et læk')
+
+  const hash = createHash('sha1').update(leaked).digest('hex').toUpperCase()
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).toContain(`/range/${hash.slice(0, 5)}`)
+  expect(sent[0]).not.toContain(leaked)
+  expect(sent[0]!.toUpperCase()).not.toContain(hash.slice(5))
+
+  await choosePassword(page, 'k7-Fjord-sejler')
+  await expect(heading(page, 'Fortæl, hvem du er')).toBeVisible()
+})
+
+test("a password that can't be checked is not accepted", async ({ page }) => {
+  await page.route('https://api.pwnedpasswords.com/**', (route) => route.abort())
+  await confirmEmail(page)
+
+  await choosePassword(page)
+
+  await expect(page.getByRole('alert')).toContainText('Vi kan ikke tjekke adgangskoden lige nu')
+})
+
+test('all details are required, and what was typed is kept', async ({ page }) => {
+  await leakedPasswords(page)
+  await confirmEmail(page)
+  await choosePassword(page)
+  await page.getByLabel('Telefon').fill('1234567')
+
+  await press(page, 'Opret profil')
+
+  await expect(page.getByRole('alert')).toHaveText([
+    'Skriv dit navn.',
+    'Skriv et telefonnummer med mindst 8 tal.',
+    'Du skal være 18 år eller ældre for at være med.',
+  ])
+  await expect(page.getByLabel('Navn')).toBeFocused()
+  await expect(page.getByLabel('Telefon')).toHaveValue('1234567')
+  await expectAccessible(page)
+})
+
+test('someone who stops halfway continues where they need to', async ({ page }) => {
+  await leakedPasswords(page)
+  await confirmEmail(page)
+  await choosePassword(page)
+  await expect(heading(page, 'Fortæl, hvem du er')).toBeVisible()
+
+  await page.reload()
+
+  await expect(heading(page, 'Vælg en adgangskode')).toBeVisible()
+  await choosePassword(page)
+  await expect(heading(page, 'Fortæl, hvem du er')).toBeVisible()
+
+  await press(page, 'Brug en anden e-mail')
+  await expect(heading(page, 'Hvad er din e-mail?')).toBeVisible()
+})
+
+test('a wrong password is refused without saying which part was wrong', async ({ page }) => {
+  const { email } = await signInNewMember(page)
+  await page.getByRole('link', { name: 'Min profil' }).click()
+  await press(page, 'Log ud')
+  await page.getByRole('link', { name: 'Log ind' }).click()
+
+  await signIn(page, { email, password: 'ikke-den-rigtige' })
+
+  await expect(page.getByRole('alert')).toHaveText('E-mail eller adgangskode er forkert.')
+})
+
+test('a member without a connection is told so and can try again', async ({ page }) => {
+  await signInNewMember(page)
+  await page.route('**/rest/v1/**', (route) => route.abort())
+
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('Vi kan ikke få forbindelse')
+  await expectAccessible(page)
+
+  await page.unroute('**/rest/v1/**')
+  await press(page, 'Prøv igen')
+  await expect(heading(page, 'Find ture')).toBeVisible()
+})
