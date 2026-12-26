@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Tak, fordi du hjælper. **Alt, du skriver her, kan ses af alle.** Skriv ikke telefonnumre, adresser eller andres navne, og tjek også billeder for dem.
+        Tak, fordi du hjælper. **Alt, du skriver her, kan ses af alle.** Skriv ikke telefonnumre, adresser eller andres navne.
   - type: textarea
     id: what
     attributes:
