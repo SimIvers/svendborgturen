@@ -15,4 +15,4 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: Hvad kunne gøre det bedre?
+      label: Hvad kunne gøres bedre?
