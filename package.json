@@ -4,7 +4,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.22"
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^6.0.0",

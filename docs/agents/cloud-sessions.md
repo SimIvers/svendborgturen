@@ -13,4 +13,4 @@ export SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io
 export CHROMIUM_PATH=/opt/pw-browsers/chromium
 ```
 
-After that, the commands in `README.md` work as written.
+After that, the other commands in `README.md` work as written.

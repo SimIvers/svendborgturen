@@ -14,7 +14,7 @@ Open an [issue](https://github.com/SimIvers/svendborgturen/issues/new/choose). I
 
 You need two free programs first:
 
-- [Node.js](https://nodejs.org), version 22.12 or newer. It runs the app's tools.
+- [Node.js](https://nodejs.org), version 22.22 or newer. It runs the app's tools.
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/). It runs a small copy of the database on your computer. It has to be open before you start the database.
 
 Then open a terminal (the window where you type commands) in the project's folder:

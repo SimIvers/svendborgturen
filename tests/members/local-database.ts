@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import type { TestProject } from 'vitest/node'
 
 declare module 'vitest' {
@@ -12,7 +12,7 @@ export default function setup(project: TestProject) {
   let status: Record<string, string>
   try {
     status = JSON.parse(
-      execFileSync('npx', ['supabase', 'status', '--output', 'json'], {
+      execSync('npx supabase status --output json', {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       }),
