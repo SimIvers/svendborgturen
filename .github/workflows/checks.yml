@@ -45,6 +45,10 @@ jobs:
       - *checkout
       - *node
       - *install
+      # GitHub's computer sometimes gives one of the database's network ports to another program first,
+      # and then the database can't start. This keeps those ports free.
+      - &ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: npm run db:start
       - run: npm run test:members
 
@@ -57,6 +61,7 @@ jobs:
       - *node
       - *install
       - run: npx playwright install --with-deps chromium
+      - *ports
       - run: npm run db:start
       - run: npm run test:browser
 
