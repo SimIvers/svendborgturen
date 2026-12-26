@@ -1,0 +1,92 @@
+:root {
+  --ground: #f2f5f4;
+  --surface: #ffffff;
+  --ink: #17211f;
+  --muted: #53605c;
+  --line: #d8dfdc;
+  --accent: #17494d;
+
+  color-scheme: light;
+  font-family: 'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* The app is made for phones. On a wider screen it stays phone-wide in the middle. */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.screen {
+  flex: 1;
+  padding: calc(20px + env(safe-area-inset-top)) 20px 32px;
+}
+
+.tabs {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  padding: 0 8px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab[aria-current='page'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* A line as well as a colour, so the active tab is clear to people who can't tell the colours apart. */
+.tab[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  width: 40px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+}

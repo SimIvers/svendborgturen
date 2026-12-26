@@ -1,0 +1,24 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Settings for the database on a developer's own computer and in the automatic checks.
+  // Anything not listed here has its default: https://supabase.com/docs/guides/local-development/cli/config
+  "project_id": "svendborgturen",
+
+  "db": {
+    "major_version": 17,
+    // Lets tests set the clock. Read the warning in the file before using it anywhere else.
+    "seed": { "enabled": true, "sql_paths": ["./local/test-clock.sql"] }
+  },
+
+  "auth": {
+    // Tests sign in many made-up members in a short time. This limit is for this computer only.
+    "rate_limit": { "sign_in_sign_ups": 10000 }
+  },
+
+  // Parts of Supabase that the app doesn't use.
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}

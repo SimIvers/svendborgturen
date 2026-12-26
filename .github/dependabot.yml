@@ -1,0 +1,25 @@
+# Proposes updates to the components we use, as pull requests that go through the same checks.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week, so that a broken or harmful release has usually been found by others first.
+    # Security updates don't wait.
+    cooldown:
+      default-days: 7
+    # Small updates come together in one pull request. Big ones come on their own.
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

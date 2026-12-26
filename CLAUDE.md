@@ -23,3 +23,7 @@ The five default triage labels, plus `urgent`. See `docs/agents/triage-labels.md
 ### Domain docs
 
 Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Cloud sessions
+
+Before running tests in a cloud container, see `docs/agents/cloud-sessions.md`.

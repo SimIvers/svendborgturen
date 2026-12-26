@@ -4,11 +4,76 @@ A free community app for sharing car rides between Svendborg and Nyborg station.
 
 Many people in Svendborg drive about 40 minutes to Nyborg to catch the train to Copenhagen. Svendborgturen will let drivers post their trips and let others book a free seat. It is not commercial and never handles money.
 
-**Status:** being planned. There is no app to use yet.
+**Status:** being built. The app opens and has three empty tabs, but there is nothing to use yet.
 
 ## Report a bug or suggest an idea
 
 Open an [issue](https://github.com/SimIvers/svendborgturen/issues/new/choose). Issues are public, so please leave out phone numbers, addresses and other people's names.
+
+## Run the app on your computer
+
+You need two free programs first:
+
+- [Node.js](https://nodejs.org), version 22.22 or newer. It runs the app's tools.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/). It runs a small copy of the database on your computer. It has to be open before you start the database.
+
+Then open a terminal (the window where you type commands) in the project's folder:
+
+```bash
+npm install     # download the components the app is built from
+npm run dev     # start the app
+```
+
+Open the address it shows, usually <http://localhost:5173>. Press Ctrl+C in the terminal to stop.
+
+The tabs don't use the database yet, so you only need Docker for the tests.
+
+## Run the tests
+
+There are two kinds, and each has an example to copy:
+
+- **Member tests** sign in as made-up members and check what they can and can't do in a real database. Example: `tests/members/clock.test.ts`.
+- **Browser tests** open the whole app at phone size and press the buttons. They also check that each screen works for people with poor eyesight or a screen reader. Example: `tests/browser/tabs.spec.ts`.
+
+The first time, download the browser that the tests use:
+
+```bash
+npx playwright install chromium
+```
+
+Then:
+
+```bash
+npm run db:start       # start the database (slow the first time)
+npm test               # run both kinds of test
+npm run typecheck      # check that the pieces of code fit together
+npm run db:stop        # stop the database when you are done
+```
+
+You can run one kind with `npm run test:members` or `npm run test:browser`. After changing or downloading something in the `supabase` folder, run `npm run db:reset` to rebuild the database. This deletes what is in the copy on your computer, and nothing else.
+
+### Setting the clock in a test
+
+Many rules depend on the time, so tests can choose it.
+
+- In a member test, call `setClock('2027-01-15T07:30:00+01:00')`. For this to work, database rules must ask `app_now()` for the time, never `now()`.
+- In a browser test, use Playwright's `page.clock.setFixedTime(...)`.
+
+The database only accepts a chosen time on your computer and in the automatic checks, never in the real app.
+
+## Automatic checks
+
+GitHub runs these on every pull request, and shows a red cross if one fails:
+
+| Check | What it looks for |
+|---|---|
+| Type check | Pieces of code that don't fit together |
+| Member tests | A rule in the database that no longer works |
+| Browser tests | A screen that no longer works or is hard to use |
+| Secret scan | Passwords or keys published by mistake |
+| Component scan | Components with a known serious security problem |
+
+Once a week, Dependabot (GitHub's update helper) opens pull requests with newer versions of the components.
 
 ## How changes are made
 
