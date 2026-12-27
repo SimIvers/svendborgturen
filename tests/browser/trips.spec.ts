@@ -198,6 +198,26 @@ test('the calendar and the lists fit on a very small phone', async ({ page }) =>
   expect(await calendar(page).evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)).toBe(0)
 })
 
+test('a town is never split in the middle of a word, on a very small phone or with large text', async ({ page }) => {
+  const name = madeUpName()
+  await postTrips(name, now, [{ day: '2026-03-04', departure: '06:45' }])
+  await signInNewMember(page)
+  const town = card(page, name).getByText('5700 Svendborg', { exact: true })
+  const lines = () =>
+    town.evaluate((element) => {
+      const range = document.createRange()
+      range.setStart(element.firstChild!, '5700 '.length)
+      range.setEnd(element.firstChild!, '5700 Svendborg'.length)
+      return range.getClientRects().length
+    })
+
+  await page.setViewportSize({ width: 320, height: 568 })
+  expect(await lines()).toBe(1)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addStyleTag({ content: 'html { font-size: 150% }' })
+  expect(await lines()).toBe(1)
+})
+
 test('the calendar opens on this month, starts today and can be closed without choosing', async ({ page }) => {
   await signInNewMember(page)
   await openOffer(page)
@@ -264,6 +284,31 @@ test('Find trips says so when there are none', async ({ page }) => {
   await page.getByRole('link', { name: 'Mine ture' }).click()
   await expect(page.getByText('Du har ikke tilbudt nogen ture.')).toBeVisible()
 })
+
+for (const { tab, view } of [
+  { tab: 'Find ture', view: 'upcoming_trips' },
+  { tab: 'Mine ture', view: 'trips_i_drive' },
+]) {
+  test(`${tab} shows that trips are on their way while they are being fetched`, async ({ page }) => {
+    await signInNewMember(page)
+    await page.getByRole('link', { name: 'Min profil' }).click()
+    let answer = () => {}
+    const slow = new Promise<void>((resolve) => (answer = resolve))
+    await page.route(`**/rest/v1/${view}?**`, async (route) => {
+      await slow
+      await route.fallback()
+    })
+    await page.getByRole('link', { name: tab }).click()
+
+    await expect(page.getByTestId('loading-trips')).toBeVisible()
+    await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'true')
+    await expectAccessible(page)
+
+    answer()
+    await expect(page.getByTestId('loading-trips')).toHaveCount(0)
+    await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'false')
+  })
+}
 
 test('trips that can’t be fetched are explained, and the member can try again', async ({ page }) => {
   await signInNewMember(page)

@@ -8,7 +8,7 @@ import { AlertsOffer, LastStep } from './NotificationParts'
 import { text } from './text'
 import { dayName, dayOf, dayTitle } from './time'
 import { NewsList, useNews } from './TripNews'
-import { DirectionChoice, Driver, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
+import { DirectionChoice, Driver, LoadingTrips, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
 import { useTrips, type Direction, type UpcomingTrip } from './trips'
 import { useNotifications } from './useNotifications'
 
@@ -69,6 +69,7 @@ export function FindTrips() {
       )}
       <LastStep notifications={notifications} />
       {problem && <LoadProblem problem={problem} onRetry={load} />}
+      {!trips && !problem && <LoadingTrips />}
       {shown.map(([day, trips]) => (
         <Day key={day} title={dayTitle(day)} trips={trips} target={target} onBook={setBooking} />
       ))}
@@ -148,23 +149,30 @@ function TripCard({ trip, isTarget, onBook }: TripCardProps) {
   const isFull = !isOn && trip.seats_left === 0
   return (
     <article ref={card} tabIndex={-1} className={`trip${isFull ? ' full' : ''}${isTarget ? ' target' : ''}`}>
+      {isFull && (
+        <div className="trip-top">
+          <Seats count={trip.seats_left} />
+          <p className="mark">{text.trip.full}</p>
+        </div>
+      )}
       <Stops trip={trip} place={`${trip.street}, ${trip.town}`} />
       <Driver name={trip.driver_name} />
-      <div className="trip-bottom">
-        <Seats count={trip.seats_left} />
-        {isOn && (
-          <Link to="/mine-ture" className="button secondary small">
-            {trip.is_mine ? <WheelIcon /> : <CheckIcon />}
-            {trip.is_mine ? text.trip.mine : text.trip.booked}
-          </Link>
-        )}
-        {isFull && <p className="full-mark">{text.trip.full}</p>}
-        {!isOn && !isFull && (
-          <button type="button" className="button small" onClick={onBook}>
-            {text.trip.book}
-          </button>
-        )}
-      </div>
+      {!isFull && (
+        <div className="trip-bottom">
+          <Seats count={trip.seats_left} />
+          {isOn && (
+            <Link to="/mine-ture" className="button secondary small">
+              {trip.is_mine ? <WheelIcon /> : <CheckIcon />}
+              {trip.is_mine ? text.trip.mine : text.trip.booked}
+            </Link>
+          )}
+          {!isOn && (
+            <button type="button" className="button small" onClick={onBook}>
+              {text.trip.book}
+            </button>
+          )}
+        </div>
+      )}
     </article>
   )
 }

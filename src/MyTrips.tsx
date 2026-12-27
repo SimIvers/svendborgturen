@@ -10,7 +10,7 @@ import { text } from './text'
 import { dayName, dayOf, dayTitle, hasDeparted, timeOf } from './time'
 import { NotificationRisk } from './NotificationParts'
 import { NewsList, useNews, useNewsToRead } from './TripNews'
-import { Contact, MapLink, NoTrips, Seats, Stops, TellYourself, TripsTitle } from './TripParts'
+import { Contact, LoadingTrips, MapLink, NoTrips, Seats, Stops, TellYourself, TripsTitle } from './TripParts'
 import { driverOf, useTrips, type CancelledTrip, type Person, type Trip, type TripIDrive, type TripIJoined } from './trips'
 import { useNotifications } from './useNotifications'
 
@@ -99,6 +99,7 @@ export function MyTrips() {
         />
       )}
       {problem && <LoadProblem problem={problem} onRetry={loadAll} />}
+      {!canShow(driving.trips) && !canShow(joined.trips) && !problem && <LoadingTrips />}
       {driving.trips && canShow(driving.trips) && (
         <Section id="driving" icon={<WheelIcon />} title={text.myTrips.driving} empty={text.myTrips.notDriving}>
           {inOrder([
@@ -209,7 +210,7 @@ function CancelledCard({ trip }: { trip: CancelledTrip }) {
     <article className="trip cancelled">
       <div className="trip-top">
         <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
-        <p className="cancelled-mark">{text.cancelledTrip.mark}</p>
+        <p className="mark">{text.cancelledTrip.mark}</p>
       </div>
       <Stops trip={trip} place={addressText(trip)} />
       {message && (
