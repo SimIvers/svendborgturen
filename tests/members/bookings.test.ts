@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { address } from '../made-up-people'
 import { setClock, signedInMember, signedInWithoutDetails, visitor } from './people'
-import { book, drives, find, joined, memberWithContactDetails, post, postedTrip, type Person } from './trips'
+import { book, change, drives, find, joined, memberWithContactDetails, post, postedTrip, type Person } from './trips'
 
 const seatsLeft = async (person: Person, driver: string) => (await find(person, driver)).data![0].seats_left
 
@@ -77,6 +77,45 @@ describe('booking a seat', () => {
 
     expect((await book(person, id)).error?.message).toBe('not_a_member')
     expect((await book(visitor(), id)).error?.code).toBe('42501')
+  })
+})
+
+describe('booking a trip that the driver has just changed', () => {
+  /** What the member was looking at when they pressed the button. */
+  const seen = async (person: Person, driver: string) => {
+    const { departs_at, street, town } = (await find(person, driver)).data![0]
+    return { seen_departs_at: departs_at, seen_street: street, seen_town: town }
+  }
+
+  test.each([
+    ['another time', { departure: '07:45' }],
+    ['another day', { day: '2027-01-05' }],
+    ['another street', { street: 'Prøvegade' }],
+    ['another town', { town: '5762 Vester Skerninge' }],
+  ])('is refused when it has %s, until the member has seen it', async (_, changes) => {
+    const [{ id, name, driver }, passenger] = await Promise.all([postedTrip(), signedInMember()])
+    const before = await seen(passenger, name)
+    expect((await change(driver, id, changes)).error).toBeNull()
+
+    expect((await book(passenger, id, before)).error?.message).toBe('trip_changed')
+    expect((await joined(passenger)).data).toEqual([])
+
+    expect((await book(passenger, id, await seen(passenger, name))).error).toBeNull()
+    expect((await joined(passenger)).data).toMatchObject([{ id }])
+  })
+
+  test('goes through when only the seats or the house number are different', async () => {
+    const [{ id, name, driver }, passenger] = await Promise.all([postedTrip(), signedInMember()])
+    const before = await seen(passenger, name)
+    expect((await change(driver, id, { seats: 5, house_number: '99' })).error).toBeNull()
+
+    expect((await book(passenger, id, before)).error).toBeNull()
+  })
+
+  test('still works from the previous version of the app, which does not say what the member saw', async () => {
+    const [{ id }, passenger] = await Promise.all([postedTrip(), signedInMember()])
+
+    expect((await book(passenger, id, { will_contact_driver: false })).error).toBeNull()
   })
 })
 
