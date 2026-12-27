@@ -4,8 +4,9 @@ import type { Notice, Phone } from '../push'
 import { database } from './people'
 
 /**
- * Stands in for the every-minute run at Cloudflare: runs the real program once, at this time, and returns what these
- * phones were sent. No request ever leaves this computer.
+ * Stands in for the every-minute run at Cloudflare: runs the real program at this time, and returns what these phones
+ * were sent. It sends a limited number of messages in each run, and those of other tests may be first in line, so it
+ * runs until there are no more. No request ever leaves this computer.
  */
 export async function runProgram(time: string, phones: Phone[]): Promise<Notice[][]> {
   const { url, publicKey, secretKey } = database()
@@ -18,10 +19,12 @@ export async function runProgram(time: string, phones: Phone[]): Promise<Notice[
   if (found.error) throw found.error
   const ours = new Set(found.data.map(({ id }) => id))
 
+  let sent = 0
   const realFetch = globalThis.fetch
   globalThis.fetch = async (input, init = {}) => {
     const address = String(input)
     if (!address.startsWith(url)) {
+      sent++
       const index = phones.findIndex(({ connection }) => connection.endpoint === address)
       if (index >= 0) received[index]!.push(phones[index]!.read(Buffer.from(init.body as Uint8Array)))
       return new Response(null, { status: 201 })
@@ -41,7 +44,10 @@ export async function runProgram(time: string, phones: Phone[]): Promise<Notice[
       VERSION: 'live',
       ...JSON.parse(process.env.TEST_SENDER_KEYS!),
     }
-    await worker.scheduled({ cron: '* * * * *', scheduledTime: Date.parse(time) }, settings)
+    do {
+      sent = 0
+      await worker.scheduled({ cron: '* * * * *', scheduledTime: Date.parse(time) }, settings)
+    } while (sent)
   } finally {
     globalThis.fetch = realFetch
   }
