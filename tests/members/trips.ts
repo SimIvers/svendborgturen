@@ -1,4 +1,5 @@
-import { address, madeUpName } from '../made-up-people'
+import { inject } from 'vitest'
+import { address, connect, madeUpName } from '../made-up-people'
 import { signedInMember } from './people'
 
 export type Person = Awaited<ReturnType<typeof signedInMember>>
@@ -14,6 +15,15 @@ export const find = (person: Person, driver: string) =>
 export const drives = (person: Person) => person.from('trips_i_drive').select().order('departs_at')
 
 export const book = (person: Person, trip_id: string, changes: object = {}) => person.rpc('book_seat', { trip_id, ...changes })
+
+export const leave = (person: Person, trip_id: string, message?: string | null) =>
+  person.rpc('leave_trip', { trip_id, message })
+
+export const cancel = (person: Person, trip_id: string, message?: string | null) =>
+  person.rpc('cancel_trip', { trip_id, message })
+
+/** The cancelled trips that this person drives or was a passenger on, soonest first. */
+export const cancelled = (person: Person) => person.from('cancelled_trips').select().order('departs_at')
 
 /** The trips that this person is a passenger on, soonest first. */
 export const joined = (person: Person) => person.from('trips_i_joined').select().order('departs_at')
@@ -36,4 +46,24 @@ export async function memberWithContactDetails(phone: string) {
   if (error) throw error
   const { data } = await person.auth.getUser()
   return { person, name, phone, email: data.user!.email! }
+}
+
+/** What is saved for the notifications about a trip. Members can't read it, so this uses the owner's key. */
+export async function savedNews(trip_id: string) {
+  const database = inject('database')
+  const { data, error } = await connect(database, database.secretKey)
+    .from('trip_news')
+    .select('kind, message')
+    .eq('trip_id', trip_id)
+    .order('id')
+  if (error) throw error
+  return data
+}
+
+/** A trip with one passenger. */
+export async function bookedTrip(changes: object = {}) {
+  const [trip, passenger] = await Promise.all([postedTrip(changes), signedInMember()])
+  const { error } = await book(passenger, trip.id)
+  if (error) throw error
+  return { ...trip, passenger }
 }

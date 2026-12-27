@@ -19,7 +19,8 @@ interface Answer {
 interface ConfirmWithMessageProps {
   title: string
   trip: Trip & Address
-  messageLabel: string
+  /** Leave it out when there is nobody to write to. */
+  messageLabel?: string
   submitLabel: string
   /** The button that closes the question and changes nothing. */
   keepLabel: string
@@ -75,20 +76,22 @@ export function ConfirmWithMessage(props: ConfirmWithMessageProps) {
           {!problem || isUnanswered(problem) ? (
             <>
               {children}
-              <div className="field">
-                <label htmlFor={id}>{messageLabel}</label>
-                <textarea
-                  id={id}
-                  rows={2}
-                  maxLength={longestMessage}
-                  aria-describedby={`${id}-help`}
-                  value={message}
-                  onChange={(event) => setMessage(event.target.value)}
-                />
-                <p id={`${id}-help`} className="help">
-                  {text.messageHelp}
-                </p>
-              </div>
+              {messageLabel && (
+                <div className="field">
+                  <label htmlFor={id}>{messageLabel}</label>
+                  <textarea
+                    id={id}
+                    rows={2}
+                    maxLength={longestMessage}
+                    aria-describedby={`${id}-help`}
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
+                  />
+                  <p id={`${id}-help`} className="help">
+                    {text.messageHelp}
+                  </p>
+                </div>
+              )}
               <div className="actions">
                 {problem && <ProblemText problem={problem} />}
                 <button type="button" className="button danger" aria-disabled={busy} onClick={confirm}>

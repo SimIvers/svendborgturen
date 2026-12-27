@@ -44,6 +44,18 @@ export interface TripIJoined extends Trip {
   other_passengers: string[]
 }
 
+/** A trip that was cancelled, for the driver and everyone who was on it. */
+export interface CancelledTrip extends Trip {
+  house_number: string
+  is_mine: boolean
+  /** What the driver wrote. */
+  message: string | null
+  /** The passengers if the member drives, and otherwise only the driver. */
+  contacts: Person[]
+  /** Only their names, and empty for the driver. */
+  other_passengers: string[]
+}
+
 /** How to reach the driver of a trip the member has joined. */
 export const driverOf = (trip: TripIJoined): Person => ({
   name: trip.driver_name,
@@ -55,6 +67,7 @@ interface Views {
   upcoming_trips: UpcomingTrip
   trips_i_drive: TripIDrive
   trips_i_joined: TripIJoined
+  cancelled_trips: CancelledTrip
 }
 
 const minute = 60_000

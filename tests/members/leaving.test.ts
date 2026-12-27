@@ -1,30 +1,18 @@
-import { beforeEach, describe, expect, inject, test } from 'vitest'
-import { connect } from '../made-up-people'
+import { beforeEach, describe, expect, test } from 'vitest'
 import { setClock, signedInMember, signedInWithoutDetails, visitor } from './people'
-import { book, drives, find, joined, memberWithContactDetails, post, postedTrip, type Person } from './trips'
-
-const leave = (person: Person, trip_id: string, message?: string | null) =>
-  person.rpc('leave_trip', { trip_id, message })
-
-/** What is saved for the notifications about a trip. Members can't read it, so this uses the owner's key. */
-async function savedNews(trip_id: string) {
-  const database = inject('database')
-  const { data, error } = await connect(database, database.secretKey)
-    .from('trip_news')
-    .select('kind, message')
-    .eq('trip_id', trip_id)
-    .order('id')
-  if (error) throw error
-  return data
-}
-
-/** A trip with one passenger. */
-async function bookedTrip(changes: object = {}) {
-  const [trip, passenger] = await Promise.all([postedTrip(changes), signedInMember()])
-  const { error } = await book(passenger, trip.id)
-  if (error) throw error
-  return { ...trip, passenger }
-}
+import {
+  book,
+  bookedTrip,
+  drives,
+  find,
+  joined,
+  leave,
+  memberWithContactDetails,
+  post,
+  postedTrip,
+  savedNews,
+  type Person,
+} from './trips'
 
 beforeEach(() => setClock('2027-01-04T06:00:00+01:00'))
 

@@ -2,68 +2,107 @@ import { useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { addressText } from './addresses'
+import { CancelTrip } from './CancelTrip'
 import { LoadProblem } from './Form'
 import { SeatIcon, WheelIcon } from './icons'
 import { LeaveTrip } from './LeaveTrip'
 import { text } from './text'
 import { dayName, dayOf, dayTitle, hasDeparted, timeOf } from './time'
 import { Contact, MapLink, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
-import { driverOf, useTrips, type TripIDrive, type TripIJoined } from './trips'
+import { driverOf, useTrips, type CancelledTrip, type Trip, type TripIDrive, type TripIJoined } from './trips'
 
 export function MyTrips() {
   const driving = useTrips('trips_i_drive')
   const joined = useTrips('trips_i_joined')
-  const problem = driving.problem ?? joined.problem
+  const cancelled = useTrips('cancelled_trips')
+  const lists = [driving, joined, cancelled]
+  const problem = lists.find((list) => list.problem)?.problem
+  const loadAll = () => lists.forEach((list) => list.load())
   const { saved } = (useLocation().state ?? {}) as { saved?: string }
   const navigate = useNavigate()
   const status = useRef<HTMLParagraphElement>(null)
   /** The trip the member is about to leave. */
   const [leaving, setLeaving] = useState<TripIJoined>()
+  /** The trip the driver is about to cancel. */
+  const [cancelling, setCancelling] = useState<TripIDrive>()
 
-  function left() {
-    navigate('/mine-ture', { replace: true, state: { saved: text.leaveTrip.saved } })
-    joined.load()
+  function done(saved: string) {
+    navigate('/mine-ture', { replace: true, state: { saved } })
+    loadAll()
     // The button that opened the question goes away with the trip, so the focus moves to the answer.
     // The question must be gone first, because nothing behind it can have the focus.
-    flushSync(() => setLeaving(undefined))
+    flushSync(() => {
+      setLeaving(undefined)
+      setCancelling(undefined)
+    })
     status.current?.focus()
   }
 
+  // The lists arrive one by one, so a trip that was just cancelled can be in two of them for a moment.
+  const isPlanned = (trip: Trip) => !cancelled.trips?.some(({ id }) => id === trip.id)
+  // Without the cancelled trips the planned ones can be shown, but not that there are none.
+  const canShow = (planned?: Trip[]) => planned && (cancelled.trips || (cancelled.problem && planned.length > 0))
+
   return (
-    <main className="screen trips my-trips" aria-busy={!(driving.trips && joined.trips) && !problem}>
+    <main className="screen trips my-trips" aria-busy={!lists.every((list) => list.trips) && !problem}>
       <TripsTitle>{text.tabs.myTrips}</TripsTitle>
       <p ref={status} tabIndex={-1} role="status" className="saved">
         {saved}
       </p>
       {leaving && (
-        <LeaveTrip trip={leaving} onLeft={left} onRefused={joined.load} onClose={() => setLeaving(undefined)} />
-      )}
-      {problem && (
-        <LoadProblem
-          problem={problem}
-          onRetry={() => {
-            driving.load()
-            joined.load()
-          }}
+        <LeaveTrip
+          trip={leaving}
+          onLeft={() => done(text.leaveTrip.saved)}
+          onRefused={loadAll}
+          onClose={() => setLeaving(undefined)}
         />
       )}
-      {driving.trips && (
+      {cancelling && (
+        <CancelTrip
+          trip={cancelling}
+          onCancelled={() => done(text.cancelTrip.saved)}
+          onRefused={loadAll}
+          onClose={() => setCancelling(undefined)}
+        />
+      )}
+      {problem && <LoadProblem problem={problem} onRetry={loadAll} />}
+      {driving.trips && canShow(driving.trips) && (
         <Section id="driving" icon={<WheelIcon />} title={text.myTrips.driving} empty={text.myTrips.notDriving}>
-          {driving.trips.map((trip) => (
-            <DrivingCard key={trip.id} trip={trip} />
-          ))}
+          {inOrder([
+            ...driving.trips.filter(isPlanned).map((trip) => ({
+              trip,
+              card: <DrivingCard key={trip.id} trip={trip} onCancel={() => setCancelling(trip)} />,
+            })),
+            ...cancelledCards(cancelled.trips?.filter((trip) => trip.is_mine)),
+          ])}
         </Section>
       )}
-      {joined.trips && (
+      {joined.trips && canShow(joined.trips) && (
         <Section id="joined" icon={<SeatIcon />} title={text.myTrips.joined} empty={text.myTrips.notJoined}>
-          {joined.trips.map((trip) => (
-            <JoinedCard key={trip.id} trip={trip} onLeave={() => setLeaving(trip)} />
-          ))}
+          {inOrder([
+            ...joined.trips.filter(isPlanned).map((trip) => ({
+              trip,
+              card: <JoinedCard key={trip.id} trip={trip} onLeave={() => setLeaving(trip)} />,
+            })),
+            ...cancelledCards(cancelled.trips?.filter((trip) => !trip.is_mine)),
+          ])}
         </Section>
       )}
     </main>
   )
 }
+
+interface TripWithCard {
+  trip: Trip
+  card: ReactNode
+}
+
+const cancelledCards = (trips: CancelledTrip[] = []): TripWithCard[] =>
+  trips.map((trip) => ({ trip, card: <CancelledCard key={trip.id} trip={trip} /> }))
+
+/** The cards for planned and cancelled trips together, soonest first. */
+const inOrder = (trips: TripWithCard[]) =>
+  trips.sort((a, b) => Date.parse(a.trip.departs_at) - Date.parse(b.trip.departs_at)).map(({ card }) => card)
 
 interface SectionProps {
   id: string
@@ -86,13 +125,14 @@ function Section({ id, icon, title, empty, children }: SectionProps) {
   )
 }
 
-function DrivingCard({ trip }: { trip: TripIDrive }) {
+function DrivingCard({ trip, onCancel }: { trip: TripIDrive; onCancel: () => void }) {
   const day = dayOf(trip.departs_at)
+  const isPlanned = !hasDeparted(trip.departs_at)
   return (
     <article className="trip driving">
       <div className="trip-top">
         <h3>{dayTitle(day)}</h3>
-        {!hasDeparted(trip.departs_at) && (
+        {isPlanned && (
           <Link
             to={`/mine-ture/${trip.id}/aendr`}
             className="text-button"
@@ -116,6 +156,49 @@ function DrivingCard({ trip }: { trip: TripIDrive }) {
           ))}
         </ul>
       )}
+      {isPlanned && (
+        <button
+          type="button"
+          className="button secondary"
+          aria-label={text.cancelTrip.openLabel(dayName(day), timeOf(trip.departs_at))}
+          onClick={onCancel}
+        >
+          {text.cancelTrip.open}
+        </button>
+      )}
+    </article>
+  )
+}
+
+function CancelledCard({ trip }: { trip: CancelledTrip }) {
+  const { is_mine, message, contacts, other_passengers } = trip
+  return (
+    <article className="trip cancelled">
+      <div className="trip-top">
+        <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
+        <p className="cancelled-mark">{text.cancelledTrip.mark}</p>
+      </div>
+      <Stops trip={trip} place={addressText(trip)} />
+      {message && (
+        <p className="message">
+          <span>{is_mine ? text.cancelledTrip.yourMessage : text.cancelledTrip.driversMessage}</span>
+          {message}
+        </p>
+      )}
+      {is_mine && contacts.length > 0 && (
+        <>
+          <p>{text.cancelledTrip.tellPassengers}</p>
+          <ul className="passengers" aria-label={text.trip.passengers}>
+            {contacts.map((person) => (
+              <li key={person.email}>
+                <Contact person={person} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!is_mine && contacts.map((person) => <Contact key={person.email} person={person} role={text.trip.driver} />)}
+      {other_passengers.length > 0 && <p className="others">{text.myTrips.others(other_passengers)}</p>}
     </article>
   )
 }

@@ -5,7 +5,7 @@ import worker from '../../worker/index'
 import { connect, madeUpName } from '../made-up-people'
 import { makePhone, type Notice, type Phone } from '../push'
 import { setClock, signedInMember, signedInWithoutDetails, visitor } from './people'
-import { find, post, type Person } from './trips'
+import { cancel, drives, find, post, type Person } from './trips'
 
 const database = inject('database')
 // New ones in every run, made in the same way as in a release.
@@ -155,6 +155,18 @@ describe('a new-trip alert', () => {
     await runSender()
 
     expect(told(phone, name)).toHaveLength(1)
+  })
+
+  test('is not sent once the trip is cancelled, while alerts about the driver’s other trips are', async () => {
+    const { phone } = await memberWithPhone()
+    const name = madeUpName()
+    const driver = await postAs(name)
+    await post(driver, { day: '2027-01-05' })
+
+    await cancel(driver, (await drives(driver)).data![0].id)
+    await runSender()
+
+    expect(told(phone, name)).toMatchObject([{ body: expect.stringContaining('Tirsdag 5. januar') }])
   })
 
   test('is not sent once the trip has departed', async () => {
