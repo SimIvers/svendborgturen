@@ -493,7 +493,7 @@ dd {
   display: block;
   margin-top: 4px;
   font-size: 0.9375rem;
-  color: var(--rust);
+  color: var(--warning);
 }
 
 .switch-row input {
