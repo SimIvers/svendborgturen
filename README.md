@@ -10,6 +10,8 @@ Many people in Svendborg drive about 40 minutes to Nyborg to catch the train to 
 
 Open an [issue](https://github.com/SimIvers/svendborgturen/issues/new/choose). Issues are public, so please leave out phone numbers, addresses and other people's names.
 
+Found a way to see or do something that you shouldn't be able to? [Write to us instead](SECURITY.md).
+
 ## Run the app on your computer
 
 You need two free programs first:
@@ -89,7 +91,7 @@ Once a week, Dependabot (GitHub's update helper) opens pull requests with newer 
 3. A pull request shows the change, and it is reviewed before it is merged into `main`.
 4. Merging updates the test version. The owner tries it there, and approves it before it goes to the live version.
 
-[Test version, live version and releases](docs/releases.md) explains how to release and how to go back. [Warnings by email](docs/warnings.md) explains how the owner hears about it when something breaks. [Emails](docs/emails.md) explains how codes are sent, and how the web address is connected. [The nightly clean-up](docs/clean-up.md) explains which personal details are deleted, and when. [Backups](docs/backups.md) explains how the data is saved every night and how to restore it. [Removing a member](docs/removing-a-member.md) is for when someone misuses the app. The privacy notice, which tells members how their details are used, is the part called `privacy` in `src/text.ts`. It must be updated in the same pull request as anything that changes what is saved, who sees it, how long it is kept or which companies handle it. [Statistics](docs/statistics.md) shows the owner how much the app is used.
+[Test version, live version and releases](docs/releases.md) explains how to release and how to go back. [Warnings by email](docs/warnings.md) explains how the owner hears about it when something breaks. [Emails](docs/emails.md) explains how codes are sent, and how the web address is connected. [The nightly clean-up](docs/clean-up.md) explains which personal details are deleted, and when. [Backups](docs/backups.md) explains how the data is saved every night and how to restore it. [Removing a member](docs/removing-a-member.md) is for when someone misuses the app. The privacy notice, which tells members how their details are used, is the part called `privacy` in `src/text.ts`. It must be updated in the same pull request as anything that changes what is saved, who sees it, how long it is kept or which companies handle it. [If data leaks](docs/data-leak.md) says what the owner must do, and whom to tell. [Statistics](docs/statistics.md) shows the owner how much the app is used.
 
 ## Licence
 

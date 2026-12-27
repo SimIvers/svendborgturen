@@ -1,4 +1,4 @@
-import { createVerify, createPublicKey } from 'node:crypto'
+import { createPublicKey, createVerify, randomUUID } from 'node:crypto'
 import { afterEach, beforeAll, beforeEach, describe, expect, inject, test, vi } from 'vitest'
 import { makeSenderKeys } from '../../scripts/make-sender-keys'
 import worker from '../../worker/index'
@@ -570,7 +570,7 @@ describe('sending', () => {
     await postAs(name)
     answer = (url) => (url === phone.connection.endpoint ? failure() : new Response(null, { status: 201 }))
 
-    await expect(runSender()).rejects.toThrow('push.example.com')
+    await expect(runSender()).rejects.toThrow('made-up.push.apple.com')
     await runSender()
     expect(told(phone, name)).toHaveLength(1)
 
@@ -602,8 +602,8 @@ describe('sending', () => {
   })
 
   test.each([
-    ['the reason', { reason: 'BadWebPushTopic' }, '400 BadWebPushTopic from push.example.com'],
-    ['nothing else, because it could hold something private', { reason: 'phone of Made Up, 12 34 56 78' }, '400 from push.example.com'],
+    ['the reason', { reason: 'BadWebPushTopic' }, '400 BadWebPushTopic from made-up.push.apple.com'],
+    ['nothing else, because it could hold something private', { reason: 'phone of Made Up, 12 34 56 78' }, '400 from made-up.push.apple.com'],
   ])('that is refused leaves %s in the log', async (_, refusal, logged) => {
     await memberWithPhone()
     await postAs(madeUpName())
@@ -627,13 +627,10 @@ describe('sending', () => {
     expect(told(phone, second)).toEqual([])
   })
 
-  test.each([
-    ['keys', { p256dh: 'A'.repeat(87) }],
-    ['address', { endpoint: 'https://999.999.999.999/' }],
-  ])('one phone with an impossible %s does not stop the others', async (_, broken) => {
+  test('one phone with impossible keys does not stop the others', async () => {
     const { phone } = await memberWithPhone()
     const member = await signedInMember()
-    expect((await member.rpc('connect_phone', { ...makePhone().connection, ...broken })).error).toBeNull()
+    expect((await member.rpc('connect_phone', { ...makePhone().connection, p256dh: 'A'.repeat(87) })).error).toBeNull()
     const name = madeUpName()
 
     await postAs(name)
@@ -675,7 +672,7 @@ describe('sending', () => {
     const publicKey = createPublicKey({ key: jwk, format: 'jwk' })
     expect(verifier.verify({ key: publicKey, dsaEncoding: 'ieee-p1363' }, signature!, 'base64url')).toBe(true)
     expect(JSON.parse(Buffer.from(claims!, 'base64url').toString())).toMatchObject({
-      aud: 'https://push.example.com',
+      aud: 'https://made-up.push.apple.com',
       sub: 'https://github.com/SimIvers/svendborgturen',
     })
   })
@@ -797,10 +794,15 @@ describe('a phone', () => {
   })
 
   test.each([
-    { endpoint: 'http://push.example.com/1' },
-    { endpoint: 'https://someone@push.example.com/1' },
-    { endpoint: 'https://push.example.com:8080/1' },
-    { endpoint: `https://push.example.com/${'1'.repeat(2000)}` },
+    { endpoint: 'http://made-up.push.apple.com/1' },
+    { endpoint: 'https://someone@made-up.push.apple.com/1' },
+    { endpoint: 'https://made-up.push.apple.com:8080/1' },
+    { endpoint: `https://made-up.push.apple.com/${'1'.repeat(2000)}` },
+    // Our program calls the address, so it must belong to a service that phones really use.
+    { endpoint: 'https://example.com/1' },
+    { endpoint: 'https://push.apple.com.example.com/1' },
+    { endpoint: 'https://example.com/.push.apple.com/1' },
+    { endpoint: 'https://notpush.apple.com/1' },
     { endpoint: null },
     { p256dh: 'short' },
     { auth: 'short' },
@@ -808,6 +810,19 @@ describe('a phone', () => {
     const member = await signedInMember()
     const { error } = await member.rpc('connect_phone', { ...makePhone().connection, ...wrong })
     expect(error?.message).toBe('phone_keys_invalid')
+  })
+
+  test.each([
+    'fcm.googleapis.com',
+    // Some versions of Chrome.
+    'jmt17.google.com',
+    'web.push.apple.com',
+    'updates.push.services.mozilla.com',
+    'wns2-par02p.notify.windows.com',
+  ])('can use the service at %s', async (service) => {
+    const member = await signedInMember()
+    const connection = { ...makePhone().connection, endpoint: `https://${service}/made-up/${randomUUID()}` }
+    expect((await member.rpc('connect_phone', connection)).error).toBeNull()
   })
 })
 
@@ -882,7 +897,7 @@ describe('the owner', () => {
         exception: { values: [{ type: 'Notifications are not reaching members' }] },
       },
     ])
-    expect(JSON.stringify(reports)).not.toContain('push.example.com')
+    expect(JSON.stringify(reports)).not.toContain('made-up.push.apple.com')
   })
 
   test('hears no more about it when the notifications get through again', async () => {
