@@ -105,7 +105,10 @@ describe('one account per email', () => {
 })
 
 test('a password needs at least 8 characters', async () => {
-  const person = await signedInWithoutDetails()
+  const email = madeUpEmail()
+  const person = visitor()
+  await person.auth.signInWithOtp({ email })
+  await person.auth.verifyOtp({ email, token: await codeFor(email), type: 'email' })
 
   const seven = await person.auth.updateUser({ password: 'k7-Fjor' })
   const eight = await person.auth.updateUser({ password: 'k7-Fjord' })

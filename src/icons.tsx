@@ -40,6 +40,12 @@ export const ProfileIcon = () => (
   </Icon>
 )
 
+export const ForwardIcon = () => (
+  <Icon>
+    <path d="M9 5l7 7-7 7" />
+  </Icon>
+)
+
 export const BackIcon = () => (
   <Icon>
     <path d="M15 5l-7 7 7 7" />

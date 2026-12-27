@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react'
-import { Navigate, NavLink, Route, Routes } from 'react-router'
+import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import { ForgottenPassword, ResetPassword } from './ForgottenPassword'
 import { ProblemText } from './Form'
 import { ProfileIcon, SearchIcon, TripsIcon } from './icons'
+import { ChangePassword, EditProfile, MyProfile } from './MyProfile'
 import { SignIn } from './SignIn'
 import { CodeStep, EmailStep, FinishSignUp } from './SignUp'
-import { supabase } from './supabase'
 import { text } from './text'
 import { useAccount } from './useAccount'
 import { Welcome } from './Welcome'
@@ -30,6 +30,8 @@ function VisitorScreens() {
       <Route path="/opret-profil" element={<EmailStep />} />
       <Route path="/opret-profil/kode" element={<CodeStep />} />
       <Route path="/log-ind" element={<SignIn />} />
+      <Route path="/glemt-adgangskode" element={<ForgottenPassword />} />
+      <Route path="/glemt-adgangskode/kode" element={<ResetPassword />} />
       <Route path="*" element={<Welcome />} />
     </Routes>
   )
@@ -48,20 +50,31 @@ function Unreachable({ onRetry }: { onRetry: () => void }) {
 }
 
 const tabs = [
-  { path: '/find-ture', label: text.tabs.findTrips, Icon: SearchIcon },
-  { path: '/mine-ture', label: text.tabs.myTrips, Icon: TripsIcon },
-  { path: '/min-profil', label: text.tabs.myProfile, Icon: ProfileIcon, content: <SignOut /> },
+  { path: '/find-ture', label: text.tabs.findTrips, Icon: SearchIcon, screen: <Screen title={text.tabs.findTrips} /> },
+  { path: '/mine-ture', label: text.tabs.myTrips, Icon: TripsIcon, screen: <Screen title={text.tabs.myTrips} /> },
+  { path: '/min-profil', label: text.tabs.myProfile, Icon: ProfileIcon, screen: <MyProfile /> },
 ]
 
 function MemberScreens() {
   return (
-    <>
-      <Routes>
-        {tabs.map(({ path, label, content }) => (
-          <Route key={path} path={path} element={<Screen title={label}>{content}</Screen>} />
+    <Routes>
+      <Route element={<Tabs />}>
+        {tabs.map(({ path, screen }) => (
+          <Route key={path} path={path} element={screen} />
         ))}
-        <Route path="*" element={<Navigate to="/find-ture" replace />} />
-      </Routes>
+      </Route>
+      <Route path="/min-profil/rediger" element={<EditProfile />} />
+      <Route path="/min-profil/adgangskode" element={<ChangePassword />} />
+      <Route path="*" element={<Navigate to="/find-ture" replace />} />
+    </Routes>
+  )
+}
+
+/** A tab's screen with the tabs below it. Forms have a back arrow instead. */
+function Tabs() {
+  return (
+    <>
+      <Outlet />
       <nav className="tabs" aria-label={text.tabs.label}>
         {tabs.map(({ path, label, Icon }) => (
           <NavLink key={path} to={path} className="tab">
@@ -74,22 +87,12 @@ function MemberScreens() {
   )
 }
 
-function Screen({ title, children }: { title: string; children?: ReactNode }) {
+function Screen({ title }: { title: string }) {
   return (
     <main className="screen">
       <title>{`${title} · ${text.appName}`}</title>
       <h1>{title}</h1>
-      {children}
     </main>
-  )
-}
-
-function SignOut() {
-  return (
-    // Only this phone is signed out, not the member's other phones or computers.
-    <button type="button" className="button secondary sign-out" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
-      {text.signOut}
-    </button>
   )
 }
 
