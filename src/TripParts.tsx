@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
-import { PlusIcon, SeatIcon } from './icons'
+import { addressText, mapLink, type Address } from './addresses'
+import { PhoneIcon, PlaceIcon, PlusIcon, SeatIcon, SmsIcon } from './icons'
 import { text } from './text'
 import { timeOf } from './time'
-import type { Direction, Trip } from './trips'
+import type { Direction, Person, Trip } from './trips'
 
 /** The title of a tab with trips, and the way to offer one. */
 export function TripsTitle({ children }: { children: string }) {
@@ -45,6 +46,51 @@ export function Seats({ count }: { count: number }) {
       <SeatIcon />
       {text.trip.seats(count)}
     </p>
+  )
+}
+
+export function MapLink({ address }: { address: Address }) {
+  return (
+    <a
+      href={mapLink(address)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="icon-button outlined"
+      aria-label={text.trip.map(addressText(address))}
+    >
+      <PlaceIcon />
+    </a>
+  )
+}
+
+export function Driver({ name }: { name: string }) {
+  return (
+    <p className="driver">
+      <span>{text.trip.driver}</span>
+      {name}
+    </p>
+  )
+}
+
+/** Someone on the same trip, with buttons to call and text them. */
+export function Contact({ person, role }: { person: Person; role?: string }) {
+  // Phones don't understand spaces and brackets in a link.
+  const number = person.phone.replace(/[^0-9+]/g, '')
+  return (
+    <div className="contact">
+      <div>
+        {role && <p className="role">{role}</p>}
+        <p className="name">{person.name}</p>
+        <p>{person.phone}</p>
+        <a href={`mailto:${person.email}`}>{person.email}</a>
+      </div>
+      <a href={`tel:${number}`} className="icon-button outlined" aria-label={text.trip.call(person.name)}>
+        <PhoneIcon />
+      </a>
+      <a href={`sms:${number}`} className="icon-button outlined" aria-label={text.trip.sms(person.name)}>
+        <SmsIcon />
+      </a>
+    </div>
   )
 }
 

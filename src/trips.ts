@@ -19,16 +19,35 @@ export interface UpcomingTrip extends Trip {
   driver_name: string
   seats_left: number
   is_mine: boolean
+  is_booked: boolean
+}
+
+/** Someone on the same trip, and how to reach them. */
+export interface Person {
+  name: string
+  phone: string
+  email: string
 }
 
 export interface TripIDrive extends Trip {
   house_number: string
   seats: number
+  passengers: Person[]
+}
+
+export interface TripIJoined extends Trip {
+  house_number: string
+  driver_name: string
+  driver_phone: string
+  driver_email: string
+  /** Only their names. Passengers can't see how to reach each other. */
+  other_passengers: string[]
 }
 
 interface Views {
   upcoming_trips: UpcomingTrip
   trips_i_drive: TripIDrive
+  trips_i_joined: TripIJoined
 }
 
 const minute = 60_000

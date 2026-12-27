@@ -262,6 +262,12 @@ select {
   opacity: 0.85;
 }
 
+.button:disabled {
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+
 .button[aria-disabled='true'] {
   cursor: progress;
 }
@@ -837,6 +843,100 @@ h3 {
   border-top: 1px solid #7fa0a2;
 }
 
+/* My trips has a second kind of trip, so its two groups stand further apart. */
+.my-trips {
+  gap: 36px;
+}
+
+.my-trips > .saved {
+  margin-top: -12px;
+}
+
+.my-trips > .saved:empty {
+  margin-top: -36px;
+}
+
+/* A line and a word as well as the colour, so it is clear to people who can't tell the colours apart. */
+.trip.full {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+.full-mark {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--muted);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Someone on the trip: who they are, then the buttons to call and text them. */
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contact > div {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.contact .role {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.contact .name {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.contact div a {
+  display: inline-block;
+  padding: 4px 0;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.trip > .contact,
+.trip > .contact + .trip-bottom {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.passengers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passengers li {
+  padding-top: 12px;
+  border-top: 1px solid #7fa0a2;
+}
+
+.others {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.note.urgent {
+  border-color: var(--warning);
+  background: #fbeee9;
+}
+
 .seats {
   display: flex;
   align-items: center;
@@ -964,7 +1064,7 @@ h3 {
   text-align: center;
 }
 
-/* The calendar */
+/* What slides up from the bottom: the calendar, and booking a trip */
 
 .sheet {
   width: 100%;
@@ -994,14 +1094,14 @@ h3 {
   }
 }
 
-.calendar {
+.sheet-content {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
 }
 
-.calendar h2 {
+.sheet-content h2 {
   font-size: 1.375rem;
 }
 

@@ -46,9 +46,16 @@ export const text = {
   },
   trip: {
     around: (time: string) => `ca. ${time}`,
-    seats: (count: number) => (count === 1 ? '1 ledig plads' : `${count} ledige pladser`),
+    seats: (count: number) => 
+      count === 0 ? 'Ingen ledige pladser' : count === 1 ? '1 ledig plads' : `${count} ledige pladser`,
     driver: 'Chauffør',
     mine: 'Din tur',
+    booked: 'Du er med',
+    full: 'Fuldt',
+    book: 'Book plads',
+    passengers: 'Passagerer',
+    call: (name: string) => `Ring til ${name}`,
+    sms: (name: string) => `Send sms til ${name}`,
     map: (address: string) => `Vis ${address} på Google Maps`,
   },
   calendar: {
@@ -70,6 +77,22 @@ export const text = {
   myTrips: {
     driving: 'Du kører',
     notDriving: 'Du har ikke tilbudt nogen ture.',
+    joined: 'Du er passager',
+    notJoined: 'Du har ikke booket en plads.',
+    others: (names: string[]) =>
+      names.length ? `Også med: ${names.join(', ')}` : 'Du er den eneste passager indtil videre.',
+  },
+  bookTrip: {
+    title: 'Book en plads?',
+    // The special hyphen keeps the word on one line.
+    whoSees: 'Chaufføren kan se dit navn, telefonnummer og din e\u2011mail. De andre passagerer kan kun se dit navn.',
+    contactDriver:
+      'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket.',
+    submit: 'Book plads',
+    submitAndContact: 'Book, jeg kontakter chaufføren',
+    cancel: 'Fortryd',
+    saved: 'Du har fået en plads.',
+    savedContactDriver: 'Du har fået en plads. Ring eller skriv til chaufføren nu.',
   },
   offerTrip: {
     link: 'Tilbyd tur',
@@ -186,6 +209,12 @@ export const text = {
     trip_too_far_ahead: 'Du kan højst slå en tur op et år frem.',
     trip_overlaps: 'Du har allerede en tur på det tidspunkt. Vælg et andet, eller se dine ture under Mine ture.',
     address_missing: 'Vælg en adresse på listen.',
+    trip_full: 'En anden har lige taget den sidste plads. Find en anden tur.',
+    trip_departed: 'Turen er kørt, så du kan ikke booke den længere.',
+    trip_not_found: 'Turen findes ikke længere. Find en anden tur.',
+    own_trip: 'Du kører selv turen, så du kan ikke booke den.',
+    already_booked: 'Du har allerede en plads på turen. Se den under Mine ture.',
+    booking_overlaps: 'Du er allerede med på en tur på det tidspunkt. Se dine ture under Mine ture.',
     test_email_used: 'E-mailen er brugt i en tidligere test. Gå tilbage, og skriv en ny.',
     test_no_reset: 'Testversionen kan ikke sende koder endnu.',
     test_needs_setting: 'Slå "Confirm email" fra i svendborgturen-test hos Supabase, og prøv igen.',
