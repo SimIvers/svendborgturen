@@ -92,8 +92,14 @@ begin
   order by id
   for no key update;
 
-  -- Supabase may keep a log of sign-ins, with the email address.
-  delete from auth.audit_log_entries where payload ->> 'actor_id' = close_account.member_id::text;
+  -- Supabase may keep a log of sign-ups and sign-ins. Some of its lines have the email address but not the member's id.
+  delete from auth.audit_log_entries as log
+  using auth.users
+  where users.id = close_account.member_id
+    and (
+      users.id::text in (log.payload ->> 'actor_id', log.payload -> 'traits' ->> 'user_id')
+      or users.email in (log.payload ->> 'actor_username', log.payload -> 'traits' ->> 'user_email')
+    );
   -- Takes everything else with it: the member, their phones, and the sign-in on every phone and computer.
   delete from auth.users where id = close_account.member_id;
 end
