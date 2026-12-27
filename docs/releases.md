@@ -103,6 +103,8 @@ A *secret* is a value that GitHub stores and never shows again. Do this whole pa
 
 Each environment now has four secrets.
 
+Notifications need keys too, but there is nothing to do: the first release makes them and gives them to Cloudflare. [How notifications work](notifications.md) says how to replace them.
+
 ### 5. Check the sign-in settings
 
 Do this for `svendborgturen-test` and then for `svendborgturen-live` at [Supabase](https://supabase.com/dashboard).

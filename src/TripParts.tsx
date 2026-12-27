@@ -132,11 +132,12 @@ export function DirectionChoice({ value, onChange }: { value: Direction; onChang
 }
 
 /** Shown when a list of trips is empty. */
-export function NoTrips({ title, children }: { title?: string; children: ReactNode }) {
+export function NoTrips({ title, extra, children }: { title?: string; extra?: ReactNode; children: ReactNode }) {
   return (
     <div className="no-trips">
       {title && <h2>{title}</h2>}
       <p>{children}</p>
+      {extra}
     </div>
   )
 }
