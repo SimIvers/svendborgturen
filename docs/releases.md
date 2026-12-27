@@ -116,7 +116,7 @@ Do this for `svendborgturen-test` and then for `svendborgturen-live` at [Supabas
 
 [Sign-in settings](sign-in-settings.md) explains each value.
 
-**Nobody can sign up on live yet.** Until the app has its own email service (issue #24), Supabase only sends to the owner's own address, and its email holds a link and not a code.
+**Nobody can sign up on live before the emails are set up.** [Emails](emails.md) has the steps. Until then, Supabase only sends to the owner's own address, and its email holds a link and not a code.
 
 ### Trying the sign-up on the test version
 

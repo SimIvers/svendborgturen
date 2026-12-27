@@ -71,6 +71,10 @@ jobs:
           DATABASE_ADDRESS: ${{ secrets.DATABASE_ADDRESS }}
           DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # For emails, see docs/emails.md. Empty means that none are sent.
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          EMAIL_HOOK_SECRET: ${{ secrets.EMAIL_HOOK_SECRET }}
+          ALLOWED_EMAILS: ${{ secrets.ALLOWED_EMAILS }}
           # Not secret. Empty means the shared code in src/addresses.ts.
           VITE_ADDRESS_SEARCH_CODE: ${{ vars.ADDRESS_SEARCH_CODE }}
           # Not secret. Empty means no error reports, see docs/warnings.md.
@@ -98,6 +102,9 @@ jobs:
           DATABASE_ADDRESS: ${{ secrets.DATABASE_ADDRESS }}
           DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # For emails, see docs/emails.md. Empty means that none are sent.
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          EMAIL_HOOK_SECRET: ${{ secrets.EMAIL_HOOK_SECRET }}
           # Not secret. Empty means the shared code in src/addresses.ts.
           VITE_ADDRESS_SEARCH_CODE: ${{ vars.ADDRESS_SEARCH_CODE }}
           # Not secret. Empty means no error reports, see docs/warnings.md.
