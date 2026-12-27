@@ -19,8 +19,9 @@ export function TestVersionMark() {
       <button
         type="button"
         onClick={async () => {
-          await supabase.auth.signOut({ scope: 'local' })
+          // First, because signing out waits for the server, and by then the person may have moved on.
           navigate('/')
+          await supabase.auth.signOut({ scope: 'local' })
         }}
       >
         {text.testVersion.startOver}
