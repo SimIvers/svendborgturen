@@ -94,6 +94,18 @@ export const text = {
     saved: 'Du har fået en plads.',
     savedContactDriver: 'Du har fået en plads. Ring eller skriv til chaufføren nu.',
   },
+  leaveTrip: {
+    open: 'Afmeld min plads',
+    title: 'Afmeld din plads?',
+    help: 'Pladsen bliver ledig igen med det samme.',
+    callAsWell:
+      'Der er kort tid til afgang. Ring eller skriv til chaufføren, før du afmelder dig. Bagefter kan du ikke se nummeret længere.',
+    message: 'Besked til chaufføren (valgfri)',
+    submit: 'Afmeld plads',
+    keep: 'Behold pladsen',
+    saved: 'Du er afmeldt turen.',
+  },
+  messageHelp: 'Højst 200 tegn.',
   offerTrip: {
     link: 'Tilbyd tur',
     title: 'Tilbyd en tur',
@@ -232,6 +244,7 @@ export const text = {
     trip_not_found: 'Turen findes ikke længere. Find en anden tur.',
     own_trip: 'Du kører selv turen, så du kan ikke booke den.',
     already_booked: 'Du har allerede en plads på turen. Se den under Mine ture.',
+    not_booked: 'Du har ikke længere en plads på turen.',
     booking_overlaps: 'Du er allerede med på en tur på det tidspunkt. Se dine ture under Mine ture.',
     test_email_used: 'E-mailen er brugt i en tidligere test. Gå tilbage, og skriv en ny.',
     test_no_reset: 'Testversionen kan ikke sende koder endnu.',

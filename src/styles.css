@@ -46,7 +46,8 @@ p {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -252,6 +253,11 @@ select {
   outline-offset: 3px;
 }
 
+.button.danger {
+  border-color: var(--warning);
+  background: var(--warning);
+}
+
 .button.secondary {
   border-color: var(--control);
   background: transparent;
@@ -334,6 +340,11 @@ h2 {
   color: var(--accent);
   font-size: 0.9375rem;
   font-weight: 600;
+}
+
+/* It only gets the focus after something was saved, and can't be used for anything. */
+.saved:focus {
+  outline: none;
 }
 
 dl,
@@ -454,6 +465,17 @@ form {
 .field input[aria-invalid='true']:not([type='checkbox']) {
   border: 2px solid var(--warning);
   padding: 0 13px;
+}
+
+.field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  resize: none;
 }
 
 .help {
@@ -1082,7 +1104,7 @@ h3 {
   text-align: center;
 }
 
-/* What slides up from the bottom: the calendar, and booking a trip */
+/* What slides up from the bottom: the calendar, and booking or leaving a trip */
 
 .sheet {
   width: 100%;
@@ -1121,6 +1143,10 @@ h3 {
 
 .sheet-content h2 {
   font-size: 1.375rem;
+}
+
+.sheet-content h2:focus {
+  outline: none;
 }
 
 .months {

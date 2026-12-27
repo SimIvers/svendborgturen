@@ -1,17 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest'
-import { address, madeUpName } from '../made-up-people'
+import { address } from '../made-up-people'
 import { setClock, signedInMember, signedInWithoutDetails, visitor } from './people'
-import { book, drives, find, joined, post, postedTrip, type Person } from './trips'
-
-/** A new member with a phone number of their own, and what others may or may not see of them. */
-async function memberWithContactDetails(phone: string) {
-  const name = madeUpName()
-  const person = await signedInMember(name)
-  const { error } = await person.rpc('update_my_profile', { name, phone })
-  if (error) throw error
-  const { data } = await person.auth.getUser()
-  return { person, name, phone, email: data.user!.email! }
-}
+import { book, drives, find, joined, memberWithContactDetails, post, postedTrip, type Person } from './trips'
 
 const seatsLeft = async (person: Person, driver: string) => (await find(person, driver)).data![0].seats_left
 

@@ -44,6 +44,13 @@ export interface TripIJoined extends Trip {
   other_passengers: string[]
 }
 
+/** How to reach the driver of a trip the member has joined. */
+export const driverOf = (trip: TripIJoined): Person => ({
+  name: trip.driver_name,
+  phone: trip.driver_phone,
+  email: trip.driver_email,
+})
+
 interface Views {
   upcoming_trips: UpcomingTrip
   trips_i_drive: TripIDrive
