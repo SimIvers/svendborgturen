@@ -27,13 +27,16 @@ export async function createAccount(connection: Connection) {
   return login
 }
 
+/** A name that no other test uses, to find one person's trips among everyone's. */
+export const madeUpName = () => `Prøve ${randomUUID()}`
+
 /** Someone who has finished signing up. */
-export async function createMember(connection: Connection) {
+export async function createMember(connection: Connection, name = details.name) {
   const login = await createAccount(connection)
   const member = connect(connection, connection.publicKey)
   const signedIn = await member.auth.signInWithPassword(login)
   if (signedIn.error) throw signedIn.error
-  const { error } = await member.rpc('complete_sign_up', details)
+  const { error } = await member.rpc('complete_sign_up', { ...details, name })
   if (error) throw error
   return login
 }

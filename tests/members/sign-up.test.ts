@@ -120,7 +120,7 @@ test('a password needs at least 8 characters', async () => {
 describe('the details', () => {
   test('complete the sign-up, and the member can read them', async () => {
     const person = await signedInWithoutDetails()
-    const before = await person.from('my_profile').select()
+    const before = await person.from('my_profile').select('name, phone, street, house_number, town')
 
     const { error } = await person.rpc('complete_sign_up', {
       name: '  Asta   Prøvesen ',
@@ -160,7 +160,7 @@ describe('the details', () => {
     const person = await signedInWithoutDetails()
 
     const { error } = await person.rpc('complete_sign_up', { ...details, ...wrong })
-    const profile = await person.from('my_profile').select()
+    const profile = await person.from('my_profile').select('name, phone, street, house_number, town')
 
     expect(error?.message).toBe(reason)
     expect(profile.data).toEqual([])
@@ -173,7 +173,7 @@ describe('the details', () => {
     const person = await signedInWithoutDetails()
 
     const { error } = await person.rpc('complete_sign_up', { ...details, ...given })
-    const profile = await person.from('my_profile').select()
+    const profile = await person.from('my_profile').select('name, phone, street, house_number, town')
 
     expect(error).toBeNull()
     expect(profile.data).toEqual([{ name: details.name, phone: details.phone, ...given }])
@@ -183,7 +183,7 @@ describe('the details', () => {
     const person = await signedInWithoutDetails()
 
     const { error } = await person.rpc('complete_sign_up', { ...details, ...address, town: null })
-    const profile = await person.from('my_profile').select()
+    const profile = await person.from('my_profile').select('name, phone, street, house_number, town')
 
     expect(error?.message).toBe('address_invalid')
     expect(profile.data).toEqual([])
@@ -205,7 +205,7 @@ describe('who can read a profile', () => {
     await signedInMember()
 
     const refused = [
-      await visitor().from('my_profile').select(),
+      await visitor().from('my_profile').select('name, phone, street, house_number, town'),
       await visitor().from('members').select(),
       await visitor().rpc('complete_sign_up', details),
       await visitor().rpc('complete_sign_up', { ...details, ...address }),
@@ -223,7 +223,7 @@ describe('who can read a profile', () => {
     await signedInMember()
     const member = await signedInMember()
 
-    const own = await member.from('my_profile').select()
+    const own = await member.from('my_profile').select('name, phone, street, house_number, town')
     const everyone = await member.from('members').select()
 
     expect(own.data).toHaveLength(1)

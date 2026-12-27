@@ -56,7 +56,7 @@ If the app says that it can't search for addresses, and their guide shows a new 
 1. Open [Actions variables](https://github.com/SimIvers/svendborgturen/settings/variables/actions), press **New repository variable**, name it `ADDRESS_SEARCH_CODE`, and paste the new code.
 2. Open the newest run under [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml), press **Re-run all jobs**, and approve live as usual.
 
-Members can still save their profile without an address in the meantime.
+In the meantime, members can still save their profile without an address, and drivers can post trips with the address from their profile.
 
 ## Setting it up the first time
 

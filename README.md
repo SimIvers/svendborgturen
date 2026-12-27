@@ -4,7 +4,7 @@ A free community app for sharing car rides between Svendborg and Nyborg station.
 
 Many people in Svendborg drive about 40 minutes to Nyborg to catch the train to Copenhagen. Svendborgturen will let drivers post their trips and let others book a free seat. It is not commercial and never handles money.
 
-**Status:** being built. You can sign up, sign in, and change your profile, address and password. **Find ture** and **Mine ture** are still empty.
+**Status:** being built. You can sign up, sign in, change your profile, address and password, post a trip under **Tilbyd tur**, and see it under **Find ture** and **Mine ture**. You can't book a seat yet.
 
 ## Report a bug or suggest an idea
 

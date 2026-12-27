@@ -45,4 +45,4 @@ async function signedIn(login: { email: string; password: string }) {
 export const signedInWithoutDetails = async () => signedIn(await madeUp.createAccount(database))
 
 /** A new made-up member, signed in the same way as in the app. */
-export const signedInMember = async () => signedIn(await madeUp.createMember(database))
+export const signedInMember = async (name?: string) => signedIn(await madeUp.createMember(database, name))

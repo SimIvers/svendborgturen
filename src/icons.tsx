@@ -58,3 +58,36 @@ export const BackIcon = () => (
     <path d="M15 5l-7 7 7 7" />
   </Icon>
 )
+
+export const PlusIcon = () => (
+  <Icon>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+)
+
+export const MinusIcon = () => (
+  <Icon>
+    <path d="M5 12h14" />
+  </Icon>
+)
+
+export const CalendarIcon = () => (
+  <Icon>
+    <rect x="4" y="5.5" width="16" height="14.5" rx="2" />
+    <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+  </Icon>
+)
+
+export const WheelIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="2" />
+    <path d="M3.8 10.5l6.3 1M20.2 10.5l-6.3 1M12 14v6.5" />
+  </Icon>
+)
+
+export const SeatIcon = () => (
+  <Icon>
+    <path d="M7 5.5a1.7 1.7 0 0 1 3.3-.4l1.7 7.4h4.5a2 2 0 0 1 2 2v1h-8.3a2 2 0 0 1-1.9-1.5zM10.5 15.5V20M17 15.5V20" />
+  </Icon>
+)

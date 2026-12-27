@@ -1,8 +1,11 @@
 import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import { FindTrips } from './FindTrips'
 import { ForgottenPassword, ResetPassword } from './ForgottenPassword'
 import { ProblemText } from './Form'
 import { ProfileIcon, SearchIcon, TripsIcon } from './icons'
 import { ChangePassword, EditProfile, MyProfile } from './MyProfile'
+import { MyTrips } from './MyTrips'
+import { OfferTrip } from './OfferTrip'
 import { SignIn } from './SignIn'
 import { CodeStep, EmailStep, FinishSignUp } from './SignUp'
 import { isTestVersion, TestVersionMark } from './testVersion'
@@ -49,8 +52,8 @@ function Unreachable({ onRetry }: { onRetry: () => void }) {
 }
 
 const tabs = [
-  { path: '/find-ture', label: text.tabs.findTrips, Icon: SearchIcon, screen: <Screen title={text.tabs.findTrips} /> },
-  { path: '/mine-ture', label: text.tabs.myTrips, Icon: TripsIcon, screen: <Screen title={text.tabs.myTrips} /> },
+  { path: '/find-ture', label: text.tabs.findTrips, Icon: SearchIcon, screen: <FindTrips /> },
+  { path: '/mine-ture', label: text.tabs.myTrips, Icon: TripsIcon, screen: <MyTrips /> },
   { path: '/min-profil', label: text.tabs.myProfile, Icon: ProfileIcon, screen: <MyProfile /> },
 ]
 
@@ -62,6 +65,7 @@ function MemberScreens() {
           <Route key={path} path={path} element={screen} />
         ))}
       </Route>
+      <Route path="/tilbyd-tur" element={<OfferTrip />} />
       <Route path="/min-profil/rediger" element={<EditProfile />} />
       <Route path="/min-profil/adgangskode" element={<ChangePassword />} />
       <Route path="*" element={<Navigate to="/find-ture" replace />} />
@@ -83,14 +87,5 @@ function Tabs() {
         ))}
       </nav>
     </>
-  )
-}
-
-function Screen({ title }: { title: string }) {
-  return (
-    <main className="screen">
-      <title>{`${title} · ${text.appName}`}</title>
-      <h1>{title}</h1>
-    </main>
   )
 }

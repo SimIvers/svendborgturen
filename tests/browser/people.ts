@@ -2,15 +2,44 @@ import type { Page } from '@playwright/test'
 import { createHash } from 'node:crypto'
 import type { Connection } from '../../supabase/local/connection'
 import { emailedCode } from '../emails'
-import { createMember } from '../made-up-people'
+import { address, connect, createMember } from '../made-up-people'
 
 export const database = (): Connection => JSON.parse(process.env.TEST_DATABASE!)
 
 export const codeFor = (email: string, count = 1) => emailedCode(database(), email, count)
 
+/**
+ * Sets the time for the app and for the rules in the database.
+ * Choose a time that has passed. After a future one, the app would think that the sign-in had run out.
+ */
+export async function setClock(page: Page, time: string) {
+  await page.clock.setFixedTime(time)
+  await page.route('**/rest/v1/**', (route) =>
+    route.fallback({ headers: { ...route.request().headers(), 'x-test-clock': time } }),
+  )
+}
+
+interface Trip {
+  day: string
+  departure: string
+  direction?: 'to_nyborg' | 'from_nyborg'
+}
+
+/** A new made-up member posts these trips, without using the app. */
+export async function postTrips(name: string, time: string, trips: Trip[]) {
+  const login = await createMember(database(), name)
+  const driver = connect(database(), database().publicKey, { global: { headers: { 'x-test-clock': time } } })
+  const signedIn = await driver.auth.signInWithPassword(login)
+  if (signedIn.error) throw signedIn.error
+  for (const trip of trips) {
+    const { error } = await driver.rpc('post_trip', { direction: 'to_nyborg', ...address, seats: 3, ...trip })
+    if (error) throw error
+  }
+}
+
 /** Signs in a new made-up member through the sign-in screen. */
-export async function signInNewMember(page: Page) {
-  const login = await createMember(database())
+export async function signInNewMember(page: Page, name?: string) {
+  const login = await createMember(database(), name)
   await page.goto('/log-ind')
   await signIn(page, login)
   await page.getByRole('heading', { level: 1, name: 'Find ture' }).waitFor()

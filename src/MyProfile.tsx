@@ -1,58 +1,17 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { AddressField } from './AddressField'
-import { addressText, type Address } from './addresses'
-import { pickedAddress, problemsWithDetails, refusedDetails, savedAddress } from './details'
-import { BackButton, Field, Form, PasswordField, ProblemText } from './Form'
+import { addressText } from './addresses'
+import { pickedAddress, problemsWithDetails, refusedDetails } from './details'
+import { Field, Form, FormLoading, LoadProblem, PasswordField } from './Form'
 import { ForwardIcon } from './icons'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
-import { text, type Problem } from './text'
+import { text } from './text'
+import { useProfile } from './useProfile'
 
 const page = '/min-profil'
-
-interface Profile {
-  name: string
-  phone: string
-  email: string
-  address?: Address
-}
-
-function useProfile() {
-  const [profile, setProfile] = useState<Profile>()
-  const [problem, setProblem] = useState<Problem>()
-
-  const load = useCallback(async () => {
-    setProblem(undefined)
-    const [{ data, error, status }, { data: account }] = await Promise.all([
-      supabase.from('my_profile').select('name, phone, street, house_number, town').retry(false).single(),
-      supabase.auth.getSession(),
-    ])
-    if (error) setProblem(problemFrom({ ...error, status }))
-    else {
-      const { name, phone } = data
-      setProfile({ name, phone, email: account.session?.user.email ?? '', address: savedAddress(data) })
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  return { profile, problem, load }
-}
-
-function LoadProblem({ problem, onRetry }: { problem: Problem; onRetry: () => void }) {
-  return (
-    <div className="actions">
-      <ProblemText problem={problem} />
-      <button type="button" className="button secondary" onClick={onRetry}>
-        {text.tryAgain}
-      </button>
-    </div>
-  )
-}
 
 export function MyProfile() {
   const { profile, problem, load } = useProfile()
@@ -112,18 +71,7 @@ export function EditProfile() {
   const { profile, problem, load } = useProfile()
   const navigate = useNavigate()
 
-  if (!profile) {
-    return (
-      <main className="screen form-screen" aria-busy={!problem}>
-        <title>{`${text.editProfile.title} · ${text.appName}`}</title>
-        <div className="form-top">
-          <BackButton to={page} />
-        </div>
-        <h1>{text.editProfile.title}</h1>
-        {problem && <LoadProblem problem={problem} onRetry={load} />}
-      </main>
-    )
-  }
+  if (!profile) return <FormLoading title={text.editProfile.title} back={page} problem={problem} onRetry={load} />
   return (
     <Form
       back={page}

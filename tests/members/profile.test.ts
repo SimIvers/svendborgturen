@@ -109,7 +109,7 @@ describe('the address', () => {
     const member = await signedInMember()
 
     const { error } = await member.rpc('update_my_profile', { ...changed, ...address, ...wrong })
-    const profile = await member.from('my_profile').select().single()
+    const profile = await member.from('my_profile').select('name, phone, street, house_number, town').single()
 
     expect(error?.message).toBe('address_invalid')
     expect(profile.data).toEqual({ name: details.name, phone: details.phone, ...noAddress })
