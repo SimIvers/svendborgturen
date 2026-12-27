@@ -85,6 +85,13 @@ At Cloudflare, open **Workers & Pages**, `svendborgturen`, **Domains**, and add 
 2. Ask for one with another address. The app should refuse.
 3. Send an email to `hej@svendborgturen.dk` from an address other than your own. It should arrive in your inbox.
 
+## If emails end up in spam
+
+A new web address has no reputation, so email services may distrust it for the first weeks. The app tells people to look in their spam folder.
+
+1. Mark the email as **not junk**, and ask the first members to do the same.
+2. Look at the email's source (in Outlook on a computer: the three dots, **View**, **View message source**). The line `Authentication-Results` should say `spf=pass`, `dkim=pass` and `dmarc=pass`. If one doesn't, check Brevo's records in part 3 above.
+
 ## Things to know
 
 - **Brevo's free plan sends 300 emails a day**, for test and live together.
