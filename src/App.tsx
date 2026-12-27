@@ -7,6 +7,7 @@ import { FindTrips } from './FindTrips'
 import { ForgottenPassword, ResetPassword } from './ForgottenPassword'
 import { ProblemText } from './Form'
 import { ProfileIcon, SearchIcon, TripsIcon } from './icons'
+import { Opening } from './Logo'
 import { ChangePassword, EditProfile, MyProfile } from './MyProfile'
 import { MyTrips } from './MyTrips'
 import { OfferTrip } from './OfferTrip'
@@ -28,6 +29,7 @@ export function App() {
     <div className="app" aria-busy={account === 'loading'}>
       {isTestVersion && <TestVersionMark />}
       <CatchCrash>
+        {account === 'loading' && <Opening />}
         {account === 'visitor' && <VisitorScreens />}
         {account === 'unfinished' && <FinishSignUp onDone={refresh} />}
         {account === 'member' && <MemberScreens />}

@@ -5,6 +5,7 @@ import { addressText } from './addresses'
 import { pickedAddress, problemsWithDetails, refusedDetails } from './details'
 import { Field, Form, FormLoading, LoadProblem, PasswordField } from './Form'
 import { ForwardIcon } from './icons'
+import { Logo } from './Logo'
 import { NotificationSettings } from './NotificationParts'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
@@ -23,6 +24,7 @@ export function MyProfile() {
     <main className="screen profile" aria-busy={!profile && !problem}>
       <title>{`${text.tabs.myProfile} · ${text.appName}`}</title>
       <section>
+        <Logo />
         <div className="title-row">
           <h1>{text.tabs.myProfile}</h1>
           <Link to={`${page}/rediger`} className="text-button">

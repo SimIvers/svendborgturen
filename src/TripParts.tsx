@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { addressText, mapLink, type Address } from './addresses'
 import { HouseIcon, PhoneIcon, PlaceIcon, PlusIcon, SeatIcon, SmsIcon, TrainIcon } from './icons'
+import { Logo } from './Logo'
 import { text } from './text'
 import { dayOf, dayTitle, timeOf } from './time'
 import type { Direction, Person, Trip } from './trips'
@@ -10,14 +11,17 @@ import type { Direction, Person, Trip } from './trips'
 export function TripsTitle({ children }: { children: string }) {
   const { pathname } = useLocation()
   return (
-    <div className="title-row">
+    <header>
       <title>{`${children} · ${text.appName}`}</title>
-      <h1>{children}</h1>
-      <Link to="/tilbyd-tur" state={{ from: pathname }} className="button small">
-        <PlusIcon />
-        {text.offerTrip.link}
-      </Link>
-    </div>
+      <Logo />
+      <div className="title-row">
+        <h1>{children}</h1>
+        <Link to="/tilbyd-tur" state={{ from: pathname }} className="button small">
+          <PlusIcon />
+          {text.offerTrip.link}
+        </Link>
+      </div>
+    </header>
   )
 }
 
