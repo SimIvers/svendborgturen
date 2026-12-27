@@ -28,3 +28,7 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 ### Cloud sessions
 
 Before running tests in a cloud container, see `docs/agents/cloud-sessions.md`.
+
+### Removing a member
+
+When the owner asks to remove, ban or block someone from the app, follow `docs/removing-a-member.md`.

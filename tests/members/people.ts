@@ -18,9 +18,9 @@ afterEach(() => {
   testTime = undefined
 })
 
-/** Someone who has not signed in. */
-export function visitor() {
-  return madeUp.connect(database, database.publicKey, {
+/** Someone who has not signed in. With the secret key, it is the person running the service. */
+export function visitor(key = database.publicKey) {
+  return madeUp.connect(database, key, {
     global: {
       fetch: (input, init) => {
         const headers = new Headers(init?.headers)

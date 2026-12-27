@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import type { Connection } from '../../supabase/local/connection'
 import { emailedCode } from '../emails'
 import { makeSenderKeys } from '../../scripts/make-sender-keys'
-import { address, connect, createMember } from '../made-up-people'
+import { address, connect, createMember, madeUpName } from '../made-up-people'
 import { makePhone } from '../push'
 
 export const database = (): Connection => JSON.parse(process.env.TEST_DATABASE!)
@@ -40,6 +40,18 @@ async function signedInAt(time: string, login: { email: string; password: string
 async function memberAt(time: string, name?: string) {
   const login = await createMember(database(), name)
   return { member: await signedInAt(time, login), login }
+}
+
+/** Someone who was a member until the owner removed them. */
+export async function removedMember() {
+  const name = madeUpName()
+  const login = await createMember(database(), name)
+  const owner = connect(database(), database().secretKey)
+  const found = await owner.rpc('preview_removal', { search: name })
+  if (found.error) throw found.error
+  const { error } = await owner.rpc('remove_member', { member_id: found.data[0].member_id, name })
+  if (error) throw error
+  return login
 }
 
 /** A new made-up member posts these trips, without using the app. Returns their login. */
