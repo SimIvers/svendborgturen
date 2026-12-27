@@ -108,7 +108,7 @@ export function ProblemText({ problem, id }: { problem: Problem; id?: string }) 
 type FieldProps = ComponentProps<'input'> & { name: string; label: string; help?: string }
 
 /** Connects a field with its problem and help text, so a screen reader reads them too. */
-function useField(name: string, help?: string) {
+export function useField(name: string, help?: string) {
   const id = useId()
   const problem = useContext(ProblemsContext)[name]
   const describedBy = [problem && `${id}-problem`, help && `${id}-help`].filter(Boolean).join(' ')
@@ -144,7 +144,7 @@ export function PasswordField({ name, label, help, ...rest }: FieldProps) {
   return (
     <div className="field">
       <label htmlFor={input.id}>{label}</label>
-      <div className="password">
+      <div className="with-button">
         <input {...rest} {...input} type={shown ? 'text' : 'password'} autoCapitalize="none" required />
         <button type="button" aria-pressed={shown} aria-controls={input.id} onClick={() => setShown(!shown)}>
           {text.showPassword}

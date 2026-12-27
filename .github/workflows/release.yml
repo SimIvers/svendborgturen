@@ -69,6 +69,8 @@ jobs:
           DATABASE_ADDRESS: ${{ secrets.DATABASE_ADDRESS }}
           DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # Not secret. Empty means the shared code in src/addresses.ts.
+          VITE_ADDRESS_SEARCH_CODE: ${{ vars.ADDRESS_SEARCH_CODE }}
 
   live:
     name: Live version
@@ -92,4 +94,6 @@ jobs:
           DATABASE_ADDRESS: ${{ secrets.DATABASE_ADDRESS }}
           DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # Not secret. Empty means the shared code in src/addresses.ts.
+          VITE_ADDRESS_SEARCH_CODE: ${{ vars.ADDRESS_SEARCH_CODE }}
           TEST_DATABASE: ${{ needs.test.outputs.database }}

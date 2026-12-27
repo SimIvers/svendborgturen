@@ -47,6 +47,17 @@ Yes. On the free plan, [Supabase pauses a database](https://supabase.com/docs/gu
 - **If it is paused anyway:** open the project at Supabase and press **Resume project**. The data is still there.
 - **The only guarantee** is Supabase's paid plan, which costs more than the budget for this project.
 
+## The address search
+
+Address suggestions come from [Adressevælger](https://github.com/Klimadatastyrelsen/adressevaelger), the Danish state's free address search. It asks for an access code (they call it a *token*). The app uses the shared code that they publish for everyone, which is temporary. It is not a secret: anyone who uses the app can see it.
+
+If the app says that it can't search for addresses, and their guide shows a new code:
+
+1. Open [Actions variables](https://github.com/SimIvers/svendborgturen/settings/variables/actions), press **New repository variable**, name it `ADDRESS_SEARCH_CODE`, and paste the new code.
+2. Open the newest run under [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml), press **Re-run all jobs**, and approve live as usual.
+
+Members can still save their profile without an address in the meantime.
+
 ## Setting it up the first time
 
 This is for the owner, and takes about 30 minutes. Some buttons may have slightly different names. **Never paste a password or key into an issue, a pull request or a chat.** They only go into the GitHub pages below.

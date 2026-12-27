@@ -1,8 +1,9 @@
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import { AddressField } from './AddressField'
 import { CodeField, EmailForm, NewCodeButton, tidyCode } from './CodeForms'
-import { problemsWithDetails, refusedDetails } from './details'
+import { pickedAddress, problemsWithDetails, refusedDetails } from './details'
 import { signInWithCode } from './emailCodes'
 import { Checkbox, Field, Form, PasswordField } from './Form'
 import { problemWithPassword } from './passwords'
@@ -134,12 +135,18 @@ function DetailsStep({ onDone }: { onDone: () => Promise<void> }) {
       title={text.signUp.details.title}
       submitLabel={text.signUp.details.submit}
       extra={<OtherEmail />}
-      onSubmit={async ({ name = '', phone = '', adult }) => {
-        const problems = problemsWithDetails({ name, phone })
-        if (!adult) problems.adult = 'not_adult'
+      onSubmit={async (values) => {
+        const problems = problemsWithDetails(values)
+        if (!values.adult) problems.adult = 'not_adult'
         if (Object.keys(problems).length) return problems
 
-        const { error, status } = await supabase.rpc('complete_sign_up', { name, phone, is_adult: true })
+        const { name, phone } = values
+        const { error, status } = await supabase.rpc('complete_sign_up', {
+          name,
+          phone,
+          is_adult: true,
+          ...pickedAddress(values),
+        })
         // They may have finished on another phone, or the answer to the first try got lost.
         if (error && error.message !== 'already_a_member') return refusedDetails({ ...error, status })
         await onDone()
@@ -153,6 +160,7 @@ function DetailsStep({ onDone }: { onDone: () => Promise<void> }) {
         type="tel"
         autoComplete="tel"
       />
+      <AddressField label={text.address.optional} help={text.address.help} />
       <Checkbox name="adult" label={text.signUp.details.adult} />
     </Form>
   )
