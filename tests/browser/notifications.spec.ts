@@ -10,6 +10,9 @@ interface Background {
 declare const PushEvent: new (type: 'push', init: { data: string }) => Event
 declare const NotificationEvent: new (type: 'notificationclick', init: { notification: Notification }) => Event
 
+// The whole browser without its window. The smaller one that Playwright normally uses can't show notifications.
+test.use({ channel: 'chromium' })
+
 const now = '2026-03-02T06:00:00+01:00'
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
