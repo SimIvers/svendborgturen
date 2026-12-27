@@ -24,7 +24,7 @@ test('a member books a seat, and then sees how to reach the driver and where to 
   await askToBook(page, driver)
   await expect(sheet(page)).toContainText('Tirsdag 3. marts (i morgen)')
   await expect(sheet(page)).toContainText(driver)
-  await expect(sheet(page)).toContainText('Når du booker, sender vi en notifikation til chaufføren.')
+  await expect(sheet(page)).toContainText('Chaufføren får besked med det samme, hvis notifikationer er slået til.')
   await expectAccessible(page)
   await confirm(page)
 

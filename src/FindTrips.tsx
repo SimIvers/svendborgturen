@@ -7,6 +7,7 @@ import { CalendarIcon, CheckIcon, WheelIcon } from './icons'
 import { AlertsOffer, LastStep } from './NotificationParts'
 import { text } from './text'
 import { dayName, dayOf, dayTitle } from './time'
+import { NewsList, useNews } from './TripNews'
 import { DirectionChoice, Driver, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
 import { useTrips, type Direction, type UpcomingTrip } from './trips'
 import { useNotifications } from './useNotifications'
@@ -21,6 +22,7 @@ export function FindTrips() {
   const [booking, setBooking] = useState<UpcomingTrip>()
 
   const notifications = useNotifications()
+  const { unseen } = useNews()
   const { target, isGone } = useTargetTrip(trips, load, (trip) => {
     setDirection(trip.direction)
     setChosenDay(undefined)
@@ -38,6 +40,7 @@ export function FindTrips() {
   return (
     <main className="screen trips" aria-busy={!trips && !problem}>
       <TripsTitle>{text.tabs.findTrips}</TripsTitle>
+      <NewsList news={unseen} />
       <div className="filters">
         <DirectionChoice value={direction} onChange={setDirection} />
         <div className="day-choice">

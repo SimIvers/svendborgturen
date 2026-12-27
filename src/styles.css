@@ -151,6 +151,23 @@ textarea {
   background: var(--accent);
 }
 
+/* How much is new. The number is there as well as the colour. */
+.tab-mark {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--warning);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
 /* Front page */
 
 .welcome {
@@ -1196,6 +1213,49 @@ h3 {
 
 .filters ~ .no-trips {
   padding: 24px 0;
+}
+
+/* What has happened on the member's own trips. */
+.news {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.news ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news li {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.news-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tell-yourself {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.phone-state .text-button {
+  margin: 0 0 -10px -8px;
 }
 
 /* Offer a trip */

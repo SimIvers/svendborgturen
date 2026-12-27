@@ -26,6 +26,8 @@ export interface UpcomingTrip extends Trip {
 export interface Person {
   name: string
   phone: string
+  /** If not, someone must call or text them. */
+  gets_notifications: boolean
 }
 
 export interface TripIDrive extends Trip {
@@ -38,6 +40,7 @@ export interface TripIJoined extends Trip {
   house_number: string
   driver_name: string
   driver_phone: string
+  driver_gets_notifications: boolean
   /** Only their names. Passengers can't see how to reach each other. */
   other_passengers: string[]
 }
@@ -54,10 +57,25 @@ export interface CancelledTrip extends Trip {
   other_passengers: string[]
 }
 
+/** Something that happened on a trip the member is on, or was on. */
+export interface TripNews extends Omit<Trip, 'id'> {
+  id: number
+  trip_id: string
+  kind: 'booked' | 'left' | 'changed' | 'cancelled'
+  driver_name: string
+  /** Who booked or left. */
+  passenger_name: string | null
+  /** What someone wrote when they left or cancelled. */
+  message: string | null
+  /** Whether the new time overlaps another of the member's trips. */
+  overlaps: boolean
+}
+
 /** How to reach the driver of a trip the member has joined. */
 export const driverOf = (trip: TripIJoined): Person => ({
   name: trip.driver_name,
   phone: trip.driver_phone,
+  gets_notifications: trip.driver_gets_notifications,
 })
 
 interface Views {
@@ -65,6 +83,7 @@ interface Views {
   trips_i_drive: TripIDrive
   trips_i_joined: TripIJoined
   cancelled_trips: CancelledTrip
+  my_trip_news: TripNews
 }
 
 const minute = 60_000

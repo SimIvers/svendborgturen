@@ -263,7 +263,9 @@ describe('who sees what', () => {
       expect(JSON.stringify(seen.passenger)).not.toContain(detail)
     }
     // Anything added here must be allowed by "Who sees what" in the spec.
-    expect(seen.driver.drives[0].passengers).toEqual([first, second].map(({ name, phone }) => ({ name, phone })))
+    expect(seen.driver.drives[0].passengers).toEqual(
+      [first, second].map(({ name, phone }) => ({ name, phone, gets_notifications: false })),
+    )
   })
 
   test('emails: nobody else', async () => {
@@ -288,6 +290,7 @@ describe('who sees what', () => {
         driver_name: driver.name,
         driver_phone: driver.phone,
         other_passengers: [second.name],
+        driver_gets_notifications: false,
       },
     ])
   })

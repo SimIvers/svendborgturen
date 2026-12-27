@@ -8,24 +8,33 @@ import { SeatIcon, WheelIcon } from './icons'
 import { LeaveTrip } from './LeaveTrip'
 import { text } from './text'
 import { dayName, dayOf, dayTitle, hasDeparted, timeOf } from './time'
-import { Contact, MapLink, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
-import { driverOf, useTrips, type CancelledTrip, type Trip, type TripIDrive, type TripIJoined } from './trips'
+import { NotificationRisk } from './NotificationParts'
+import { NewsList, useNews, useNewsToRead } from './TripNews'
+import { Contact, MapLink, NoTrips, Seats, Stops, TellYourself, TripsTitle } from './TripParts'
+import { driverOf, useTrips, type CancelledTrip, type Person, type Trip, type TripIDrive, type TripIJoined } from './trips'
+import { useNotifications } from './useNotifications'
 
 export function MyTrips() {
   const driving = useTrips('trips_i_drive')
   const joined = useTrips('trips_i_joined')
   const cancelled = useTrips('cancelled_trips')
+  const news = useNews()
+  const newsToRead = useNewsToRead()
+  const notifications = useNotifications()
   const lists = [driving, joined, cancelled]
-  const problem = lists.find((list) => list.problem)?.problem
-  const loadAll = () => lists.forEach((list) => list.load())
+  const problem = [...lists, news].find((list) => list.problem)?.problem
+  const loadAll = () => [...lists, news].forEach((list) => list.load())
   const { state, key } = useLocation()
-  const { saved } = (state ?? {}) as { saved?: string }
+  /** `tellAbout` is the trip that was booked, changed or cancelled. */
+  const { saved, tellAbout } = (state ?? {}) as { saved?: string; tellAbout?: string }
   const navigate = useNavigate()
   const status = useRef<HTMLParagraphElement>(null)
   /** The trip the member is about to leave. */
   const [leaving, setLeaving] = useState<TripIJoined>()
   /** The trip the driver is about to cancel. */
   const [cancelling, setCancelling] = useState<TripIDrive>()
+  /** The driver of the trip they just left. It is only kept here, because they may not see the number for long. */
+  const [leftDriver, setLeftDriver] = useState<Person>()
 
   // Each visit to this screen has its own key. The lists are fetched when it opens, and here when it is visited again
   // while open: after a trip was left or cancelled, or when a notification is tapped.
@@ -36,8 +45,8 @@ export function MyTrips() {
     loadAll()
   })
 
-  function done(saved: string) {
-    navigate('/mine-ture', { replace: true, state: { saved } })
+  function done(saved: string, tellAbout?: string) {
+    navigate('/mine-ture', { replace: true, state: { saved, tellAbout } })
     // The button that opened the question goes away with the trip, so the focus moves to the answer.
     // The question must be gone first, because nothing behind it can have the focus.
     flushSync(() => {
@@ -46,6 +55,15 @@ export function MyTrips() {
     })
     status.current?.focus()
   }
+
+  const about = <T extends Trip>(trips?: T[]) => trips?.find(({ id }) => id === tellAbout)
+  const bookedTrip = about(joined.trips)
+  const peopleToTell =
+    saved === text.leaveTrip.saved
+      ? leftDriver && [leftDriver]
+      : bookedTrip
+        ? [driverOf(bookedTrip)]
+        : (about(cancelled.trips)?.contacts ?? about(driving.trips)?.passengers)
 
   // The lists arrive one by one, so a trip that was just cancelled can be in two of them for a moment.
   const isPlanned = (trip: Trip) => !cancelled.trips?.some(({ id }) => id === trip.id)
@@ -58,10 +76,16 @@ export function MyTrips() {
       <p ref={status} tabIndex={-1} role="status" className="saved">
         {saved}
       </p>
+      {peopleToTell && <TellYourself people={peopleToTell} />}
+      <NewsList news={newsToRead} />
+      {lists.some((list) => list.trips?.length) && <NotificationRisk notifications={notifications} />}
       {leaving && (
         <LeaveTrip
           trip={leaving}
-          onLeft={() => done(text.leaveTrip.saved)}
+          onLeft={() => {
+            setLeftDriver(driverOf(leaving))
+            done(text.leaveTrip.saved)
+          }}
           onRefused={loadAll}
           onClose={() => setLeaving(undefined)}
         />
@@ -69,7 +93,7 @@ export function MyTrips() {
       {cancelling && (
         <CancelTrip
           trip={cancelling}
-          onCancelled={() => done(text.cancelTrip.saved)}
+          onCancelled={() => done(text.cancelTrip.saved, cancelling.id)}
           onRefused={loadAll}
           onClose={() => setCancelling(undefined)}
         />
@@ -196,7 +220,11 @@ function CancelledCard({ trip }: { trip: CancelledTrip }) {
       )}
       {is_mine && contacts.length > 0 && (
         <>
-          <p>{text.cancelledTrip.tellPassengers}</p>
+          <p>
+            {contacts.every((person) => person.gets_notifications)
+              ? text.cancelledTrip.passengersTold
+              : text.cancelledTrip.tellPassengers}
+          </p>
           <ul className="passengers" aria-label={text.trip.passengers}>
             {contacts.map((person, index) => (
               <li key={index}>
