@@ -16,7 +16,7 @@ test.beforeEach(({ page }) => setClock(page, now))
 
 test('a member books a seat, and then sees how to reach the driver and where to meet', async ({ page }) => {
   const [driver, other] = [madeUpName(), madeUpName()]
-  const { email } = await postTrips(driver, now, [{ day: '2026-03-03', departure: '07:30' }])
+  await postTrips(driver, now, [{ day: '2026-03-03', departure: '07:30' }])
   await bookTrip(driver, now, other)
   await signInNewMember(page)
   await expect(card(page, driver)).toContainText('2 ledige pladser')
@@ -37,7 +37,7 @@ test('a member books a seat, and then sees how to reach the driver and where to 
   await expect(trip).toContainText('12 34 56 78')
   await expect(trip.getByRole('link', { name: `Ring til ${driver}` })).toHaveAttribute('href', 'tel:12345678')
   await expect(trip.getByRole('link', { name: `Send sms til ${driver}` })).toHaveAttribute('href', 'sms:12345678')
-  await expect(trip.getByRole('link', { name: email })).toHaveAttribute('href', `mailto:${email}`)
+  await expect(trip).not.toContainText('@')
   await expect(trip.getByRole('link', { name: 'Vis Møllergade 12, 5700 Svendborg på Google Maps' })).toBeVisible()
   await expect(trip).toContainText(`Også med: ${other}`)
   await expect(page.getByRole('region', { name: 'Du kører' }).getByRole('article')).toHaveCount(0)
@@ -53,7 +53,7 @@ test('a member books a seat, and then sees how to reach the driver and where to 
 test('the driver sees who has booked and how to reach them', async ({ page }) => {
   const [driver, first, second] = [madeUpName(), madeUpName(), madeUpName()]
   const login = await postTrips(driver, now, [{ day: '2026-03-03', departure: '07:30', seats: 2 }])
-  const { email } = await bookTrip(driver, now, first)
+  await bookTrip(driver, now, first)
   await bookTrip(driver, now, second)
   await page.goto('/log-ind')
   await signIn(page, login)
@@ -68,7 +68,7 @@ test('the driver sees who has booked and how to reach them', async ({ page }) =>
   await expect(passenger).toContainText('12 34 56 78')
   await expect(passenger.getByRole('link', { name: `Ring til ${first}` })).toHaveAttribute('href', 'tel:12345678')
   await expect(passenger.getByRole('link', { name: `Send sms til ${first}` })).toHaveAttribute('href', 'sms:12345678')
-  await expect(passenger.getByRole('link', { name: email })).toHaveAttribute('href', `mailto:${email}`)
+  await expect(passenger).not.toContainText('@')
   await expect(page.getByText('Du har ikke booket en plads.')).toBeVisible()
   await expectAccessible(page)
 })

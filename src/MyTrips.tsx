@@ -158,8 +158,8 @@ function DrivingCard({ trip, onCancel }: { trip: TripIDrive; onCancel: () => voi
       </div>
       {trip.passengers.length > 0 && (
         <ul className="passengers" aria-label={text.trip.passengers}>
-          {trip.passengers.map((person) => (
-            <li key={person.email}>
+          {trip.passengers.map((person, index) => (
+            <li key={index}>
               <Contact person={person} />
             </li>
           ))}
@@ -198,15 +198,15 @@ function CancelledCard({ trip }: { trip: CancelledTrip }) {
         <>
           <p>{text.cancelledTrip.tellPassengers}</p>
           <ul className="passengers" aria-label={text.trip.passengers}>
-            {contacts.map((person) => (
-              <li key={person.email}>
+            {contacts.map((person, index) => (
+              <li key={index}>
                 <Contact person={person} />
               </li>
             ))}
           </ul>
         </>
       )}
-      {!is_mine && contacts.map((person) => <Contact key={person.email} person={person} role={text.trip.driver} />)}
+      {!is_mine && contacts.map((person, index) => <Contact key={index} person={person} role={text.trip.driver} />)}
       {other_passengers.length > 0 && <p className="others">{text.myTrips.others(other_passengers)}</p>}
     </article>
   )

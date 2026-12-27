@@ -35,7 +35,7 @@ test('a visitor signs up, stays signed in, signs out and signs in again', async 
   await page.getByRole('link', { name: 'Opret profil' }).click()
 
   await expect(heading(page, 'Hvad er din e-mail?')).toBeVisible()
-  await expect(page.getByText('kan dine passagerer se den')).toBeVisible()
+  await expect(page.getByText('Ingen andre medlemmer kan se den.')).toBeVisible()
   await expect(page.getByLabel('E-mail')).toHaveValue('')
   await expect(page.getByRole('button', { name: 'Start forfra' })).toHaveCount(0)
   await expectAccessible(page)
@@ -147,7 +147,7 @@ test('a leaked password is refused, and the password is not sent to the list', a
   expect(sent).toEqual([])
 
   await choosePassword(page, leaked)
-  await expect(page.getByRole('alert')).toContainText('Adgangskoden er kendt fra et læk')
+  await expect(page.getByRole('alert')).toHaveText('Denne adgangskode er for almindelig. Vælg en anden.')
 
   const hash = createHash('sha1').update(leaked).digest('hex').toUpperCase()
   expect(sent).toHaveLength(1)
@@ -222,7 +222,7 @@ test('all details except the address are required, and what was typed is kept', 
 
   await expect(page.getByRole('alert')).toHaveText([
     'Skriv dit navn.',
-    'Skriv et telefonnummer med mindst 8 tal og uden bogstaver.',
+    'Skriv et dansk telefonnummer med 8 tal.',
     'Du skal være 18 år eller ældre for at være med.',
   ])
   await expect(page.getByLabel('Navn')).toBeFocused()

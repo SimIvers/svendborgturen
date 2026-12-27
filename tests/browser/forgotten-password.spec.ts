@@ -34,7 +34,7 @@ test('a member resets a forgotten password with an emailed code', async ({ page 
   await choose(page, code, 'kort')
   await expect(page.getByRole('alert')).toHaveText('Adgangskoden skal have mindst 8 tegn.')
   await choose(page, code, 'sommer2024')
-  await expect(page.getByRole('alert')).toContainText('Adgangskoden er kendt fra et læk')
+  await expect(page.getByRole('alert')).toHaveText('Denne adgangskode er for almindelig. Vælg en anden.')
   await choose(page, code === '123456' ? '654321' : '123456', newPassword)
   await expect(page.getByRole('alert')).toContainText('Koden er forkert eller for gammel')
   await choose(page, code, newPassword)

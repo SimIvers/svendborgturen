@@ -14,6 +14,9 @@ export const pickedAddress = ({ street, house_number, town }: Record<string, str
 export const savedAddress = ({ street, house_number, town }: ReturnType<typeof pickedAddress>): Address | undefined =>
   street && house_number && town ? { street, house_number, town } : undefined
 
+/** Whether this is 8 digits, however they are spaced, with or without +45. The database has the same rule. */
+const isDanishPhone = (phone: string) => /^(\+45|0045)?\d{8}$/.test(phone.replace(/[\s().-]/g, ''))
+
 /**
  * Finds what is wrong with a name, phone number and address before they are sent.
  * The database checks this too. Here we can show everything that is missing at once.
@@ -21,7 +24,7 @@ export const savedAddress = ({ street, house_number, town }: ReturnType<typeof p
 export function problemsWithDetails({ name = '', phone = '', address = '', street }: Record<string, string>): Problems {
   const problems: Problems = {}
   if (!name.trim()) problems.name = 'name_missing'
-  if (phone.replace(/\D/g, '').length < 8) problems.phone = 'phone_invalid'
+  if (!isDanishPhone(phone)) problems.phone = 'phone_invalid'
   if (address.trim() && !street) problems.address = 'address_not_picked'
   return problems
 }

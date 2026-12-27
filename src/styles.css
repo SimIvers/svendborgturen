@@ -1127,13 +1127,6 @@ h3 {
   line-height: 1.35;
 }
 
-.contact div a {
-  display: inline-block;
-  padding: 4px 0;
-  color: inherit;
-  text-underline-offset: 3px;
-}
-
 .trip > .contact,
 .trip > .contact + .trip-bottom {
   padding-top: 12px;

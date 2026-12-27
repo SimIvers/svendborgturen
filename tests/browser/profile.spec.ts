@@ -28,13 +28,13 @@ test('a member sees their details and changes their name and phone number', asyn
   await expect(page.getByRole('textbox')).toHaveCount(2)
   await expectAccessible(page)
   await page.getByLabel('Navn').fill('Bo Opdigtet')
-  await page.getByLabel('Telefon').fill('87 65 43 21')
+  await page.getByLabel('Telefon').fill('+45 87654321')
   await press(page, 'Gem')
 
   await expect(heading(page, 'Min profil')).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('Din profil er gemt.')
   await expect(page.getByText('Bo Opdigtet')).toBeVisible()
-  await expect(page.getByText('87 65 43 21')).toBeVisible()
+  await expect(page.getByText('87 65 43 21', { exact: true })).toBeVisible()
 })
 
 test('wrong details are explained together, and nothing is saved', async ({ page }) => {
@@ -42,12 +42,12 @@ test('wrong details are explained together, and nothing is saved', async ({ page
   await follow(page, 'Redigér')
 
   await page.getByLabel('Navn').fill(' ')
-  await page.getByLabel('Telefon').fill('1234567')
+  await page.getByLabel('Telefon').fill('123456789')
   await press(page, 'Gem')
 
   await expect(page.getByRole('alert')).toHaveText([
     'Skriv dit navn.',
-    'Skriv et telefonnummer med mindst 8 tal og uden bogstaver.',
+    'Skriv et dansk telefonnummer med 8 tal.',
   ])
   await page.getByRole('button', { name: 'Tilbage' }).click()
   await expect(page.getByText(details.phone)).toBeVisible()
@@ -85,7 +85,7 @@ test('a member changes their password and signs in with the new one', async ({ p
   await change(password, 'kort')
   await expect(page.getByRole('alert')).toHaveText('Adgangskoden skal have mindst 8 tegn.')
   await change(password, 'sommer2024')
-  await expect(page.getByRole('alert')).toContainText('Adgangskoden er kendt fra et læk')
+  await expect(page.getByRole('alert')).toHaveText('Denne adgangskode er for almindelig. Vælg en anden.')
   await change(password, password)
   await expect(page.getByRole('alert')).toHaveText('Det er den adgangskode, du har nu. Vælg en anden.')
   await change(password, newPassword)

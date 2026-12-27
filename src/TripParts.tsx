@@ -74,7 +74,7 @@ export function Driver({ name }: { name: string }) {
 
 /** Someone on the same trip, with buttons to call and text them. */
 export function Contact({ person, role }: { person: Person; role?: string }) {
-  // Phones don't understand spaces and brackets in a link.
+  // Phones don't understand spaces in a link.
   const number = person.phone.replace(/[^0-9+]/g, '')
   return (
     <div className="contact">
@@ -82,7 +82,6 @@ export function Contact({ person, role }: { person: Person; role?: string }) {
         {role && <p className="role">{role}</p>}
         <p className="name">{person.name}</p>
         <p>{person.phone}</p>
-        <a href={`mailto:${person.email}`}>{person.email}</a>
       </div>
       <a href={`tel:${number}`} className="icon-button outlined" aria-label={text.trip.call(person.name)}>
         <PhoneIcon />
@@ -101,8 +100,8 @@ export function CallAsWell({ people, children }: { people: Person[]; children: s
       <p role="note" className="note urgent">
         {children}
       </p>
-      {people.map((person) => (
-        <Contact key={person.email} person={person} />
+      {people.map((person, index) => (
+        <Contact key={index} person={person} />
       ))}
     </>
   )

@@ -85,9 +85,8 @@ export const text = {
   },
   bookTrip: {
     title: 'Book en plads?',
-    // The special hyphen keeps the word on one line.
-    whoSees: 'Chaufføren kan se dit navn, telefonnummer og din e\u2011mail. De andre passagerer kan kun se dit navn.',
     tellsDriver: 'Når du booker, sender vi en notifikation til chaufføren.',
+    whoSees: 'Chaufføren kan se dit navn og telefonnummer. De andre passagerer kan kun se dit navn.',
     contactDriver:
       'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket.',
     submit: 'Book plads',
@@ -266,7 +265,7 @@ export const text = {
     email: {
       title: 'Hvad er din e-mail?',
       intro: 'Vi sender en kode, så vi ved, at den er din.',
-      help: 'Vi bruger din e-mail til koder og vigtige beskeder om din konto. Når du kører en tur, kan dine passagerer se den. Når du booker en plads, kan chaufføren se den. Det kan ingen andre medlemmer.',
+      help: 'Vi bruger din e-mail til koder og vigtige beskeder om din konto. Ingen andre medlemmer kan se den.',
     },
     code: {
       title: 'Skriv koden',
@@ -320,11 +319,11 @@ export const text = {
     same_password: 'Det er den adgangskode, du har nu. Vælg en anden.',
     weak_password: 'Adgangskoden skal have mindst 8 tegn.',
     password_too_long: 'Adgangskoden er for lang. Vælg en kortere.',
-    password_leaked: 'Adgangskoden er kendt fra et læk på en anden hjemmeside. Vælg en anden.',
+    password_leaked: 'Denne adgangskode er for almindelig. Vælg en anden.',
     password_not_checked: 'Vi kan ikke tjekke adgangskoden lige nu. Prøv igen om lidt.',
     name_missing: 'Skriv dit navn.',
     name_too_long: 'Navnet må højst have 100 tegn.',
-    phone_invalid: 'Skriv et telefonnummer med mindst 8 tal og uden bogstaver.',
+    phone_invalid: 'Skriv et dansk telefonnummer med 8 tal.',
     address_not_picked: 'Vælg en adresse på listen, eller lad feltet stå tomt.',
     address_invalid: 'Adressen kan ikke bruges. Vælg en anden på listen, eller lad feltet stå tomt.',
     not_adult: 'Du skal være 18 år eller ældre for at være med.',

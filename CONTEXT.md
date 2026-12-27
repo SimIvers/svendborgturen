@@ -41,7 +41,7 @@ The person running the service closes someone else's account because of misuse. 
 _Avoid_: Delete, ban, block
 
 **Contact details** (kontaktoplysninger):
-A member's phone number and email.
+A member's phone number. Members never see each other's emails.
 _Avoid_: Profile
 
 **Notification** (notifikation):
