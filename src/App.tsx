@@ -9,10 +9,13 @@ import { text } from './text'
 import { useAccount } from './useAccount'
 import { Welcome } from './Welcome'
 
+const isTestVersion = import.meta.env.MODE === 'test'
+
 export function App() {
   const { account, refresh } = useAccount()
   return (
     <div className="app" aria-busy={account === 'loading'}>
+      {isTestVersion && <TestVersionMark />}
       {account === 'visitor' && <VisitorScreens />}
       {account === 'unfinished' && <FinishSignUp onDone={refresh} />}
       {account === 'member' && <MemberScreens />}
@@ -87,5 +90,14 @@ function SignOut() {
     <button type="button" className="button secondary sign-out" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
       {text.signOut}
     </button>
+  )
+}
+
+function TestVersionMark() {
+  return (
+    <header className="test-version">
+      <meta name="robots" content="noindex" />
+      <strong>{text.testVersion.name}</strong> {text.testVersion.warning}
+    </header>
   )
 }

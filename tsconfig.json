@@ -14,5 +14,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "tests", "supabase/local", "*.config.ts"]
+  "include": ["src", "worker", "tests", "supabase/local", "*.config.ts"]
 }

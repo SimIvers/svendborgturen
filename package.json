@@ -23,12 +23,13 @@
     "supabase": "^3.8.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "build:test": "vite build --mode test --outDir dist/test",
+    "build:live": "vite build --mode live --outDir dist/live",
     "typecheck": "tsc",
     "db:start": "supabase start",
     "db:stop": "supabase stop",

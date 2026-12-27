@@ -1,0 +1,114 @@
+# Test version, live version and releases
+
+There are two copies of the app. They share no database, keys or data.
+
+| | Test version | Live version |
+|---|---|---|
+| Who it is for | The owner, to try changes. Only made-up people. | Members |
+| How to recognise it | A dark bar at the top says **Testversion** | No bar |
+| App at Cloudflare | `svendborgturen-test` | `svendborgturen` |
+| Database at Supabase | `svendborgturen-test` | `svendborgturen-live` |
+| Changes when | A pull request is merged | The owner approves |
+
+## Releasing a change
+
+1. Merge the pull request. GitHub runs the checks again, then updates the test version. This takes some minutes.
+2. Open [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml) and choose the newest run. The box **Test version** has a link. Try the change on your phone.
+3. Happy with it? In the same run, press **Review deployments**, tick **live**, and press **Approve and deploy**.
+
+Not happy? Don't approve. Live stays as it is. Approve only the newest run: an older one stops by itself if something newer has been merged.
+
+Each release updates the database first and the app after that. If the database can't be updated, the release stops and the old app stays.
+
+## Going back to the previous version
+
+1. Open [Go back to the previous version](https://github.com/SimIvers/svendborgturen/actions/workflows/go-back.yml) and press **Run workflow**.
+2. Choose **test** or **live**, and press the green **Run workflow** button.
+3. For live, approve it in the same way as a release.
+
+The old app is back within a minute or two. Reload the page to see it. If GitHub doesn't work, do it at Cloudflare: **Workers & Pages**, choose the app, **Deployments**, the three dots next to the older version, **Rollback**.
+
+Three things to know:
+
+- **Only the app goes back, not the database.** Nothing that members have saved is lost.
+- **Press it once.** Pressing it again goes back to the version you just left. If the same faulty app comes back, choose an older version at Cloudflare as described above.
+- **The next release brings the newest code again.** Fix the mistake, or undo it with the **Revert** button on its pull request, before you approve another release.
+
+### Rule for changing the database
+
+The previous app must keep working after a database change, or going back would not help. Add new things in one release, and remove what they replace in a later one. Never edit a migration (a file in `supabase/migrations`) that has been merged. Add a new one.
+
+## Can Supabase pause the live version?
+
+Yes. On the free plan, [Supabase pauses a database](https://supabase.com/docs/guides/platform/free-project-pausing) that has had too little use for a week. It says that "a few" requests a day is typically enough, but doesn't promise it.
+
+- **How we prevent it:** Cloudflare makes both versions use their database four times a day (`worker/index.ts`).
+- **The safety net:** Supabase emails the owner about a week before it pauses anything. If that email comes, open the project at Supabase, which also counts as a sign of life, and create an issue.
+- **If it is paused anyway:** open the project at Supabase and press **Resume project**. The data is still there.
+- **The only guarantee** is Supabase's paid plan, which costs more than the budget for this project.
+
+## Setting it up the first time
+
+This is for the owner, and takes about 30 minutes. Some buttons may have slightly different names. **Never paste a password or key into an issue, a pull request or a chat.** They only go into the GitHub pages below.
+
+### 1. Make two empty apps at Cloudflare
+
+They will be filled by the first release. They must exist first, so that each key can be limited to one of them.
+
+1. Open [Cloudflare](https://dash.cloudflare.com) and choose **Workers & Pages** (it may be under **Compute**).
+2. Press **Create**, choose the **Hello World** example, name it exactly `svendborgturen-test`, and press **Deploy**.
+3. Do the same again with the name `svendborgturen`.
+4. On the **Workers & Pages** page, find **Account ID** and copy it. You need it in part 3 below. It is not a secret.
+
+### 2. Make two places for keys at GitHub
+
+GitHub calls them *environments*.
+
+1. Open [Environments](https://github.com/SimIvers/svendborgturen/settings/environments), press **New environment**, name it `test`, and press **Configure environment**.
+2. Under **Deployment branches and tags**, choose **Selected branches and tags**, press **Add deployment branch or tag rule**, write `main`, and press **Add rule**.
+3. Do the same again with the name `live`.
+4. For `live` only: tick **Required reviewers**, add yourself, leave **Prevent self-review** off, and press **Save protection rules**. This is what makes live wait for you.
+
+### 3. Add the account ID
+
+Open [Actions variables](https://github.com/SimIvers/svendborgturen/settings/variables/actions), press **New repository variable**, name it `CLOUDFLARE_ACCOUNT_ID`, and paste the Account ID.
+
+### 4. Add the keys for test, then for live
+
+A *secret* is a value that GitHub stores and never shows again. Do this whole part twice: first for `test`, then for `live`. Keep the [environment](https://github.com/SimIvers/svendborgturen/settings/environments) open in one browser tab, and fetch the keys in another.
+
+**From Cloudflare, one secret.** This key (Cloudflare calls it a *token*) lets GitHub update one app and nothing else. Open **Manage Account**, **Account API Tokens**, and press **Create Token**. Choose to start from scratch, set the scope to **Specified Workers**, choose only `svendborgturen-test` (the second time only `svendborgturen`), and choose the role **Editor**. Create it and copy it, because it is shown only once.
+
+- **Add environment secret**: `CLOUDFLARE_API_TOKEN`
+
+**From Supabase, three secrets.** Open the project `svendborgturen-test` (the second time `svendborgturen-live`). You made both when you created the accounts.
+
+- Press **Connect** at the top, choose **Session pooler** (the kind of address that GitHub can reach), and copy the address. Leave `[YOUR-PASSWORD]` in it as it is.
+  **Add environment secret**: `DATABASE_ADDRESS`
+- Take the database password from your password manager. If you don't have it, make a new one with **Reset database password** in the same window.
+  **Add environment secret**: `DATABASE_PASSWORD`
+- Open **Project Settings**, **API Keys**, and copy the **Publishable key**, which starts with `sb_publishable_`. Don't use the secret key on the same page.
+  **Add environment secret**: `SUPABASE_PUBLISHABLE_KEY`
+
+Each environment now has four secrets.
+
+### 5. Check the sign-in settings
+
+Do this for `svendborgturen-test` and then for `svendborgturen-live` at [Supabase](https://supabase.com/dashboard).
+
+1. Open **Authentication**, **Sign In / Providers**, and open **Email**.
+2. Check that **Confirm email** is on. Set the shortest password to `8`, the code's (*OTP*) expiry to `3600` seconds and its length to `6`. Press **Save**.
+3. Leave **Phone** as it is. The app sends no text messages.
+4. Open **Authentication**, **Rate Limits**. Check that verifying codes and asking for codes are both at `30` per 5 minutes. Raise nothing.
+
+[Sign-in settings](sign-in-settings.md) explains each value.
+
+**The emailed code doesn't work yet on the test and live versions.** Until the app has its own email service (issue #24), Supabase only sends to the owner's own address, at most two emails an hour, and its email holds a link and not a code. The app can't use that link.
+
+To try the rest of the app on the test version until then, make a made-up person yourself. In `svendborgturen-test`, open **Authentication**, **Users**, and press **Add user**, **Create new user**. Write a made-up email that ends in `@example.com` and a password, and leave **Auto Confirm User** on. Then press **Log ind** in the app and use them. The app asks for a password once more, and then for the name and phone number.
+
+### 6. Try the way back once
+
+After the first release, use **Go back to the previous version** on **test**. There is no older Svendborgturen yet, so the test address should show Cloudflare's "Hello World". Press it once more to get the app back.
+
+If a release fails at Cloudflare with "Authentication error" and code 10000, some users have solved it by editing the key at Cloudflare and adding a second permission, **Workers Scripts: Read**, for the whole account. It allows reading, not changing.
