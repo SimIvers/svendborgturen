@@ -2,7 +2,9 @@ import type { Page } from '@playwright/test'
 import { createHash } from 'node:crypto'
 import type { Connection } from '../../supabase/local/connection'
 import { emailedCode } from '../emails'
+import { makeSenderKeys } from '../../scripts/make-sender-keys'
 import { address, connect, createMember } from '../made-up-people'
+import { makePhone } from '../push'
 
 export const database = (): Connection => JSON.parse(process.env.TEST_DATABASE!)
 
@@ -141,4 +143,71 @@ export async function addressSearch(page: Page) {
     })
   })
   return searches
+}
+
+/**
+ * Stands in for the phone's own question about notifications and for its notification service, which the browser in
+ * these tests doesn't have. Call it before the app is opened. Returns the phone's address and keys.
+ */
+export async function phoneThatAnswers(page: Page, answer: NotificationPermission, connection = makePhone().connection) {
+  await makeSenderOnce()
+  await page.addInitScript(
+    ({ answer, connection }) => {
+      const saved = () => (localStorage.getItem('made-up-permission') ?? 'default') as NotificationPermission
+      Object.defineProperty(Notification, 'permission', { get: saved })
+      Notification.requestPermission = async () => {
+        localStorage.setItem('made-up-permission', answer)
+        return answer
+      }
+      let key: BufferSource | null = null
+      const subscription = {
+        get options() {
+          return { applicationServerKey: key }
+        },
+        toJSON: () => ({ endpoint: connection.endpoint, keys: { p256dh: connection.p256dh, auth: connection.auth } }),
+        unsubscribe: async () => {
+          localStorage.removeItem('made-up-connection')
+          return true
+        },
+      }
+      const decode = (text: string) =>
+        Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (letter) => letter.charCodeAt(0)).buffer
+      PushManager.prototype.getSubscription = async () => {
+        const kept = localStorage.getItem('made-up-connection')
+        if (!kept) return null
+        key = decode(kept)
+        return subscription as unknown as PushSubscription
+      }
+      PushManager.prototype.subscribe = async (options) => {
+        localStorage.setItem('made-up-connection', options!.applicationServerKey as string)
+        key = decode(options!.applicationServerKey as string)
+        return subscription as unknown as PushSubscription
+      }
+    },
+    { answer, connection },
+  )
+  return connection
+}
+
+/** What a release does once, so that phones can be connected. */
+async function makeSenderOnce() {
+  const { row } = await makeSenderKeys()
+  const owner = connect(database(), database().secretKey)
+  const { error } = await owner.from('sender').upsert({ only_row: true, ...row }, { ignoreDuplicates: true })
+  if (error) throw error
+}
+
+/** Whether this phone is connected to a member. The app itself can't ask. */
+export async function isConnected({ endpoint }: { endpoint: string }) {
+  const { data, error } = await connect(database(), database().secretKey).from('phones').select().eq('endpoint', endpoint)
+  if (error) throw error
+  return data.length === 1
+}
+
+/** The id of the first trip by this driver, which is part of the address that a notification opens. */
+export async function tripBy(driverName: string): Promise<string> {
+  const owner = connect(database(), database().secretKey)
+  const { data, error } = await owner.from('trips').select('id, members!inner(name)').eq('members.name', driverName)
+  if (error) throw error
+  return data[0]!.id
 }

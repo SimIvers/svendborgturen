@@ -60,6 +60,13 @@ test('a visitor signs up, stays signed in, signs out and signs in again', async 
   await page.getByLabel('Jeg er 18 år eller ældre').check()
   await press(page, 'Opret profil')
 
+  await expect(heading(page, 'Få besked på telefonen')).toBeVisible()
+  await expect(page.getByText('Trin 5 af 5')).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Besked om nye ture' })).toBeChecked()
+  await expect(page.getByRole('heading', { name: 'Læg appen på hjemmeskærmen' })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('link', { name: 'Ikke nu' }).click()
+
   await expect(heading(page, 'Find ture')).toBeVisible()
   await page.reload()
   await expect(heading(page, 'Find ture')).toBeVisible()
@@ -198,6 +205,7 @@ test('someone signing up can add their address', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Vælg en adresse på listen, eller lad feltet stå tomt.')
   await page.getByRole('option', { name: 'Bergmannsvej 4B, Thurø, 5700 Svendborg' }).click()
   await press(page, 'Opret profil')
+  await page.getByRole('link', { name: 'Ikke nu' }).click()
 
   await expect(heading(page, 'Find ture')).toBeVisible()
   await page.getByRole('link', { name: 'Min profil' }).click()

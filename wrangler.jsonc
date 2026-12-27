@@ -9,8 +9,9 @@
   "send_metrics": false,
   "workers_dev": true,
   "preview_urls": false,
+  // Every minute: send the notifications that are waiting. worker/index.ts looks for exactly this text.
   // Four times a day (UTC): use the database, so that Supabase doesn't pause it.
-  "triggers": { "crons": ["17 1,7,13,19 * * *"] },
+  "triggers": { "crons": ["* * * * *", "17 1,7,13,19 * * *"] },
 
   "env": {
     "test": {
