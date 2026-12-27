@@ -1,6 +1,6 @@
 # The nightly clean-up
 
-Every night at 2:17 (3:17 in summer), the small program at Cloudflare asks the database to clean up. It calls `clean_up_trips`, and then `delete_unused_accounts`. Both are in `supabase/migrations/20261228140000_clean_up.sql`. **What it removes can't be brought back**, except from a backup.
+Every night at 2:17 (3:17 in summer), the small program at Cloudflare asks the database to clean up. It calls `clean_up_trips`, and then `delete_unused_accounts`. Both are in `supabase/migrations/20261228140000_clean_up.sql`. Last, `forget_closed_accounts` shortens a list that the backups need. **What it removes can't be brought back**, except from a [backup](backups.md), which is kept for 30 days.
 
 | What | When | What is removed | What stays |
 |---|---|---|---|

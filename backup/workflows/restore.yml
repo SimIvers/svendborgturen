@@ -1,0 +1,66 @@
+# Practises a restore, or does a real one into a new project. Read docs/backups.md of
+# https://github.com/SimIvers/svendborgturen first. This file comes from there (backup/workflows).
+name: Restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      into:
+        description: Where should the backup go? Practising uses a database that is thrown away afterwards.
+        type: choice
+        options: [practice, new project]
+      backup:
+        description: The number at the end of the address of the backup's run. Empty means the newest.
+        type: string
+      closed_before:
+        description: Only if accounts were deleted by mistake. The time just before, such as 2027-01-15T14:30+01:00
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  restore:
+    name: Restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check that this repository is private
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: SimIvers/svendborgturen
+          # The newest code, because it must know the database as it was when the backup was made.
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: Fetch the backup and the newest list of closed accounts
+        run: |
+          newest() { gh run list --repo "$GITHUB_REPOSITORY" --workflow "$1" --status success --limit 1 --json databaseId --jq '.[0].databaseId'; }
+          gh run download "${BACKUP:-$(newest nightly.yml)}" --repo "$GITHUB_REPOSITORY" --name backup --dir files
+          gh run download "$(newest closed-accounts.yml)" --repo "$GITHUB_REPOSITORY" --name closed-accounts --dir files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKUP: ${{ inputs.backup }}
+      - if: inputs.into == 'practice'
+        run: |
+          backup/empty-database.sh start "$RUNNER_TEMP/practice"
+          backup/restore.sh files
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:55322/postgres
+          BACKUP_SECRET_KEY: ${{ secrets.BACKUP_SECRET_KEY }}
+          CLOSED_BEFORE: ${{ inputs.closed_before }}
+      - if: inputs.into == 'new project'
+        run: backup/restore.sh files
+        env:
+          DATABASE_ADDRESS: ${{ secrets.NEW_DATABASE_ADDRESS }}
+          DATABASE_PASSWORD: ${{ secrets.NEW_DATABASE_PASSWORD }}
+          BACKUP_SECRET_KEY: ${{ secrets.BACKUP_SECRET_KEY }}
+          CLOSED_BEFORE: ${{ inputs.closed_before }}

@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 
 export interface Connection {
   url: string
@@ -8,12 +8,13 @@ export interface Connection {
   mailUrl: string
 }
 
-/** Finds the database running on this computer, so no address or key is written in the code. */
-export function localConnection(): Connection {
+/** Finds the database running on this computer, so no address or key is written in the code.
+ * `folder` is where another one than the usual keeps its settings. */
+export function localConnection(folder = '.'): Connection {
   let status: Record<string, string>
   try {
     status = JSON.parse(
-      execSync('npx supabase status --output json', {
+      execFileSync('npx', ['supabase', 'status', '--output', 'json', '--workdir', folder], {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       }),

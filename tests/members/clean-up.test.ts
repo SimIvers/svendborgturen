@@ -276,6 +276,23 @@ describe('the clean-up', () => {
     expect(await isLate()).toBe(false)
   })
 
+  test('forgets which accounts were closed when no backup is old enough to have them', async () => {
+    const id = await idOf(await signedInWithoutDetails())
+    await owner.auth.admin.deleteUser(id)
+    const closedAt = Date.parse('2027-01-20T12:00:00Z')
+    await owner.from('closed_accounts').update({ closed_at: new Date(closedAt).toISOString() }).eq('id', id)
+    const noted = async () => (await owner.from('closed_accounts').select().eq('id', id)).data
+    const daysLater = (days: number) => at(new Date(closedAt + days * 24 * 60 * 60_000).toISOString())
+
+    daysLater(31)
+    await cleanUp()
+    expect(await noted()).toHaveLength(1)
+
+    daysLater(36)
+    await cleanUp()
+    expect(await noted()).toEqual([])
+  })
+
   test('of trips is kept, and reported as unfinished, when the accounts can not be cleaned up', async () => {
     const { id } = await bookedTrip()
     at('2027-03-10T02:17:00+01:00')

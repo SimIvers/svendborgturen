@@ -89,4 +89,4 @@ Keep the member's details in the conversation with the owner: not in the reposit
 ## For whoever changes the code
 
 - `remove_member` saves the scrambled email and then calls `close_account`, in one step. `complete_sign_up` refuses the email. Every new way of signing up must do the same.
-- **Backups:** the list is useless without its key. A copy of the database restored into a new project can't open the Vault. Signing up is then refused for everyone, so that nobody who was removed gets back in unnoticed. The backup must keep the key itself, apart from the list, and put it back under the name `removed_emails_key`.
+- **Backups:** the list is useless without its key. A copy of the database restored into a new project can't open the Vault. Signing up is then refused for everyone, so that nobody who was removed gets back in unnoticed. The [backup](backups.md) therefore keeps the key too, in a file of its own, and a restore puts it back.

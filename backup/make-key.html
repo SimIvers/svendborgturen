@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The browser refuses to let this page contact anything, so the key can't leave the computer. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Make the backup key · Svendborgturen</title>
+    <style>
+      :root {
+        --ground: #f2f5f4;
+        --surface: #ffffff;
+        --ink: #17211f;
+        --muted: #53605c;
+        --line: #d8dfdc;
+        --accent: #17494d;
+        --warning: #9a3820;
+        color-scheme: light;
+        font: 1rem/1.5 'Helvetica Neue', Arial, sans-serif;
+        background: var(--ground);
+        color: var(--ink);
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { max-width: 600px; margin: 0 auto; padding: 32px 20px; }
+      h1 { margin: 0 0 12px; font-size: 1.875rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
+      h2 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+      p { margin: 0 0 16px; }
+      section { margin: 0 0 16px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+      section p { margin: 4px 0 12px; color: var(--muted); }
+      code { display: block; margin: 0 0 12px; padding: 12px; border-radius: 8px; background: var(--ground); font-size: 0.9375rem; overflow-wrap: anywhere; user-select: all; }
+      button { min-height: 48px; padding: 0 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: var(--surface); font: inherit; font-weight: 600; cursor: pointer; }
+      section button { background: transparent; color: var(--accent); }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .warning { color: var(--warning); font-weight: 600; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Make the backup key</h1>
+      <p>
+        The backups are locked with one key and opened with another. This page makes both on this computer. It can't send
+        them anywhere, and forgets them when you close it.
+      </p>
+      <button id="make" type="button">Make the keys</button>
+      <p id="problem" class="warning" role="alert"></p>
+
+      <div id="keys" hidden>
+        <section>
+          <h2 id="secret-title" tabindex="-1">1. Secret key: save it in your password manager</h2>
+          <p>
+            It opens the backups. Without it, nobody can, and it can't be made again. Keep a second copy on paper at home.
+            Never put it in a chat, an email or an issue.
+          </p>
+          <code id="secret"></code>
+          <button type="button" data-copy="secret">Copy secret key</button>
+        </section>
+        <section>
+          <h2>2. Public key: give it to GitHub</h2>
+          <p>It only locks. It is the value of <strong>BACKUP_PUBLIC_KEY</strong>, and it is not a secret.</p>
+          <code id="public"></code>
+          <button type="button" data-copy="public">Copy public key</button>
+        </section>
+        <p class="warning">Check that the secret key is saved before you close this page.</p>
+      </div>
+      <p id="copied" role="status"></p>
+    </main>
+
+    <script>
+      // Makes a pair of keys for the program age (https://age-encryption.org), as its own age-keygen does.
+      // tests/browser/backup-key.spec.ts checks them with the real program.
+      const byId = (id) => document.getElementById(id)
+
+      /** How age writes keys: Bech32, https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki */
+      function bech32(prefix, bytes) {
+        const letters = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'
+        const checksum = (values) => {
+          let sum = 1
+          for (const value of values) {
+            const top = sum >>> 25
+            sum = ((sum & 0x1ffffff) << 5) ^ value
+            ;[0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3].forEach((part, i) => {
+              if ((top >>> i) & 1) sum ^= part
+            })
+          }
+          return sum ^ 1
+        }
+        const bits = [...bytes].map((byte) => byte.toString(2).padStart(8, '0')).join('')
+        const values = bits.match(/.{1,5}/g).map((five) => parseInt(five.padEnd(5, '0'), 2))
+        const codes = [...prefix].map((letter) => letter.charCodeAt(0))
+        const start = [...codes.map((code) => code >> 5), 0, ...codes.map((code) => code & 31)]
+        const sum = checksum([...start, ...values, 0, 0, 0, 0, 0, 0])
+        const end = [25, 20, 15, 10, 5, 0].map((shift) => (sum >>> shift) & 31)
+        return `${prefix}1${[...values, ...end].map((value) => letters[value]).join('')}`
+      }
+
+      byId('make').addEventListener('click', async () => {
+        try {
+          const pair = await crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveBits'])
+          const publicBytes = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey))
+          // The secret key is the last 32 bytes of this format.
+          const secretBytes = new Uint8Array(await crypto.subtle.exportKey('pkcs8', pair.privateKey)).slice(-32)
+          byId('secret').textContent = bech32('age-secret-key-', secretBytes).toUpperCase()
+          byId('public').textContent = bech32('age', publicBytes)
+        } catch {
+          byId('problem').textContent = 'This browser is too old to make the keys. Update it, or use another one.'
+          return
+        }
+        // Pressing it again would replace a key that may already be in use.
+        byId('make').hidden = true
+        byId('keys').hidden = false
+        byId('secret-title').focus()
+      })
+
+      for (const button of document.querySelectorAll('[data-copy]')) {
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(byId(button.dataset.copy).textContent)
+            byId('copied').textContent = button.dataset.copy === 'secret' ? 'Secret key copied.' : 'Public key copied.'
+          } catch {
+            byId('copied').textContent = 'The browser did not allow copying. Select the key and copy it yourself.'
+          }
+        })
+      }
+    </script>
+  </body>
+</html>

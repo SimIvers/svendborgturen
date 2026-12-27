@@ -7,7 +7,7 @@ The owner gets an email when something breaks. The app and the small program at 
 | A technical name, such as **TypeError** | The app or the program has crashed: there is a mistake in the code | At once from the app. Within half an hour from the program |
 | **Notifications are not reaching members** | At least one notification has failed five times, or has waited half an hour without a try | 15 to 60 minutes after the first failure |
 | **Emails with codes can not be sent** | Someone asked for a code, and the email service refused | At once |
-| **A regular job has not run on time** | The job named in the email didn't finish when it should | Depends on the job. For `use_the_database`, 13 hours after it last ran. For `clean_up`, 49 hours |
+| **A regular job has not run on time** | The job named in the email didn't finish when it should | Depends on the job. For `use_the_database`, 13 hours after it last ran. For `clean_up`, 49 hours. For `backup`, 30 hours, and for `closed_accounts`, 7 hours (see [Backups](backups.md)) |
 | Something about the monitor **program-at-cloudflare** | The program has stopped, so no notifications are sent | After about an hour |
 
 Each email says whether it is from `test` or `live`.
@@ -65,7 +65,7 @@ No emails? Look under **Issues** in Sentry. If the problems are there, check the
 
 ## For whoever changes the code
 
-- **A new regular job** (such as the nightly backup) adds a row to the table `jobs` in its migration, with how long after its last run the owner should hear about it. Every time it has finished, it calls `job_finished`, or updates the row itself if it runs in the database. Nothing else is needed.
+- **A new regular job** adds a row to the table `jobs` in its migration, with how long after its last run the owner should hear about it. Every time it has finished, it calls `job_finished`, or updates the row itself if it runs in the database. Nothing else is needed. The backups are the exception: they [add themselves](backups.md#for-whoever-changes-the-code), because only live has them.
 - **Test and live share one Sentry project**, because Sentry's free plan watches one program for signs of life. It keeps the two versions apart.
 - **The free plan takes 5,000 reports a month.** The program therefore reports at most twice an hour, and the app at most five crashes each time it is opened. [Why we don't use Sentry's own component](adr/0004-own-error-reports.md).
 - **Readable code:** the app is published with source maps (files that tell which line of our code each part came from), so Sentry can point to the right line.
