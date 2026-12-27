@@ -8,6 +8,7 @@ import { ForwardIcon } from './icons'
 import { Logo } from './Logo'
 import { NotificationSettings } from './NotificationParts'
 import { problemWithPassword } from './passwords'
+import { privacyPage } from './Privacy'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
 import { text } from './text'
@@ -76,6 +77,20 @@ export function MyProfile() {
           </button>
           <Link to={`${page}/slet`} className="row">
             {text.deleteAccount.open}
+            <ForwardIcon />
+          </Link>
+        </div>
+      </section>
+      <section>
+        <h2>{text.myProfile.about}</h2>
+        <p className="about">{text.community}</p>
+        <div className="rows">
+          <div className="detail">
+            <span className="help">{text.myProfile.contact}</span>
+            <a href={`mailto:${text.contactEmail}`}>{text.contactEmail}</a>
+          </div>
+          <Link to={privacyPage} state={{ from: page }} className="row">
+            {text.privacy.title}
             <ForwardIcon />
           </Link>
         </div>

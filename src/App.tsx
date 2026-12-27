@@ -12,6 +12,7 @@ import { ChangePassword, EditProfile, MyProfile } from './MyProfile'
 import { MyTrips } from './MyTrips'
 import { OfferTrip } from './OfferTrip'
 import { disconnectPhone } from './phone'
+import { Privacy, privacyPage } from './Privacy'
 import { SignIn } from './SignIn'
 import { CodeStep, EmailStep, FinishSignUp } from './SignUp'
 import { isTestVersion, TestVersionMark } from './testVersion'
@@ -25,18 +26,31 @@ import { Welcome } from './Welcome'
 export function App() {
   const { account, refresh } = useAccount()
   useNotificationTaps()
+  // Anyone can read it, whether they are signed in, halfway through signing up or without a connection.
+  const isPrivacy = useLocation().pathname === privacyPage
   return (
-    <div className="app" aria-busy={account === 'loading'}>
+    <div className="app" aria-busy={account === 'loading' && !isPrivacy}>
       {isTestVersion && <TestVersionMark />}
       <CatchCrash>
-        {account === 'loading' && <Opening />}
-        {account === 'visitor' && <VisitorScreens />}
-        {account === 'unfinished' && <FinishSignUp onDone={refresh} />}
-        {account === 'member' && <MemberScreens />}
-        {account === 'unreachable' && <Unreachable onRetry={refresh} />}
+        {isPrivacy ? <Privacy /> : <AccountScreens account={account} refresh={refresh} />}
       </CatchCrash>
     </div>
   )
+}
+
+function AccountScreens({ account, refresh }: ReturnType<typeof useAccount>) {
+  switch (account) {
+    case 'loading':
+      return <Opening />
+    case 'visitor':
+      return <VisitorScreens />
+    case 'unfinished':
+      return <FinishSignUp onDone={refresh} />
+    case 'member':
+      return <MemberScreens />
+    case 'unreachable':
+      return <Unreachable onRetry={refresh} />
+  }
 }
 
 function VisitorScreens() {
