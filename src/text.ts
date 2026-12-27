@@ -1,4 +1,16 @@
 /** All Danish text that members see. Keep wording here, apart from the logic. */
+
+/** One part of the privacy notice, in the order it is shown. */
+interface PrivacySection {
+  title: string
+  text?: string[]
+  items?: { name: string; text: string }[]
+  after?: string[]
+  link?: { label: string; to: string }
+}
+
+const contactEmail = 'hej@svendborgturen.dk'
+
 export const text = {
   appName: 'Svendborgturen',
   testVersion: {
@@ -8,6 +20,10 @@ export const text = {
     email:
       'Skriv en e-mail, der er på listen over tilladte adresser. Skriv +1, +2 og så videre før @, når du vil prøve som en ny person.',
   },
+  /** What the app is. On the front page and in My profile. */
+  community:
+    'Svendborgturen er et fællesskab for nemmere og grønnere pendling. Det koster ikke noget at køre med, men tag gerne snacks og dårlige jokes med.',
+  contactEmail,
   tabs: {
     label: 'Faner',
     findTrips: 'Find ture',
@@ -274,7 +290,6 @@ export const text = {
     from: 'Svendborg',
     to: 'Nyborg',
     title: 'Kør sammen til toget',
-    intro: 'Find en ledig plads, eller tag nogen med. Af og for pendlere.',
     signUpFirst: 'Du skal have en profil for at se turene.',
     signUp: 'Opret profil',
   },
@@ -342,6 +357,8 @@ export const text = {
   myProfile: {
     edit: 'Redigér',
     account: 'Konto',
+    about: 'Om Svendborgturen',
+    contact: 'Spørgsmål eller misbrug',
   },
   editProfile: {
     title: 'Redigér profil',
@@ -372,6 +389,161 @@ export const text = {
     submit: 'Slet min konto',
     keep: 'Behold min konto',
     done: 'Din konto er slettet.',
+  },
+  /**
+   * The privacy notice. It has to be true: when the app saves something new, shows it to someone else, keeps it for
+   * longer or uses another company, change it here in the same pull request, and the date too.
+   */
+  privacy: {
+    title: 'Sådan bruger vi dine oplysninger',
+    changed: 'Senest ændret 27. december 2026',
+    intro:
+      'Vi gemmer kun det, der skal til, for at I kan køre sammen. Vi sælger det ikke, viser ikke reklamer og følger ikke, hvad du laver på nettet.',
+    sections: [
+      {
+        title: 'Hvem er ansvarlig?',
+        text: [
+          'Simon Iversen står bag Svendborgturen som privatperson og er ansvarlig for dine oplysninger (dataansvarlig). Har du spørgsmål, så skriv til',
+        ],
+        link: { label: contactEmail, to: `mailto:${contactEmail}` },
+      },
+      {
+        title: 'Hvad gemmer vi, og hvorfor?',
+        text: [
+          'Du giver os selv oplysningerne. Navn, telefonnummer og e-mail er nødvendige for at være med. Resten bestemmer du over eller opstår, når du bruger appen.',
+        ],
+        items: [
+          { name: 'Navn', text: 'Så I ved, hvem I kører med.' },
+          { name: 'Telefonnummer', text: 'Så chauffør og passagerer kan få fat i hinanden.' },
+          {
+            name: 'E-mail',
+            text: 'Til koder, når du opretter dig eller har glemt din adgangskode, og til at advare dig, før en ubrugt konto bliver slettet.',
+          },
+          { name: 'Adresse, hvis du vil', text: 'Så den er udfyldt, når du tilbyder en tur.' },
+          { name: 'Adgangskode', text: 'Den er gemt, så ingen kan læse den, heller ikke os.' },
+          {
+            name: 'Ture og beskeder',
+            text: 'De ture, du kører eller booker, og det, du skriver, når du aflyser eller afmelder dig. Så alle på turen ved, hvad der gælder.',
+          },
+          {
+            name: 'Notifikationer, hvis du slår dem til',
+            text: 'En adresse, som din telefon giver os, så vi kan sende dig besked. Du kan slå dem fra igen i telefonens indstillinger.',
+          },
+          {
+            name: 'Din alder og sidste besøg',
+            text: 'At du har sagt, at du er mindst 18 år, og hvilken dag du sidst åbnede appen. Så kun voksne er med, og ubrugte konti bliver slettet.',
+          },
+          {
+            name: 'Tekniske oplysninger',
+            text: 'Når du bruger appen, får vores leverandører din internetadresse (IP) og browsertype. De gemmes sammen med dit login for at beskytte det.',
+          },
+          {
+            name: 'Fejl i appen',
+            text: 'Går appen ned, får vi at vide hvor i koden og på hvilken slags telefon, men ikke hvem du er.',
+          },
+          {
+            name: 'Det, du skriver til os',
+            text: 'Din e-mail og det, du skriver, så vi kan svare dig.',
+          },
+        ],
+        after: [
+          'Loven kræver en grund til at bruge dine oplysninger. Vi bruger de fleste, fordi vi ellers ikke kan levere det, du har tilmeldt dig (databeskyttelsesforordningens artikel 6, stk. 1, litra b). Sikkerhed, fejlrapporter, sikkerhedskopier, statistik, svar på henvendelser og beskyttelse mod misbrug bygger på vores interesse i en tryg app, der virker (litra f). Notifikationer på telefonen kræver, at du siger ja (litra a).',
+          'På din telefon gemmer appen, at du er logget ind, og hvilke nyheder om dine ture du har set. Den bruger ikke cookies til reklamer eller statistik.',
+        ],
+      },
+      {
+        title: 'Hvem kan se dine oplysninger?',
+        text: ['Andre medlemmer kan ikke slå dig op, og de kan aldrig se din e-mail.'],
+        items: [
+          {
+            name: 'Når du kører',
+            text: 'Alle medlemmer kan se dit navn, tidspunktet, vej og by. Kun dine passagerer kan se husnummeret og dit telefonnummer.',
+          },
+          {
+            name: 'Når du er passager',
+            text: 'Chaufføren kan se dit navn og telefonnummer. De andre passagerer kan kun se dit navn.',
+          },
+          {
+            name: 'Får du ikke notifikationer?',
+            text: 'Så kan de, der skal have fat i dig om turen, se, at de selv skal ringe eller skrive.',
+          },
+          {
+            name: 'Simon Iversen, der står bag appen',
+            text: 'Har adgang til det, der er gemt, og bruger det kun, når det er nødvendigt, for eksempel for at hjælpe dig eller stoppe misbrug.',
+          },
+        ],
+      },
+      {
+        title: 'Hvor længe gemmer vi dem?',
+        items: [
+          {
+            name: 'Din konto',
+            text: 'Indtil du sletter den. Har du ikke brugt den i to år, får du en advarsel på e-mail, og 30 dage efter bliver den slettet.',
+          },
+          {
+            name: 'Dine ture',
+            text: '30 dage efter afgang fjerner vi navne, husnummer og beskeder. Tilbage er dato, tid, retning, vej, by, antal pladser og bookinger, og om turen blev aflyst. Det bruger vi til statistik.',
+          },
+          {
+            name: 'Sikkerhedskopier',
+            text: 'Vi laver en låst kopi hver nat og sletter den efter 30 dage. Det, der bliver slettet i appen, kan altså ligge i en kopi så længe.',
+          },
+          {
+            name: 'Lukkede konti',
+            text: 'I 35 dage gemmer vi en tilfældig kode og tidspunktet, så en sikkerhedskopi ikke bringer kontoen tilbage.',
+          },
+          {
+            name: 'Hvis du bliver fjernet for misbrug',
+            text: 'Så gemmer vi din e-mail i en form, der ikke kan læses, så længe appen findes. Den bruges kun til at afvise, at samme e-mail opretter sig igen.',
+          },
+          { name: 'Fejlrapporter og liste over sendte e-mails', text: 'Cirka en måned.' },
+          { name: 'Det, du skriver til os', text: 'Højst et år efter, at vi har svaret.' },
+        ],
+      },
+      {
+        title: 'Hvilke firmaer hjælper os?',
+        text: ['De får kun det, de skal bruge til deres opgave.'],
+        items: [
+          { name: 'Supabase', text: 'Database og login. Dine oplysninger ligger i EU.' },
+          {
+            name: 'Cloudflare',
+            text: 'Viser appen, sender beskeder og e-mails videre, og videresender det, du skriver til os.',
+          },
+          { name: 'Brevo', text: 'Sender vores e-mails. Ligger i EU.' },
+          { name: 'GitHub', text: 'Opbevarer sikkerhedskopierne. De er låst, så GitHub ikke kan læse dem.' },
+          { name: 'Sentry', text: 'Modtager fejlrapporter, som ligger i Tyskland.' },
+          { name: 'Microsoft', text: 'Har den indbakke, hvor det, du skriver til os, lander.' },
+          {
+            name: 'Apple, Google eller din browsers tjeneste',
+            text: 'Bringer notifikationer frem til din telefon. Indholdet er låst, så de ikke kan læse det.',
+          },
+          { name: 'Adressevælger, statens adressesøgning', text: 'Får det, du skriver i et adressefelt.' },
+          {
+            name: 'Have I Been Pwned',
+            text: 'Tjekker, om en ny adgangskode er lækket et andet sted. De får kun 5 tegn af en omregnet udgave, aldrig adgangskoden.',
+          },
+          { name: 'Google Maps', text: 'Får kun turens adresse, hvis du trykker på kortlinket.' },
+        ],
+        after: [
+          'Nogle af firmaerne kan behandle oplysninger uden for EU, især i USA. Så sker det efter EU’s regler, enten aftalen EU-U.S. Data Privacy Framework eller EU-Kommissionens standardkontrakter.',
+        ],
+      },
+      {
+        title: 'Sådan får du dem slettet',
+        text: [
+          'Åbn Min profil, og vælg Slet min konto. Dit navn, telefonnummer, adresse og e-mail bliver slettet med det samme og forsvinder fra sikkerhedskopierne inden for 30 dage. Kan du ikke logge ind, så skriv til',
+        ],
+        link: { label: contactEmail, to: `mailto:${contactEmail}` },
+      },
+      {
+        title: 'Dine andre rettigheder',
+        text: [
+          'Du kan se og rette dine oplysninger under Min profil. Du kan også skrive til os og få en kopi af alt, vi har om dig, bede os om at begrænse brugen af det eller gøre indsigelse. Har du sagt ja til noget, kan du altid sige nej igen. Vi svarer inden for en måned.',
+          'Er du utilfreds med, hvordan vi bruger dine oplysninger, kan du klage til Datatilsynet.',
+        ],
+        link: { label: 'Se, hvordan du klager', to: 'https://www.datatilsynet.dk/borger/klage/saadan-klager-du' },
+      },
+    ] as PrivacySection[],
   },
   /** Shown in place of a screen that has crashed. */
   crash: {

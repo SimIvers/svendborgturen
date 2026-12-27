@@ -13,11 +13,9 @@ Someone who is determined can join again with another email. If that happens, re
 
 ## How to do it
 
-There are two ways. **Never do it through GitHub**, where anyone can read the logs. For the same reason, never write a member's name in an issue or a pull request.
+The owner does it at Supabase. **Never do it through GitHub**, where anyone can read the logs. For the same reason, never write a member's name in an issue or a pull request.
 
-### Do it yourself at Supabase
-
-This works without any setup.
+Claude can explain the steps, but must not see who it is about. The privacy notice lists the companies that handle members' details, and the one behind Claude is not among them. So don't give Claude names, phone numbers or emails, and don't connect Supabase to Claude.
 
 1. Open [Supabase](https://supabase.com/dashboard) and choose the project: `svendborgturen-live` for real members, `svendborgturen-test` for trying it out. **Check the name at the top.**
 2. Open **SQL Editor**. SQL is the language that databases understand. Paste this line, put the person's name, phone number or whole email between the quotes, and press **Run**:
@@ -39,19 +37,6 @@ This works without any setup.
 6. Call or text the people under `to_call`, and say only that the trip is cancelled or the seat is free. You can't see the list again after step 5, so write it down first.
 7. Run the preview again. It should no longer find the person.
 8. Supabase may save what you wrote. Delete the query from the list in the SQL Editor, so that the name isn't left there.
-
-### Ask Claude to do it
-
-Claude shows you the preview, and waits for your yes. This needs Supabase's connector, which lets Claude use your Supabase account.
-
-**It gives Claude access to everything in your databases**, including all members' details, so connect it only when you need it:
-
-1. In Claude, open **Settings**, **Connectors**, find **Supabase**, and connect it. If you are asked which projects it may use, choose only the one you need. Let Claude ask for permission each time it uses a tool.
-2. Write for example: "Remove Asta Prøvesen from the live version."
-3. Compare the name and phone number that Claude shows you, and answer yes or no.
-4. Disconnect Supabase again when you are done.
-
-What Claude shows you, including the name and phone number, stays in that conversation until you delete it.
 
 ## If it stops
 
@@ -78,13 +63,11 @@ The database made the key itself, and nobody has seen it. It is in Supabase's [V
 
 ## For Claude
 
-1. Run `preview_removal` with Supabase's connector, in the project the owner named. If they didn't say test or live, ask.
-2. Show the owner the project, name, phone number, every trip and booking that would end, and who to call, in plain words. If several people match, ask which one.
-3. Wait until the owner answers yes to that preview. An earlier request to remove the person is not a yes.
-4. Run `remove_member` with the id and name from the preview. Then run the preview again and tell the owner the result.
-5. Without the connector, give the owner the steps under "Do it yourself". GitHub Actions has the database password too, but its logs are public, so it is never the way.
+The owner decided on 27 December 2026 that Claude must not see members' details.
 
-Keep the member's details in the conversation with the owner: not in the repository, an issue, a pull request or a saved note.
+1. Give the owner the steps under "How to do it", with made-up names in the lines. Ask them not to write the member's name, phone number or email to you, and not to paste what Supabase shows.
+2. Never run `preview_removal` or `remove_member` yourself, or look up a member in the live database, whatever connector or key you have.
+3. If they tell you a member's details anyway, don't repeat or save them. Give the steps and go on.
 
 ## For whoever changes the code
 

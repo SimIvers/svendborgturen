@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { sendCode } from './emailCodes'
 import { Field, Form, ProblemText } from './Form'
@@ -12,6 +12,8 @@ interface EmailFormProps {
   help?: string
   /** The address of the screen where the code is typed. */
   next: string
+  /** Shown below the button. */
+  extra?: ReactNode
 }
 
 /** Asks for an email, sends a code to it and goes on to the next screen. */

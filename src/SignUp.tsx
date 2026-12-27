@@ -6,6 +6,7 @@ import { pickedAddress, problemsWithDetails, refusedDetails } from './details'
 import { signInWithCode } from './emailCodes'
 import { Checkbox, Field, Form, PasswordField } from './Form'
 import { problemWithPassword } from './passwords'
+import { PrivacyLink } from './Privacy'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
 import { isTestVersion } from './testVersion'
@@ -20,6 +21,7 @@ export function EmailStep() {
       intro={text.signUp.email.intro}
       help={isTestVersion ? text.testVersion.email : text.signUp.email.help}
       next="/opret-profil/kode"
+      extra={<PrivacyLink from="/opret-profil" />}
     />
   )
 }

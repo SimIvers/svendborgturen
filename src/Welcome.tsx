@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router'
 import { Logo } from './Logo'
+import { PrivacyLink } from './Privacy'
 import { text } from './text'
 
 /** What everyone sees until they sign in. */
@@ -20,7 +21,7 @@ export function Welcome() {
       </div>
       <div className="intro">
         <h1>{text.welcome.title}</h1>
-        <p>{text.welcome.intro}</p>
+        <p>{text.community}</p>
         <p>{text.welcome.signUpFirst}</p>
       </div>
       <div className="actions">
@@ -30,6 +31,7 @@ export function Welcome() {
         <Link to="/log-ind" className="button secondary">
           {text.signIn}
         </Link>
+        <PrivacyLink from="/" />
       </div>
     </main>
   )

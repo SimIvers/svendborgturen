@@ -531,6 +531,10 @@ dd {
   padding: 14px 0;
 }
 
+.rows .detail .help {
+  margin-top: 0;
+}
+
 .detail dt {
   color: var(--muted);
   font-size: 0.875rem;
@@ -570,6 +574,59 @@ dd {
 
 .row:active {
   background: var(--sunken);
+}
+
+.about {
+  margin-top: 8px;
+}
+
+.detail a,
+.privacy section > a {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+/* The privacy notice. The names stand out, so that the eye can jump between them. */
+
+.privacy {
+  gap: 36px;
+}
+
+.privacy section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.privacy section > a {
+  margin-top: -12px;
+}
+
+.privacy dl {
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+
+.privacy dl > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.privacy dt {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.privacy dd {
+  color: var(--muted);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 /* Notifications */
