@@ -19,6 +19,11 @@ beforeAll(async () => {
 })
 
 let time: string
+/** Every email that Brevo was asked to send in this test. */
+let emails: { to: [{ email: string }]; subject: string; htmlContent: string; textContent: string }[]
+let emailService: () => Response
+/** Everything sent to Sentry in this test. */
+let reports: string[]
 const at = (moment: string) => {
   time = moment
   setClock(moment)
@@ -27,7 +32,19 @@ const at = (moment: string) => {
 beforeEach(() => {
   at('2027-01-04T06:00:00+01:00')
   const realFetch = globalThis.fetch
-  vi.stubGlobal('fetch', (input: string | URL | Request, init: RequestInit = {}) => {
+  emails = []
+  emailService = () => Response.json({ messageId: 'made-up' }, { status: 201 })
+  reports = []
+  vi.stubGlobal('fetch', async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = String(input)
+    if (url.startsWith('https://api.brevo.com/')) {
+      if (init.method === 'POST') emails.push(JSON.parse(String(init.body)))
+      return emailService()
+    }
+    if (url.startsWith('https://reports.example.com/')) {
+      reports.push(String(init.body))
+      return new Response('{}')
+    }
     const headers = new Headers(init.headers)
     headers.set('x-test-clock', time)
     return realFetch(input, { ...init, headers })
@@ -37,10 +54,21 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const withEmail = {
+  ...settings,
+  VERSION: 'live',
+  BREVO_API_KEY: 'made-up-key',
+  APP_ADDRESS: 'https://svendborgturen.example.com',
+  SENTRY_DSN: 'https://made-up-key@reports.example.com/42',
+}
+
 /** What Cloudflare does at 17 minutes past 1, 7, 13 and 19, UTC. */
-const runAt = (hour: string) =>
-  worker.scheduled({ cron: '17 1,7,13,19 * * *', scheduledTime: Date.parse(`2027-01-04T${hour}:17:00Z`) }, settings)
-const cleanUp = () => runAt('01')
+const runAt = (hour: string, changes: object = {}) =>
+  worker.scheduled(
+    { cron: '17 1,7,13,19 * * *', scheduledTime: Date.parse(`2027-01-04T${hour}:17:00Z`) },
+    { ...settings, ...changes },
+  )
+const cleanUp = (changes: object = {}) => runAt('01', changes)
 
 /** Everything the database has about a trip. Members can't read it, so this uses the owner's key. */
 async function savedAbout(trip_id: string) {
@@ -267,6 +295,99 @@ describe('an account', () => {
     await cleanUp()
     expect(await exists(id)).toBe(false)
   })
+})
+
+describe('the warning before an unused account is deleted', () => {
+  const twoYearsLater = '2042-03-01T12:00:00+01:00'
+
+  /** Someone who stopped using the app two years ago, and the only one who has not been warned yet. */
+  async function memberToWarn() {
+    const member = await signedInMember()
+    at('2040-03-01T12:00:00+01:00')
+    await member.rpc('app_opened')
+    const { id, email } = (await member.auth.getUser()).data.user!
+    at(twoYearsLater)
+    const { data } = await owner.from('accounts_to_warn').select('id').neq('id', id)
+    const { error } = await owner.from('unused_account_warnings').insert(data!.map(({ id }) => ({ account_id: id })))
+    if (error) throw error
+    return { id, email }
+  }
+
+  const warnedAt = async (id: string) =>
+    (await owner.from('unused_account_warnings').select().eq('account_id', id)).data!.map(({ sent_at }) => Date.parse(sent_at))
+
+  test('is emailed once, and says when it happens, how to keep the account and why they got it', async () => {
+    const { id, email } = await memberToWarn()
+
+    await cleanUp(withEmail)
+
+    expect(emails).toMatchObject([{ to: [{ email }], subject: 'Vi sletter snart din profil i Svendborgturen' }])
+    for (const words of [emails[0]!.htmlContent, emails[0]!.textContent]) {
+      expect(words).toContain('mandag 31. marts')
+      expect(words).toContain('https://svendborgturen.example.com')
+      expect(words).toContain('Du får denne e-mail, fordi')
+    }
+    expect(await warnedAt(id)).toEqual([Date.parse(twoYearsLater)])
+
+    await cleanUp(withEmail)
+    expect(emails).toHaveLength(1)
+  })
+
+  test('that the email service refuses does not count, warns the owner, and is tried again the next night', async () => {
+    const { id, email } = await memberToWarn()
+    emailService = () => new Response(null, { status: 500 })
+
+    await expect(cleanUp(withEmail)).rejects.toThrow('500')
+
+    expect(await warnedAt(id)).toEqual([])
+    expect(reports.join()).toContain('emails_failing')
+    expect(reports.join()).not.toContain(email)
+    // The rest of the clean-up is not held back.
+    expect(Date.parse((await owner.from('jobs').select().eq('name', 'clean_up').single()).data!.finished_at)).toBe(Date.parse(time))
+
+    emailService = () => new Response(null, { status: 201 })
+    at('2042-03-02T02:17:00+01:00')
+    await cleanUp(withEmail)
+    expect(await warnedAt(id)).toHaveLength(1)
+  })
+
+  test('is not sent from the test version to an address that the owner has not allowed', async () => {
+    const { id } = await memberToWarn()
+
+    await cleanUp({ ...withEmail, VERSION: 'test', ALLOWED_EMAILS: 'owner@example.com' })
+
+    expect(emails).toEqual([])
+    expect(await warnedAt(id)).toEqual([])
+  })
+
+  test('waits until the owner has added the key', async () => {
+    const { id } = await memberToWarn()
+
+    await cleanUp()
+
+    expect(await warnedAt(id)).toEqual([])
+  })
+
+  test('is not for others to ask about or to mark as sent', async () => {
+    const member = await signedInMember()
+    for (const person of [visitor(), member]) {
+      for (const [operation, values] of [
+        ['accounts_to_email', { most: 10 }],
+        ['accounts_warned', { accounts: [await idOf(member)] }],
+      ] as const) {
+        const { error } = await person.rpc(operation, { sender_key: 'guess', ...values })
+        expect(error?.message).toMatch(/sender_unknown|permission denied/)
+      }
+    }
+  })
+})
+
+test('the owner is warned when the email service no longer takes our key', async () => {
+  emailService = () => Response.json({ code: 'unauthorized' }, { status: 401 })
+
+  await expect(cleanUp(withEmail)).rejects.toThrow('401 unauthorized')
+
+  expect(reports.join()).toContain('emails_failing')
 })
 
 describe('the clean-up', () => {

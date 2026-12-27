@@ -14,7 +14,8 @@ Supabase handles codes and passwords. Its settings for a developer's computer ar
 | Checking codes, per internet address | 30 per 5 minutes | Stops someone from guessing a code |
 | Asking for codes, per internet address | 30 per 5 minutes | |
 | Signing in, per internet address | 150 per 5 minutes, at most 30 at once | Stops someone from guessing passwords |
-| Emails "Confirm signup" and "Magic link" (once the app has its own email service, see below) | Both with the subject "Din kode til Svendborgturen" and the text in `supabase/templates/code.html` | The same text, so the email doesn't tell whether an account exists |
+| Send Email hook | On, with our program's address | Our program sends the codes, see [Emails](emails.md). The email is the same for everyone, so it doesn't tell whether an account exists |
+| Emails per hour | 100 | Supabase starts at 2, for everyone together |
 
 The three limits per internet address are Supabase's defaults (read 26 December 2026 in [its documentation](https://supabase.com/docs/guides/auth/rate-limits)). **The copy on your computer doesn't apply them**, so no test covers them. Check them by hand on the test version once it sends real codes (#24): the 31st wrong code within five minutes must be refused with "too many requests" (429). No test covers that a code expires after an hour either, so try an old code there too.
 
@@ -26,11 +27,9 @@ Live can't be tricked the same way. The shortcut is left out when the live app i
 
 Issue #24 brings real emails to the test version. Turn the setting on again there, and remove the shortcut.
 
-## The emails need our own email service
+## The codes are emailed by our own program
 
-Supabase's own email service is only for trying things out. It [sends only to the people in the owner's Supabase team, and at most two emails an hour](https://supabase.com/docs/guides/auth/auth-smtp). For free projects made after 3 June 2026, [its texts can't be changed](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier) either, so the email has a link where ours has a code.
-
-Issue #24 connects our own service. After that, put in our email text, and check that the limit on emails per hour is high enough. Supabase starts it at 30.
+Supabase's own email service is only for trying things out. It [sends only to the people in the owner's Supabase team, and at most two emails an hour](https://supabase.com/docs/guides/auth/auth-smtp). So Supabase hands each code to our program, which emails it. [Emails](emails.md) explains how, and how to set it up.
 
 ## Leaked passwords
 

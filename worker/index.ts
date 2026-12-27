@@ -1,6 +1,7 @@
-// The small program that runs next to the app at Cloudflare. It shows no pages: Cloudflare serves the app's files itself.
+// The small program that runs next to the app at Cloudflare. Cloudflare serves the app's files itself.
 import { giveSignOfLife, isWarning, minutesBetweenSigns, reportCrash, warn, type Reporter } from '../src/errorReports'
 import { callDatabase, type Settings } from './database'
+import { NotEmailed, sendCodeEmail, warnUnusedAccounts } from './emails'
 import { NotDelivered, sendNotifications } from './notifications'
 
 const everyMinute = '* * * * *'
@@ -8,6 +9,12 @@ const everyMinute = '* * * * *'
 const nightHour = 1
 
 export default {
+  /** Answers the only address that is not a file of the app. */
+  async fetch(request: Request, settings: Settings): Promise<Response> {
+    const isCode = request.method === 'POST' && new URL(request.url).pathname === '/api/send-email'
+    return isCode ? sendCodeEmail(request, settings) : new Response(null, { status: 404 })
+  },
+
   /** Runs at the times set in wrangler.jsonc, and is told which of them it is. */
   async scheduled({ cron, scheduledTime }: { cron: string; scheduledTime: number }, settings: Settings) {
     const reporter: Reporter = {
@@ -23,7 +30,10 @@ export default {
       if (cron === everyMinute) await sendNotifications(settings)
       else {
         await useTheDatabase(settings)
-        if (new Date(scheduledTime).getUTCHours() === nightHour) await cleanUp(settings)
+        if (new Date(scheduledTime).getUTCHours() === nightHour) {
+          await cleanUp(settings)
+          await warnUnusedAccounts(settings)
+        }
       }
     } catch (error) {
       failure = error
@@ -31,7 +41,8 @@ export default {
     if (isTimeToReport) {
       try {
         // Notifications that did not get through are tried again. The database knows if they keep failing.
-        if (failure && !(failure instanceof NotDelivered)) throw failure
+        if (failure instanceof NotEmailed) await warn(reporter, 'emails_failing')
+        else if (failure && !(failure instanceof NotDelivered)) throw failure
         if (cron === everyMinute) await reportProblems(reporter, settings)
       } catch (error) {
         await reportCrash(reporter, error)

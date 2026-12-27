@@ -7,10 +7,18 @@ export interface Settings {
   RELEASE?: string
   /** Where Sentry takes reports. Missing until the owner has added it, see docs/warnings.md. */
   SENTRY_DSN?: string
-  /** The three below are secret settings at Cloudflare. They are missing until a release has made them. */
+  /** Where members open the app. */
+  APP_ADDRESS?: string
+  /** These three are secret settings at Cloudflare. They are missing until a release has made them. */
   SENDER_KEY?: string
   PUSH_PUBLIC_KEY?: string
   PUSH_PRIVATE_KEY?: string
+  /** The three below are secret settings too. They are missing until the owner has added them, see docs/emails.md. */
+  BREVO_API_KEY?: string
+  /** Shows that a call comes from Supabase. */
+  EMAIL_HOOK_SECRET?: string
+  /** The only addresses that the test version may email. Live doesn't use it. */
+  ALLOWED_EMAILS?: string
 }
 
 /** Calls one of the database's operations without signing in. */

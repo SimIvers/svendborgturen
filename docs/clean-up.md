@@ -16,9 +16,8 @@ The database keeps the last day that each member opened the app, and nothing mor
 
 **An account is never deleted without a warning.** If the member opens the app after the warning, the account is kept, and they get a new warning if they stay away for another two years.
 
-## Not ready yet: the warning email
+## The warning email
 
-The app can't send emails before issue #24. Until then nobody is warned, so no unused account is deleted. For whoever builds it:
+After the clean-up, the program asks `accounts_to_email` who should be warned, sends at most 10 [emails](emails.md) a night, and then calls `accounts_warned` for those that the email service has **taken**. That starts the 30 days. An email that fails is tried again the next night, and nobody is deleted without one.
 
-1. The view `accounts_to_warn` lists who should get the email. It has their addresses, so it must stay closed to the app.
-2. When the email service has **taken** the email, add a row to `unused_account_warnings`. Never add it before: that row starts the 30 days.
+The view `accounts_to_warn` has people's addresses, so it must stay closed to the app.

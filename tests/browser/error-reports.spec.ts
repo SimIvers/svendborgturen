@@ -59,6 +59,22 @@ test('the owner is warned when codes can not be emailed', async ({ page }) => {
   expect(sent.join()).not.toContain('asta')
 })
 
+test('the owner is warned when the program that emails codes does not answer', async ({ page }) => {
+  const { problems } = await sentry(page)
+  await page.route('**/auth/v1/otp*', (route) =>
+    route.fulfill({
+      status: 422,
+      json: { code: 422, error_code: 'hook_timeout_after_retry', msg: 'Failed to reach hook after maximum retries' },
+    }),
+  )
+  await page.goto('/opret-profil')
+  await page.getByLabel('E-mail').fill('asta@example.com')
+  await page.getByRole('button', { name: 'Send kode' }).click()
+
+  await expect(page.getByRole('alert')).toHaveText('Noget gik galt. Prøv igen om lidt.')
+  await expect.poll(problems).toMatchObject([{ fingerprint: ['emails_failing', ''] }])
+})
+
 test('the owner is not warned when someone asks for codes too often', async ({ page }) => {
   const { sent } = await sentry(page)
   await page.route('**/auth/v1/otp*', (route) =>

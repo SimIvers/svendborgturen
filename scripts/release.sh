@@ -39,14 +39,34 @@ curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 \
 # because with new keys every phone would have to be connected again.
 new_keys=$(mktemp -d)
 trap 'rm -rf "$new_keys"' EXIT
-secrets=()
+echo '{}' >"$new_keys/secrets.json"
 push_key=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 \
   --request POST --header "apikey: $SUPABASE_PUBLISHABLE_KEY" "$supabase_url/rest/v1/rpc/push_public_key")
 if [ "$push_key" = null ]; then
   echo "Making the keys for notifications"
   node scripts/make-sender-keys.ts "$new_keys"
-  secrets=(--secrets-file "$new_keys/secrets.json")
 fi
+
+# What emails need, from the owner. See docs/emails.md. Cloudflare keeps what it got before if one is missing here.
+if [ -n "${BREVO_API_KEY:-}" ] && [[ ! $BREVO_API_KEY =~ ^xkeysib-[A-Za-z0-9-]+$ ]]; then
+  echo "::error::BREVO_API_KEY must be an API key from Brevo, which starts with xkeysib-. See docs/emails.md."
+  exit 1
+fi
+if [ -n "${EMAIL_HOOK_SECRET:-}" ] && [[ ! $EMAIL_HOOK_SECRET =~ ^v1,whsec_[A-Za-z0-9+/]+=*$ ]]; then
+  echo "::error::EMAIL_HOOK_SECRET must be the whole secret from Supabase, which starts with v1,whsec_. See docs/emails.md."
+  exit 1
+fi
+for name in BREVO_API_KEY EMAIL_HOOK_SECRET; do
+  if [ -z "${!name:-}" ]; then
+    echo "::warning::$name is missing, so the $version version may not be able to send emails. See docs/emails.md."
+  fi
+done
+if [ "$version" = test ] && [ -z "${ALLOWED_EMAILS:-}" ]; then
+  echo "::warning::ALLOWED_EMAILS is missing, so the test version may not email anyone. See docs/emails.md."
+fi
+# The values are read from the environment, so that they are never part of a command that others could see.
+jq '. + ({BREVO_API_KEY: env.BREVO_API_KEY, EMAIL_HOOK_SECRET: env.EMAIL_HOOK_SECRET, ALLOWED_EMAILS: env.ALLOWED_EMAILS}
+  | with_entries(select((.value // "") != "")))' "$new_keys/secrets.json" >"$new_keys/all-secrets.json"
 
 # Where error reports go. The app works without it.
 sentry_dsn=${SENTRY_DSN:-}
@@ -65,7 +85,8 @@ VITE_SUPABASE_URL=$supabase_url VITE_SUPABASE_PUBLIC_KEY=$SUPABASE_PUBLISHABLE_K
 output=$(mktemp)
 WRANGLER_OUTPUT_FILE_PATH=$output npx wrangler deploy --env "$version" \
   --var "SUPABASE_URL:$supabase_url" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY" \
-  --var "VERSION:$version" --var "RELEASE:$commit" --var "SENTRY_DSN:$sentry_dsn" "${secrets[@]}"
+  --var "VERSION:$version" --var "RELEASE:$commit" --var "SENTRY_DSN:$sentry_dsn" \
+  --secrets-file "$new_keys/all-secrets.json"
 # Last, so that the next release makes new ones if Cloudflare didn't get these.
 if [ "$push_key" = null ]; then npx supabase db query --remote="$database" --file "$new_keys/sender.sql" --yes; fi
 address=$(jq -r 'select(.type == "deploy") | .targets[]? | select(startswith("https://"))' "$output" | head -n 1)
