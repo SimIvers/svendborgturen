@@ -7,13 +7,15 @@
 3. **Within a minute, the message is sent.** A small program at Cloudflare (`worker/notifications.ts`) asks the database every minute for messages that are waiting. It locks each one so that only that phone can read it, and hands it to Apple or Google, who deliver it.
 4. **If that fails, it is tried again** after 1, 2, 4 minutes and so on, at most an hour apart. It stops after 12 tries, or when it is too late to be useful. A new-trip alert is useful until the trip departs or is cancelled. A message about someone's own trip is useful until 40 minutes after departure, or until there is newer news. For example, nobody hears that a trip has a new time after hearing that it is cancelled.
 
+5. **If a phone keeps refusing for five minutes**, its member is told in **Min profil** and **Mine ture** that messages don't arrive, and the others on their trips are asked to call them, as with [members without notifications](#members-without-notifications). It ends by itself when a message gets through. The app can only see that Apple or Google has taken the message, not that the phone has shown it.
+
 Signing out, or changing the password on another phone, stops notifications on that phone.
 
 When a member deletes their account, the passengers on their upcoming trips are told that the trip is cancelled, and the drivers they had booked with are told that "En passager" has left. The name is already gone by then. The database does this however the account is deleted (`take_member_out_of_trips`), also at Supabase. In code, always use `close_account`, which first makes other changes to the same trips wait.
 
 ## Members without notifications
 
-A member has notifications if at least one phone is connected and still signed in. Everyone else still gets the messages about their own trips saved (step 2), and the app helps in three ways:
+A member has notifications if at least one phone is connected, still signed in, and not refusing messages. Everyone else still gets the messages about their own trips saved (step 2), and the app helps in three ways:
 
 - **They are told what they risk**, in **Mine ture** when they have trips, and in **Min profil**.
 - **They see what they missed.** The view `my_trip_news` in the database holds what has happened on their own trips, until midnight after the day of the trip. The app shows what is new in **Find ture** and **Mine ture**, with a number on the **Mine ture** tab until they have opened it. Members with notifications see it too, because a notification can fail or be swiped away. The phone itself remembers what has been shown. The database never knows, so on a new phone it shows up as new again.

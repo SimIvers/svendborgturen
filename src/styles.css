@@ -489,6 +489,13 @@ dd {
 }
 
 /* A checkbox that looks like a switch. The dot moves as well as the colour. */
+.switch-row .not-yet {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  color: var(--rust);
+}
+
 .switch-row input {
   position: relative;
   flex: none;

@@ -17,6 +17,8 @@ export const isInstalled = () =>
 export type PhoneState =
   /** Notifications arrive on this phone. */
   | 'on'
+  /** They are turned on, but the phone's own service has refused the latest ones. */
+  | 'failing'
   /** They can be turned on here. */
   | 'off'
   /** The member said no when the phone asked, or later in the phone's settings. Only they can undo it there. */

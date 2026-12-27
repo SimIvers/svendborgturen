@@ -235,6 +235,13 @@ export async function isConnected({ endpoint }: { endpoint: string }) {
   return data.length === 1
 }
 
+/** As if the phone's own notification service has refused every message for a long time. */
+export async function messagesFail({ endpoint }: { endpoint: string }) {
+  const owner = connect(database(), database().secretKey)
+  const { error } = await owner.from('phones').update({ failing_since: '2020-01-01T00:00:00Z' }).eq('endpoint', endpoint)
+  if (error) throw error
+}
+
 /** The id of the first trip by this driver, which is part of the address that a notification opens. */
 export async function tripBy(driverName: string): Promise<string> {
   const owner = connect(database(), database().secretKey)
