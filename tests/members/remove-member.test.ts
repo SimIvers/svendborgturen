@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, inject, test } from 'vitest'
 import { details } from '../made-up-people'
+import { makePhone } from '../push'
 import { codeFor, setClock, signedInMember, visitor } from './people'
 import { book, bookedTrip, cancel, cancelled, drives, find, joined, memberWithContactDetails, post, type Person } from './trips'
 
@@ -65,6 +66,32 @@ describe('the preview', () => {
     setClock('2027-01-05T07:45:00+01:00')
 
     expect((await preview(name)).data).toMatchObject([{ name, role: null, street: null, passengers: null }])
+  })
+
+  test('says who to call, because they have no notifications or the trip leaves soon', async () => {
+    const [driver, passenger, withPhone] = await Promise.all([
+      memberWithContactDetails('11 11 11 11'),
+      memberWithContactDetails('22 22 22 22'),
+      memberWithContactDetails('33 33 33 33'),
+    ])
+    await post(driver.person)
+    const [{ id }] = (await drives(driver.person)).data!
+    await book(passenger.person, id)
+    await book(withPhone.person, id)
+    await withPhone.person.rpc('connect_phone', makePhone().connection)
+    const toCall = async (name: string) => (await preview(name)).data![0].to_call as string | null
+
+    expect(await toCall(driver.name)).toBe(`${passenger.name} 22 22 22 22`)
+    // The driver only. The other passengers keep their seats.
+    expect(await toCall(passenger.name)).toBe(`${driver.name} 11 11 11 11`)
+    await driver.person.rpc('connect_phone', makePhone().connection)
+    expect(await toCall(passenger.name)).toBeNull()
+
+    setClock('2027-01-04T07:00:00+01:00')
+    expect(await toCall(passenger.name)).toBe(`${driver.name} 11 11 11 11`)
+    expect((await toCall(driver.name))!.split(', ').sort()).toEqual(
+      [`${passenger.name} 22 22 22 22`, `${withPhone.name} 33 33 33 33`].sort(),
+    )
   })
 
   test('changes nothing', async () => {

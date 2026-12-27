@@ -4,7 +4,7 @@ For the owner, when someone misuses the app. There is no screen for it, so that 
 
 Removing someone does the same as when they delete their account themselves:
 
-- Their upcoming trips are cancelled, and their seats on other trips become free. The people affected get a message about that, but not who it was or why.
+- Their upcoming trips are cancelled, and their seats on other trips become free. The people affected are told, but not who it was or why.
 - Their name, phone number, email and address are deleted at once, and they are signed out everywhere.
 
 In addition, the same email can't sign up again. The app only says that the email can't be used. **It can't be undone:** the account and its trips don't come back. You can only let the email sign up again (see below).
@@ -27,7 +27,7 @@ This works without any setup.
    ```
 
    If the name has an apostrophe, write it twice: `'D''Arc Prøvesen'`.
-3. **This is only a preview. Nothing has changed.** You see a line for each upcoming trip that would end. `role` says whether the person is the `driver` (the trip is cancelled) or a `passenger` (the seat becomes free), and `passengers` is how many have booked in all. Without upcoming trips, there is one line with the rest empty.
+3. **This is only a preview. Nothing has changed.** You see a line for each upcoming trip that would end. `role` says whether the person is the `driver` (the trip is cancelled) or a `passenger` (the seat becomes free), and `passengers` is how many have booked in all. `to_call` is who might not see the message in time: people without notifications, and everyone if the trip leaves within 30 minutes. Without upcoming trips, there is one line with the rest empty.
 4. Is it the right person? Several people can have the same name, so compare the phone number too.
 5. If you are sure, paste this line instead. Copy `member_id` and the whole `name` from the preview, and press **Run**:
 
@@ -36,8 +36,9 @@ This works without any setup.
    ```
 
    If the id and the name don't belong together, it stops and removes nobody.
-6. Run the preview again. It should no longer find the person.
-7. Supabase may save what you wrote. Delete the query from the list in the SQL Editor, so that the name isn't left there.
+6. Call or text the people under `to_call`, and say only that the trip is cancelled or the seat is free. You can't see the list again after step 5, so write it down first.
+7. Run the preview again. It should no longer find the person.
+8. Supabase may save what you wrote. Delete the query from the list in the SQL Editor, so that the name isn't left there.
 
 ### Ask Claude to do it
 
@@ -59,6 +60,7 @@ What Claude shows you, including the name and phone number, stays in that conver
 | `search_too_short` | Write at least two letters |
 | `member_not_found` | Nobody has that id. They may already be gone |
 | `name_does_not_match` | The id and the name belong to different people, or the name was changed. Run the preview again |
+| `removed_emails_key_missing` | The secret key is gone, see "For whoever changes the code". Create an issue. Until it is back, nobody can be removed or sign up |
 
 ## Letting an email sign up again
 
@@ -77,7 +79,7 @@ The database made the key itself, and nobody has seen it. It is in Supabase's [V
 ## For Claude
 
 1. Run `preview_removal` with Supabase's connector, in the project the owner named. If they didn't say test or live, ask.
-2. Show the owner the project, name, phone number and every trip and booking that would end, in plain words. If several people match, ask which one.
+2. Show the owner the project, name, phone number, every trip and booking that would end, and who to call, in plain words. If several people match, ask which one.
 3. Wait until the owner answers yes to that preview. An earlier request to remove the person is not a yes.
 4. Run `remove_member` with the id and name from the preview. Then run the preview again and tell the owner the result.
 5. Without the connector, give the owner the steps under "Do it yourself". GitHub Actions has the database password too, but its logs are public, so it is never the way.
@@ -87,4 +89,4 @@ Keep the member's details in the conversation with the owner: not in the reposit
 ## For whoever changes the code
 
 - `remove_member` saves the scrambled email and then calls `close_account`, in one step. `complete_sign_up` refuses the email. Every new way of signing up must do the same.
-- **Backups:** the list is useless without its key. A copy of the database restored into a new project can't open the Vault, and signing up may fail. The backup must keep the key itself, apart from the list, and put it back under the name `removed_emails_key`.
+- **Backups:** the list is useless without its key. A copy of the database restored into a new project can't open the Vault. Signing up is then refused for everyone, so that nobody who was removed gets back in unnoticed. The backup must keep the key itself, apart from the list, and put it back under the name `removed_emails_key`.

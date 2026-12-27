@@ -16,20 +16,28 @@ select vault.create_secret(
 
 -- The same email always gives the same result. The app can't call this.
 create function public.scrambled_email(email text) returns text
-language sql stable
+language plpgsql stable
 set search_path = ''
 as $$
-  select encode(extensions.hmac(lower(btrim(email)), decrypted_secret, 'sha256'), 'hex')
-  from vault.decrypted_secrets where name = 'removed_emails_key'
+declare
+  secret_key text := (select decrypted_secret from vault.decrypted_secrets where name = 'removed_emails_key');
+begin
+  -- Without this, a lost key would quietly let everyone who was removed back in.
+  if secret_key is null then
+    raise exception 'removed_emails_key_missing';
+  end if;
+  return encode(extensions.hmac(lower(btrim(scrambled_email.email)), secret_key, 'sha256'), 'hex');
+end
 $$;
 
 -- What removing someone would do: one line for each upcoming trip that ends for them, or one line without a trip.
 -- `search` is a whole email, a Danish phone number or part of a name. Several people may match, so look closely.
--- `passengers` counts everyone with a booking on the trip. "stable" makes Postgres refuse any change from in here.
+-- `passengers` counts everyone with a booking on the trip. `to_call` is who might not see the message in time: people
+-- without notifications, and everyone if the trip leaves within 30 minutes, as in src/DeleteAccount.tsx. "stable" makes Postgres refuse any change from in here.
 -- The app can't call this.
 create function public.preview_removal(search text) returns table (
   member_id uuid, name text, phone text, member_since date,
-  role text, direction text, departs_danish_time timestamp, street text, passengers int
+  role text, direction text, departs_danish_time timestamp, street text, passengers int, to_call text
 )
 language plpgsql stable security definer
 set search_path = ''
@@ -58,7 +66,21 @@ begin
     trips.direction, trips.departs_at at time zone 'Europe/Copenhagen', trips.street,
     case when trips.id is not null then
       (select count(*)::int from public.bookings where bookings.trip_id = trips.id)
-    end
+    end,
+    (
+      select string_agg(people.name || ' ' || people.phone, ', ' order by people.name, people.id)
+      from public.members as people
+      where (
+          people.id = trips.driver_id
+          or trips.driver_id = members.id
+            and people.id in (select bookings.passenger_id from public.bookings where bookings.trip_id = trips.id)
+        )
+        and people.id <> members.id
+        and (
+          trips.departs_at <= public.app_now() + interval '30 minutes'
+          or people.id not in (select reachable.member_id from public.members_with_phones as reachable)
+        )
+    )
   from public.members
   join auth.users on users.id = members.id
   left join public.trips on not trips.is_cancelled
