@@ -1,4 +1,5 @@
 import { problemFrom } from './problems'
+import { warnIfEmailsFail } from './reporting'
 import { supabase } from './supabase'
 import { isTestVersion } from './testVersion'
 import type { Problem } from './text'
@@ -11,7 +12,9 @@ import type { Problem } from './text'
 export async function sendCode(email: string): Promise<Problem | undefined> {
   if (isTestVersion) return
   const { error } = await supabase.auth.signInWithOtp({ email })
-  if (error) return problemFrom(error)
+  if (!error) return
+  warnIfEmailsFail(error)
+  return problemFrom(error)
 }
 
 /**

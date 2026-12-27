@@ -1,14 +1,58 @@
 // The small program that runs next to the app at Cloudflare. It shows no pages: Cloudflare serves the app's files itself.
+import { giveSignOfLife, isWarning, minutesBetweenSigns, reportCrash, warn, type Reporter } from '../src/errorReports'
 import { callDatabase, type Settings } from './database'
-import { sendNotifications } from './notifications'
+import { NotDelivered, sendNotifications } from './notifications'
 
 const everyMinute = '* * * * *'
 
 export default {
   /** Runs at the times set in wrangler.jsonc, and is told which of them it is. */
-  async scheduled({ cron }: { cron: string }, settings: Settings) {
-    if (cron === everyMinute) await sendNotifications(settings)
-    // Supabase pauses a free database that nobody uses for a week.
-    else await callDatabase(settings, 'stay_awake')
+  async scheduled({ cron, scheduledTime }: { cron: string; scheduledTime: number }, settings: Settings) {
+    const reporter: Reporter = {
+      dsn: settings.SENTRY_DSN,
+      version: settings.VERSION ?? 'unknown',
+      release: settings.RELEASE,
+      part: 'program',
+    }
+    // Something that fails every minute would use up Sentry's free reports, so most runs don't report.
+    const isTimeToReport = cron !== everyMinute || new Date(scheduledTime).getUTCMinutes() % minutesBetweenSigns === 0
+    let failure: unknown
+    try {
+      if (cron === everyMinute) await sendNotifications(settings)
+      else await useTheDatabase(settings)
+    } catch (error) {
+      failure = error
+    }
+    if (isTimeToReport) {
+      try {
+        // Notifications that did not get through are tried again. The database knows if they keep failing.
+        if (failure && !(failure instanceof NotDelivered)) throw failure
+        if (cron === everyMinute) await reportProblems(reporter, settings)
+      } catch (error) {
+        await reportCrash(reporter, error)
+      }
+      if (cron === everyMinute) await giveSignOfLife(reporter)
+    }
+    // Shows up as a failed run at Cloudflare.
+    if (failure) throw failure
   },
+}
+
+/** Supabase pauses a free database that nobody uses for a week. */
+async function useTheDatabase(settings: Settings) {
+  await callDatabase(settings, 'stay_awake')
+  // The first release makes this key, see scripts/release.sh.
+  if (settings.SENDER_KEY) {
+    await callDatabase(settings, 'job_finished', { sender_key: settings.SENDER_KEY, job: 'use_the_database' })
+  }
+}
+
+/** Tells the owner what the database says has stopped working. */
+async function reportProblems(reporter: Reporter, settings: Settings) {
+  const { SENDER_KEY: sender_key } = settings
+  if (!sender_key) return
+  const problems: { warning: string; job: string | null }[] = await callDatabase(settings, 'problems_to_report', { sender_key })
+  for (const { warning, job } of problems) {
+    if (isWarning(warning)) await warn(reporter, warning, job ?? undefined)
+  }
 }

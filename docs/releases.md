@@ -124,7 +124,11 @@ The test version sends no email. It suggests a made-up address, and takes any 6 
 
 To sign in again as someone you made earlier, note their email and password. To tidy up, open **Authentication**, **Users** in `svendborgturen-test` and delete people there. Always check the project's name first.
 
-### 6. Try the way back once
+### 6. Set up the warnings
+
+[Warnings by email](warnings.md) explains how to get an email when something breaks. The app works without it.
+
+### 7. Try the way back once
 
 After the first release, use **Go back to the previous version** on **test**. There is no older Svendborgturen yet, so the test address should show Cloudflare's "Hello World". Press it once more to get the app back.
 
