@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { addressText } from './addresses'
 import { LoadProblem } from './Form'
 import { SeatIcon, WheelIcon } from './icons'
 import { text } from './text'
-import { dayOf, dayTitle } from './time'
+import { dayName, dayOf, dayTitle, timeOf } from './time'
 import { Contact, MapLink, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
 import { useTrips, type TripIDrive, type TripIJoined } from './trips'
 
@@ -68,9 +68,22 @@ function Section({ id, icon, title, empty, children }: SectionProps) {
 }
 
 function DrivingCard({ trip }: { trip: TripIDrive }) {
+  const day = dayOf(trip.departs_at)
+  const hasDeparted = new Date(trip.departs_at).getTime() <= Date.now()
   return (
     <article className="trip driving">
-      <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
+      <div className="trip-top">
+        <h3>{dayTitle(day)}</h3>
+        {!hasDeparted && (
+          <Link
+            to={`/mine-ture/${trip.id}/aendr`}
+            className="text-button"
+            aria-label={text.changeTrip.linkTo(dayName(day), timeOf(trip.departs_at))}
+          >
+            {text.changeTrip.link}
+          </Link>
+        )}
+      </div>
       <Stops trip={trip} place={addressText(trip)} />
       <div className="trip-bottom">
         <Seats count={trip.seats - trip.passengers.length} />

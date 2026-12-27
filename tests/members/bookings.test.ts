@@ -1,22 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { address, madeUpName } from '../made-up-people'
 import { setClock, signedInMember, signedInWithoutDetails, visitor } from './people'
-import { drives, find, post, type Person } from './trips'
-
-const book = (person: Person, trip_id: string, changes: object = {}) => person.rpc('book_seat', { trip_id, ...changes })
-
-/** The trips that this person is a passenger on, soonest first. */
-const joined = (person: Person) => person.from('trips_i_joined').select().order('departs_at')
-
-/** A new driver with one posted trip. */
-async function postedTrip(changes: object = {}) {
-  const name = madeUpName()
-  const driver = await signedInMember(name)
-  const { error } = await post(driver, changes)
-  if (error) throw error
-  const [{ id }] = (await drives(driver)).data!
-  return { id: id as string, name, driver }
-}
+import { book, drives, find, joined, post, postedTrip, type Person } from './trips'
 
 /** A new member with a phone number of their own, and what others may or may not see of them. */
 async function memberWithContactDetails(phone: string) {
