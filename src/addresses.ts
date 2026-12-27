@@ -8,7 +8,9 @@ export interface Address {
   town: string
 }
 
-export const addressText = ({ street, house_number, town }: Address) => `${street} ${house_number}, ${town}`
+/** The house number is empty on a cancelled trip if the driver has deleted their account. */
+export const addressText = ({ street, house_number, town }: Address) =>
+  `${[street, house_number].filter(Boolean).join(' ')}, ${town}`
 
 /** A whole address, or a street that still needs a house number. */
 export type Suggestion = { label: string } & ({ address: Address } | { street: string; town?: string })

@@ -9,6 +9,8 @@
 
 Signing out, or changing the password on another phone, stops notifications on that phone.
 
+When a member deletes their account, the passengers on their upcoming trips are told that the trip is cancelled, and the drivers they had booked with are told that "En passager" has left. The name is already gone by then. The database does this however the account is deleted (`take_member_out_of_trips`), also at Supabase. In code, always use `close_account`, which first makes other changes to the same trips wait.
+
 ## Members without notifications
 
 A member has notifications if at least one phone is connected and still signed in. Everyone else still gets the messages about their own trips saved (step 2), and the app helps in three ways:

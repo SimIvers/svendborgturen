@@ -20,8 +20,9 @@ interface Delivery {
   /** Only for a passenger whose trip has changed. */
   house_number: string | null
   town: string
+  /** Empty if they have deleted their account. */
   driver_name: string
-  /** Who booked or left. */
+  /** Who booked or left. Empty if they have deleted their account. */
   passenger_name: string | null
   /** What someone wrote when they left or cancelled. */
   written: string | null
@@ -159,7 +160,7 @@ function wording(trip: Delivery): { title: string; lines: (string | false | null
     case 'booked':
     case 'left':
       return {
-        title: ownTrip[trip.kind](trip.passenger_name!),
+        title: ownTrip[trip.kind](trip.passenger_name || ownTrip.someone),
         lines: [ownTrip.name[trip.direction], ownTrip.when(day, departure), written, seats],
       }
     case 'changed':
@@ -175,7 +176,7 @@ function wording(trip: Delivery): { title: string; lines: (string | false | null
     case 'cancelled':
       return {
         title: ownTrip.cancelled(ownTrip.name[trip.direction]),
-        lines: [ownTrip.when(day, departure), written, ownTrip.driver(trip.driver_name)],
+        lines: [ownTrip.when(day, departure), written, trip.driver_name && ownTrip.driver(trip.driver_name)],
       }
   }
 }

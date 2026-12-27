@@ -346,6 +346,52 @@ describe('a notification about a member’s own trip', () => {
     expect(pushes).toHaveLength(2)
   })
 
+  test('tells the passengers when the driver deletes their account, but not who it was', async () => {
+    const { driver, passenger } = await sharedTrip()
+
+    await done(driver.member.rpc('delete_my_account'))
+    await runSender()
+
+    expect(received(passenger.phone)).toEqual([
+      {
+        title: 'Din tur til Nyborg er aflyst',
+        body: 'Mandag 4. januar kl. 07.30',
+        open: '/mine-ture',
+        tag: expect.any(String),
+      },
+    ])
+    expect(pushes).toHaveLength(1)
+  })
+
+  test('tells the driver when a passenger deletes their account, but not who it was', async () => {
+    const { driver, passenger } = await sharedTrip()
+
+    await done(passenger.member.rpc('delete_my_account'))
+    await runSender()
+
+    expect(received(driver.phone)).toEqual([
+      {
+        title: 'En passager har afmeldt sig',
+        body: 'Din tur til Nyborg\nMandag 4. januar kl. 07.30\n3 ledige pladser',
+        open: '/mine-ture',
+        tag: expect.any(String),
+      },
+    ])
+    expect(pushes).toHaveLength(1)
+  })
+
+  test('is still sent when the one who left deletes their account before it is', async () => {
+    const { id, driver, passenger } = await sharedTrip()
+    await done(leave(passenger.member, id, 'Mit møde er aflyst.'))
+
+    await done(passenger.member.rpc('delete_my_account'))
+    await runSender()
+
+    expect(received(driver.phone)).toMatchObject([
+      { title: 'En passager har afmeldt sig', body: expect.not.stringContaining('Besked') },
+    ])
+  })
+
   test('leaves out the message when there is none', async () => {
     const { id, driver, passenger, stranger } = await sharedTrip()
     await done(book(stranger.member, id))
