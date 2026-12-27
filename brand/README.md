@@ -2,7 +2,7 @@
 
 The logo is Svendborgsundbroen, the bridge at Svendborg, seen from the shore. The owner chose it on 27 December 2026.
 
-- `logo.svg`: the logo. The front page shows it next to the app's name.
+- `logo.svg`: the logo. `src/Logo.tsx` shows it on the front page, at the top of the tabs and while the app opens.
 - `logo-small.svg`: the same bridge with fewer and thicker parts, for the browser tab and the notification bar.
 
 After changing either file, run `node scripts/make-icons.ts` to draw the icons in `public/` again. The test version's icons

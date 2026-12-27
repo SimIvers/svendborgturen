@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import logo from '../brand/logo.svg'
+import { Logo } from './Logo'
 import { text } from './text'
 
 /** What everyone sees until they sign in. */
@@ -8,10 +8,7 @@ export function Welcome() {
   return (
     <main className="screen welcome">
       <title>{text.appName}</title>
-      <p className="name">
-        <img src={logo} alt="" width="50" height="38" />
-        {text.appName}
-      </p>
+      <Logo />
       {accountDeleted && (
         <p role="status" className="saved">
           {text.deleteAccount.done}
