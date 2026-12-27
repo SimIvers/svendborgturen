@@ -130,6 +130,7 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
 }
 
 function DetailsStep({ onDone }: { onDone: () => Promise<void> }) {
+  const navigate = useNavigate()
   return (
     <Form
       step={4}
@@ -150,6 +151,7 @@ function DetailsStep({ onDone }: { onDone: () => Promise<void> }) {
         })
         // They may have finished on another phone, or the answer to the first try got lost.
         if (error && error.message !== 'already_a_member') return refusedDetails({ ...error, status })
+        navigate('/notifikationer', { replace: true, state: { isSigningUp: true } })
         await onDone()
       }}
     >

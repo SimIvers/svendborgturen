@@ -4,7 +4,7 @@ A free community app for sharing car rides between Svendborg and Nyborg station.
 
 Many people in Svendborg drive about 40 minutes to Nyborg to catch the train to Copenhagen. Svendborgturen will let drivers post their trips and let others book a free seat. It is not commercial and never handles money.
 
-**Status:** being built. You can sign up, sign in, change your profile, address and password, post a trip under **Tilbyd tur**, book a seat under **Find ture**, and see your trips, change them or give up a seat under **Mine ture**. You can't cancel a trip yet.
+**Status:** being built. You can sign up, sign in, change your profile, address and password, post a trip under **Tilbyd tur**, book a seat under **Find ture**, see your trips, change them or give up a seat under **Mine ture**, and get a notification about each new trip. You can't cancel a trip yet.
 
 ## Report a bug or suggest an idea
 
@@ -28,6 +28,8 @@ npm run dev         # start the app
 Open the address it shows, usually <http://localhost:5173>. Press Ctrl+C in the terminal to stop.
 
 No real emails are sent from your computer. To find your sign-up code, open <http://127.0.0.1:54324>, where the emails end up instead.
+
+Notifications can't reach a phone from your computer, so the app says that they are not ready there. The tests use made-up phones. [How notifications work](docs/notifications.md) explains the rest.
 
 The app uses the database on your computer by itself. To build it for another database, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLIC_KEY`. The settings that a database needs for signing in are in [docs/sign-in-settings.md](docs/sign-in-settings.md).
 

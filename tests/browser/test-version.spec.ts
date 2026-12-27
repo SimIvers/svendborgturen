@@ -77,6 +77,7 @@ test('the whole sign-up can be tried with a made-up email, and started over', as
   await page.getByLabel('Telefon').fill('12 34 56 78')
   await page.getByLabel('Jeg er 18 år eller ældre').check()
   await page.getByRole('button', { name: 'Opret profil' }).click()
+  await page.getByRole('link', { name: 'Ikke nu' }).click()
   await expect(page.getByRole('heading', { name: 'Find ture' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Start forfra' }).click()

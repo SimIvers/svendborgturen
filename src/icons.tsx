@@ -109,3 +109,30 @@ export const SeatIcon = () => (
     <path d="M7 5.5a1.7 1.7 0 0 1 3.3-.4l1.7 7.4h4.5a2 2 0 0 1 2 2v1h-8.3a2 2 0 0 1-1.9-1.5zM10.5 15.5V20M17 15.5V20" />
   </Icon>
 )
+
+export const BellIcon = () => (
+  <Icon>
+    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0" />
+  </Icon>
+)
+
+/** Apple's sign for sharing. */
+export const ShareIcon = () => (
+  <Icon>
+    <path d="M12 14.5v-11M8.5 6.5L12 3l3.5 3.5M8 10H5.5v10.5h13V10H16" />
+  </Icon>
+)
+
+export const AddToScreenIcon = () => (
+  <Icon>
+    <rect x="4" y="4" width="16" height="16" rx="3" />
+    <path d="M12 8.5v7M8.5 12h7" />
+  </Icon>
+)
+
+/** The three dots that open a menu on Android. */
+export const MenuIcon = () => (
+  <Icon>
+    <path d="M12 5.5v.01M12 12v.01M12 18.5v.01" strokeWidth="3" />
+  </Icon>
+)

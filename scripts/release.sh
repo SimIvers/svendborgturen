@@ -44,12 +44,27 @@ echo "Checking that the public key belongs to the same database"
 curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 \
   --request POST --header "apikey: $SUPABASE_PUBLISHABLE_KEY" "$supabase_url/rest/v1/rpc/stay_awake"
 
+# Notifications need keys that nobody ever sees. The first release makes them here, and later ones leave them alone,
+# because with new keys every phone would have to be connected again.
+new_keys=$(mktemp -d)
+trap 'rm -rf "$new_keys"' EXIT
+secrets=()
+push_key=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 \
+  --request POST --header "apikey: $SUPABASE_PUBLISHABLE_KEY" "$supabase_url/rest/v1/rpc/push_public_key")
+if [ "$push_key" = null ]; then
+  echo "Making the keys for notifications"
+  node scripts/make-sender-keys.ts "$new_keys"
+  secrets=(--secrets-file "$new_keys/secrets.json")
+fi
+
 echo "Updating the $version app"
 # The app gets these two when it is built. Both are public.
 VITE_SUPABASE_URL=$supabase_url VITE_SUPABASE_PUBLIC_KEY=$SUPABASE_PUBLISHABLE_KEY npm run "build:$version"
 output=$(mktemp)
 WRANGLER_OUTPUT_FILE_PATH=$output npx wrangler deploy --env "$version" \
-  --var "SUPABASE_URL:$supabase_url" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY"
+  --var "SUPABASE_URL:$supabase_url" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY" "${secrets[@]}"
+# Last, so that the next release makes new ones if Cloudflare didn't get these.
+if [ "$push_key" = null ]; then npx supabase db query --remote="$database" --file "$new_keys/sender.sql" --yes; fi
 address=$(jq -r 'select(.type == "deploy") | .targets[]? | select(startswith("https://"))' "$output" | head -n 1)
 if [ -z "$address" ]; then
   echo "::error::Cloudflare did not say where the $version app is."
