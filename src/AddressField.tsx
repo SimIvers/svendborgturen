@@ -8,12 +8,20 @@ import { text } from './text'
 /** How long someone pauses in their typing before we search. */
 const pause = 250
 
+interface AddressFieldProps {
+  label: string
+  help: string
+  defaultValue?: Address
+  /** What to say when the search is unavailable. */
+  unavailable?: string
+}
+
 /**
  * A field where an address is picked from suggestions.
  * The form gets what was typed as `address`, and the parts of a picked address as in `Address`.
  */
-export function AddressField({ label, help, defaultValue }: { label: string; help: string; defaultValue?: Address }) {
-  const { input: field, messages } = useField('address', help)
+export function AddressField({ label, help, defaultValue, unavailable = text.address.unavailable }: AddressFieldProps) {
+  const { input: field, messages, solved } = useField('address', help)
   const listId = useId()
   const input = useRef<HTMLInputElement>(null)
   const [typed, setTyped] = useState(defaultValue ? addressText(defaultValue) : '')
@@ -39,6 +47,7 @@ export function AddressField({ label, help, defaultValue }: { label: string; hel
   }, [typed, canSearch])
 
   function change(value: string, address?: Address) {
+    solved()
     setTyped(value)
     setPicked(address)
     if (address || value.trim().length < 2) setFound(undefined)
@@ -122,9 +131,21 @@ export function AddressField({ label, help, defaultValue }: { label: string; hel
         </ul>
       )}
       <p role="status" className="search-status">
-        {found === 'unavailable' && text.address.unavailable}
+        {found === 'unavailable' && unavailable}
         {found && found.length === 0 && text.address.noneFound}
       </p>
+      {found === 'unavailable' && defaultValue && (
+        <button
+          type="button"
+          className="text-button at-start"
+          onClick={() => {
+            change(addressText(defaultValue), defaultValue)
+            input.current?.focus()
+          }}
+        >
+          {text.address.use(addressText(defaultValue))}
+        </button>
+      )}
       {messages}
     </div>
   )

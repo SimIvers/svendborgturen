@@ -74,3 +74,7 @@ function suggestionFrom(hit: Hit): Suggestion | undefined {
     return { label: hit.titel, address }
   }
 }
+
+/** Opens the address in Google Maps. */
+export const mapLink = (address: Address) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText(address))}`

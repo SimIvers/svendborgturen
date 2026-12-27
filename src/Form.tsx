@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -16,7 +17,7 @@ import { text, type Problem } from './text'
 /** The problem with each field, by the field's name. `form` is for a problem with no field of its own. */
 export type Problems = Record<string, Problem | undefined>
 
-const ProblemsContext = createContext<Problems>({})
+const ProblemsContext = createContext({ problems: {} as Problems, solved: (_name: string) => {} })
 
 interface FormProps {
   title: string
@@ -36,6 +37,8 @@ interface FormProps {
 /** A whole screen with one form. */
 export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, children }: FormProps) {
   const [problems, setProblems] = useState<Problems>({})
+  /** The newest answer to pressing the button. */
+  const [answer, setAnswer] = useState<Problems>()
   const [busy, setBusy] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const form = useRef<HTMLFormElement>(null)
@@ -44,8 +47,8 @@ export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, c
   useEffect(() => heading.current?.focus(), [])
 
   useEffect(() => {
-    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-  }, [problems])
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')?.focus()
+  }, [answer])
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -53,11 +56,15 @@ export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, c
     const values = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>
     setBusy(true)
     try {
-      setProblems((await onSubmit(values)) ?? {})
+      const found = (await onSubmit(values)) ?? {}
+      setProblems(found)
+      setAnswer(found)
     } finally {
       setBusy(false)
     }
   }
+
+  const solved = useCallback((name: string) => setProblems(({ [name]: _, ...others }) => others), [])
 
   return (
     <main className="screen form-screen">
@@ -75,7 +82,7 @@ export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, c
         {intro && <p>{intro}</p>}
       </div>
       <form ref={form} noValidate onSubmit={submit}>
-        <ProblemsContext value={problems}>{children}</ProblemsContext>
+        <ProblemsContext value={{ problems, solved }}>{children}</ProblemsContext>
         <div className="actions">
           {problems.form && <ProblemText problem={problems.form} />}
           <button type="submit" className="button" aria-disabled={busy}>
@@ -85,6 +92,38 @@ export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, c
         </div>
       </form>
     </main>
+  )
+}
+
+/** Shown in place of a form until what it needs has been fetched. */
+export function FormLoading({ title, back, problem, onRetry }: FormLoadingProps) {
+  return (
+    <main className="screen form-screen" aria-busy={!problem}>
+      <title>{`${title} · ${text.appName}`}</title>
+      <div className="form-top">
+        <BackButton to={back} />
+      </div>
+      <h1>{title}</h1>
+      {problem && <LoadProblem problem={problem} onRetry={onRetry} />}
+    </main>
+  )
+}
+
+interface FormLoadingProps {
+  title: string
+  back: string
+  problem?: Problem
+  onRetry: () => void
+}
+
+export function LoadProblem({ problem, onRetry }: { problem: Problem; onRetry: () => void }) {
+  return (
+    <div className="actions">
+      <ProblemText problem={problem} />
+      <button type="button" className="button secondary" onClick={onRetry}>
+        {text.tryAgain}
+      </button>
+    </div>
   )
 }
 
@@ -110,9 +149,12 @@ type FieldProps = ComponentProps<'input'> & { name: string; label: string; help?
 /** Connects a field with its problem and help text, so a screen reader reads them too. */
 export function useField(name: string, help?: string) {
   const id = useId()
-  const problem = useContext(ProblemsContext)[name]
+  const { problems, solved } = useContext(ProblemsContext)
+  const problem = problems[name]
   const describedBy = [problem && `${id}-problem`, help && `${id}-help`].filter(Boolean).join(' ')
   return {
+    /** Takes the problem away, for a field that is being changed. */
+    solved: () => solved(name),
     input: { id, name, 'aria-invalid': !!problem, 'aria-describedby': describedBy || undefined },
     messages: (
       <>

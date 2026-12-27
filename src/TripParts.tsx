@@ -1,0 +1,82 @@
+import type { ReactNode } from 'react'
+import { Link, useLocation } from 'react-router'
+import { PlusIcon, SeatIcon } from './icons'
+import { text } from './text'
+import { timeOf } from './time'
+import type { Direction, Trip } from './trips'
+
+/** The title of a tab with trips, and the way to offer one. */
+export function TripsTitle({ children }: { children: string }) {
+  const { pathname } = useLocation()
+  return (
+    <div className="title-row">
+      <title>{`${children} · ${text.appName}`}</title>
+      <h1>{children}</h1>
+      <Link to="/tilbyd-tur" state={{ from: pathname }} className="button small">
+        <PlusIcon />
+        {text.offerTrip.link}
+      </Link>
+    </div>
+  )
+}
+
+/** Departure and arrival, joined by a line. `place` is the end that isn't Nyborg station. */
+export function Stops({ trip, place }: { trip: Trip; place: string }) {
+  // Keeps a postcode and its town on the same line.
+  place = place.replace(/(\d{4}) /, '$1\u00a0')
+  const [from, to] = trip.direction === 'to_nyborg' ? [place, text.station] : [text.station, place]
+  return (
+    <ol className="stops">
+      <li>
+        <time dateTime={trip.departs_at}>{timeOf(trip.departs_at)}</time>
+        <span>{from}</span>
+      </li>
+      <li>
+        <time dateTime={trip.arrives_at}>{text.trip.around(timeOf(trip.arrives_at))}</time>
+        <span>{to}</span>
+      </li>
+    </ol>
+  )
+}
+
+export function Seats({ count }: { count: number }) {
+  return (
+    <p className="seats">
+      <SeatIcon />
+      {text.trip.seats(count)}
+    </p>
+  )
+}
+
+const directions: Direction[] = ['to_nyborg', 'from_nyborg']
+
+/** The choice between the two directions. In a form, the value is sent as `direction`. */
+export function DirectionChoice({ value, onChange }: { value: Direction; onChange: (value: Direction) => void }) {
+  return (
+    <fieldset className="direction">
+      <legend className="visually-hidden">{text.direction.label}</legend>
+      {directions.map((direction) => (
+        <label key={direction}>
+          <input
+            type="radio"
+            name="direction"
+            value={direction}
+            checked={direction === value}
+            onChange={() => onChange(direction)}
+          />
+          {text.direction[direction]}
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
+/** Shown when a list of trips is empty. */
+export function NoTrips({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <div className="no-trips">
+      {title && <h2>{title}</h2>}
+      <p>{children}</p>
+    </div>
+  )
+}
