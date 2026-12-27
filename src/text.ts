@@ -441,6 +441,10 @@ export const text = {
             text: 'At du har sagt, at du er mindst 18 år, og hvilken dag du sidst åbnede appen. Så kun voksne er med, og ubrugte konti bliver slettet.',
           },
           {
+            name: 'Statistik',
+            text: 'Vi tæller, hvor mange der opretter sig, åbner appen, tilbyder ture, booker og lukker deres konto, så vi kan gøre appen bedre. Tallene er samlet for hver måned, viser ikke, hvem der har gjort hvad, og bliver, når en konto slettes. For at tælle rigtigt gemmer vi på din konto, om du har booket en plads før.',
+          },
+          {
             name: 'Tekniske oplysninger',
             text: 'Når du bruger appen, får vores leverandører din internetadresse (IP) og browsertype. De gemmes sammen med dit login for at beskytte det.',
           },
