@@ -1,6 +1,12 @@
 export interface Settings {
   SUPABASE_URL: string
   SUPABASE_PUBLISHABLE_KEY: string
+  /** "test" or "live". */
+  VERSION?: string
+  /** The commit that is running. */
+  RELEASE?: string
+  /** Where Sentry takes reports. Missing until the owner has added it, see docs/warnings.md. */
+  SENTRY_DSN?: string
   /** The three below are secret settings at Cloudflare. They are missing until a release has made them. */
   SENDER_KEY?: string
   PUSH_PUBLIC_KEY?: string

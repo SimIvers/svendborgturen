@@ -10,7 +10,14 @@ import { book, cancel, change, drives, find, leave, post, type Person } from './
 const database = inject('database')
 // New ones in every run, made in the same way as in a release.
 const sender = await makeSenderKeys()
-const settings = { SUPABASE_URL: database.url, SUPABASE_PUBLISHABLE_KEY: database.publicKey, ...sender.secrets }
+const settings = {
+  SUPABASE_URL: database.url,
+  SUPABASE_PUBLISHABLE_KEY: database.publicKey,
+  ...sender.secrets,
+  VERSION: 'test',
+  RELEASE: 'made-up-release',
+  SENTRY_DSN: 'https://made-up-key@reports.example.com/42',
+}
 
 interface Push {
   phone: string
@@ -22,6 +29,10 @@ let pushes: Push[]
 /** What the phones' notification service answers. */
 let answer: (phone: string) => Response | Promise<Response>
 let time: string
+/** Everything sent to Sentry in this test. */
+let reports: { url: string; body: string }[]
+/** Lets a test decide what the database answers. */
+let databaseAnswer: ((url: string) => Response | undefined) | undefined
 
 const at = (moment: string) => {
   time = moment
@@ -40,12 +51,23 @@ beforeEach(async () => {
   const { error } = await owner.from('phones').delete().not('id', 'is', null)
   if (error) throw error
   at('2027-01-04T06:00:00+01:00')
+  // As if every regular job has just run.
+  const jobs = await owner.from('jobs').update({ finished_at: time }).not('name', 'is', null)
+  if (jobs.error) throw jobs.error
   pushes = []
+  reports = []
+  databaseAnswer = undefined
   answer = () => new Response(null, { status: 201 })
   const realFetch = globalThis.fetch
   vi.stubGlobal('fetch', async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = String(input instanceof Request ? input.url : input)
+    if (url.startsWith('https://reports.example.com/')) {
+      reports.push({ url, body: String(init.body) })
+      return new Response('{}')
+    }
     if (url.startsWith(database.url)) {
+      const madeUp = databaseAnswer?.(url)
+      if (madeUp) return madeUp
       const headers = new Headers(init.headers)
       headers.set('x-test-clock', time)
       return realFetch(input, { ...init, headers })
@@ -60,7 +82,29 @@ afterEach(() => {
 })
 
 /** What Cloudflare does every minute. */
-const runSender = () => worker.scheduled({ cron: '* * * * *' }, settings)
+const runSender = () => worker.scheduled({ cron: '* * * * *', scheduledTime: Date.parse(time) }, settings)
+
+/** What Cloudflare does four times a day. */
+const runDaytimeJob = () => worker.scheduled({ cron: '17 1,7,13,19 * * *', scheduledTime: Date.parse(time) }, settings)
+
+/** Someone has posted a trip, but this phone's service refuses every message until answer is changed. */
+async function refusingPhone() {
+  const { phone } = await memberWithPhone()
+  answer = (url) => new Response(null, { status: url === phone.connection.endpoint ? 500 : 201 })
+  await postAs(madeUpName())
+}
+
+/** The program runs at these minutes past six. */
+async function runAt(...minutes: number[]) {
+  for (const minute of minutes) {
+    at(`2027-01-04T06:${String(minute).padStart(2, '0')}:00+01:00`)
+    await runSender().catch(() => {})
+  }
+}
+
+/** The problems reported to Sentry. A report is three lines: about the sending, about the kind, and the problem. */
+const problems = () =>
+  reports.filter(({ url }) => url.includes('/envelope/')).map(({ body }) => JSON.parse(body.split('\n')[2]!))
 
 async function memberWithPhone() {
   const member = await signedInMember()
@@ -582,7 +626,7 @@ describe('sending', () => {
     await Promise.all([memberWithPhone(), memberWithPhone(), memberWithPhone()])
 
     await postAs(madeUpName())
-    await restarted.scheduled({ cron: '* * * * *' }, settings)
+    await restarted.scheduled({ cron: '* * * * *', scheduledTime: Date.parse(time) }, settings)
 
     expect(pushes).toHaveLength(3)
     expect(new Set(pushes.map(({ headers }) => headers.get('authorization'))).size).toBe(1)
@@ -613,7 +657,7 @@ describe('sending', () => {
 
   test('does nothing before the keys have been made', async () => {
     const { SENDER_KEY: _, ...withoutKey } = settings
-    await expect(worker.scheduled({ cron: '* * * * *' }, withoutKey)).resolves.toBeUndefined()
+    await expect(worker.scheduled({ cron: '* * * * *', scheduledTime: Date.parse(time) }, withoutKey)).resolves.toBeUndefined()
   })
 
   test('is not for anyone else', async () => {
@@ -724,4 +768,118 @@ test('nobody can open the tables behind notifications', async () => {
       expect((await person.from(table).delete().not('ctid', 'is', null)).error?.code).toBe('42501')
     }
   }
+})
+
+describe('the owner', () => {
+  test('gets a report when the program crashes, without what the database said about anyone', async () => {
+    databaseAnswer = () => new Response('Asta Prøvesen, Møllergade 12, 12 34 56 78')
+
+    await expect(runSender()).rejects.toThrow('Asta')
+
+    expect(problems()).toMatchObject([
+      {
+        environment: 'test',
+        release: 'made-up-release',
+        level: 'error',
+        sdk: { settings: { infer_ip: 'never' } },
+        exception: { values: [{ type: 'SyntaxError', stacktrace: { frames: expect.any(Array) } }] },
+      },
+    ])
+    expect(reports[0]!.url).toContain('https://reports.example.com/api/42/envelope/?sentry_key=made-up-key')
+    expect(JSON.stringify(reports)).not.toMatch(/Asta|Prøvesen|Møllergade|12 34/)
+  })
+  test('gets a report of a crash only twice an hour, however often it happens', async () => {
+    databaseAnswer = () => new Response(null, { status: 500 })
+
+    await runAt(0, 1, 2, 29, 30, 31)
+
+    expect(problems()).toHaveLength(2)
+  })
+
+  test('is warned when a notification has failed for a quarter of an hour, and not before', async () => {
+    await refusingPhone()
+
+    await runAt(0)
+    expect(problems()).toEqual([])
+
+    await runAt(1, 3, 7, 15, 30)
+    expect(problems()).toMatchObject([
+      {
+        environment: 'test',
+        fingerprint: ['notifications_failing', ''],
+        exception: { values: [{ type: 'Notifications are not reaching members' }] },
+      },
+    ])
+    expect(JSON.stringify(reports)).not.toContain('push.example.com')
+  })
+
+  test('hears no more about it when the notifications get through again', async () => {
+    await refusingPhone()
+    await runAt(0, 1, 3, 7, 15)
+    answer = () => new Response(null, { status: 201 })
+
+    await runAt(31)
+    at('2027-01-04T07:00:00+01:00')
+    await runSender()
+
+    expect(problems()).toEqual([])
+  })
+
+  test('is warned when a regular job has not run on time', async () => {
+    await runDaytimeJob()
+    at('2027-01-04T18:30:00+01:00')
+    await runSender()
+    expect(problems()).toEqual([])
+
+    at('2027-01-04T19:30:00+01:00')
+    await runSender()
+    expect(problems()).toMatchObject([
+      {
+        fingerprint: ['job_late', 'use_the_database'],
+        exception: { values: [{ type: 'A regular job has not run on time', value: 'use_the_database' }] },
+      },
+    ])
+  })
+
+  test('is warned by Sentry when the program stops, because it gives a sign of life twice an hour', async () => {
+    await runAt(0, 1, 29)
+    databaseAnswer = () => new Response(null, { status: 500 })
+    await runAt(30)
+
+    const signs = reports.filter(({ url }) => url.includes('/cron/'))
+    expect(signs).toHaveLength(2)
+    expect(signs[0]!.url).toBe('https://reports.example.com/api/42/cron/program-at-cloudflare/made-up-key/')
+    expect(JSON.parse(signs[0]!.body)).toMatchObject({
+      status: 'ok',
+      environment: 'test',
+      monitor_config: { schedule: { type: 'interval', value: 30, unit: 'minute' } },
+    })
+  })
+
+  test('can wait with setting up Sentry, and a Sentry that is down harms nothing', async () => {
+    const { phone } = await memberWithPhone()
+    const name = madeUpName()
+    await postAs(name)
+
+    await worker.scheduled({ cron: '* * * * *', scheduledTime: Date.parse(time) }, { ...settings, SENTRY_DSN: undefined })
+    expect(told(phone, name)).toHaveLength(1)
+    expect(reports).toEqual([])
+
+    await worker.scheduled(
+      { cron: '* * * * *', scheduledTime: Date.parse(time) },
+      { ...settings, SENTRY_DSN: 'this is not an address' },
+    )
+  })
+
+  test('is the only one who can ask what has stopped working', async () => {
+    for (const person of [visitor(), await signedInMember()]) {
+      expect((await person.rpc('problems_to_report', { sender_key: 'guess' })).error?.message).toMatch(
+        /sender_unknown|permission denied/,
+      )
+      expect((await person.rpc('job_finished', { sender_key: 'guess', job: 'use_the_database' })).error?.message).toMatch(
+        /sender_unknown|permission denied/,
+      )
+      expect((await person.from('jobs').select()).error?.code).toBe('42501')
+    }
+  })
 })

@@ -1,0 +1,30 @@
+# A button that sends one made-up problem of each kind to Sentry. Explained in docs/warnings.md.
+name: Try the warnings
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Which copy of the app should the warnings say they come from?
+        type: choice
+        options: [test, live]
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    name: Try the warnings
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/try-warnings.ts "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}

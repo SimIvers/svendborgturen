@@ -15,5 +15,9 @@ export default defineConfig(({ command, mode, isPreview }) => {
     process.env.VITE_SUPABASE_URL = url
     process.env.VITE_SUPABASE_PUBLIC_KEY = publicKey
   }
-  return { plugins: [react()] }
+  return {
+    plugins: [react()],
+    // Publishes the readable code next to the app, so that error reports can point to it. The code is public anyway.
+    build: { sourcemap: true },
+  }
 })
