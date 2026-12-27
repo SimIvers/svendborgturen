@@ -45,7 +45,8 @@ curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 \
   --request POST --header "apikey: $SUPABASE_PUBLISHABLE_KEY" "$supabase_url/rest/v1/rpc/stay_awake"
 
 echo "Updating the $version app"
-npm run "build:$version"
+# The app gets these two when it is built. Both are public.
+VITE_SUPABASE_URL=$supabase_url VITE_SUPABASE_PUBLIC_KEY=$SUPABASE_PUBLISHABLE_KEY npm run "build:$version"
 output=$(mktemp)
 WRANGLER_OUTPUT_FILE_PATH=$output npx wrangler deploy --env "$version" \
   --var "SUPABASE_URL:$supabase_url" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY"
