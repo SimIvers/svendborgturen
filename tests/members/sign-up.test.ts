@@ -131,17 +131,19 @@ describe('the details', () => {
 
     expect(before.data).toEqual([])
     expect(error).toBeNull()
-    expect(after.data).toEqual([{ name: 'Asta Prøvesen', phone: '+45 12 34 56 78' }])
+    expect(after.data).toEqual([{ name: 'Asta Prøvesen', phone: '12 34 56 78' }])
   })
 
   test.each(['12345678', '12.34.56.78', '(+45) 12-34-56-78', '0045 12345678'])(
-    'accept the phone number %s',
+    'accept the phone number %s, and save its 8 digits in pairs',
     async (phone) => {
       const person = await signedInWithoutDetails()
 
       const { error } = await person.rpc('complete_sign_up', { ...details, phone })
+      const profile = await person.from('my_profile').select('phone')
 
       expect(error).toBeNull()
+      expect(profile.data).toEqual([{ phone: '12 34 56 78' }])
     },
   )
 
@@ -153,7 +155,9 @@ describe('the details', () => {
     ['no phone number', { phone: null }, 'phone_invalid'],
     ['a phone number with 7 digits', { phone: '12 34 56 7' }, 'phone_invalid'],
     ['a phone number with letters', { phone: '12345678 hjemme' }, 'phone_invalid'],
-    ['a phone number with 16 digits', { phone: '1234567890123456' }, 'phone_invalid'],
+    ['a phone number with 9 digits', { phone: '123456789' }, 'phone_invalid'],
+    ['a foreign phone number', { phone: '+46 12 34 56 78' }, 'phone_invalid'],
+    ['a plus sign without a country', { phone: '+12345678' }, 'phone_invalid'],
     ['no confirmation of being 18 or older', { is_adult: false }, 'not_adult'],
     ['the confirmation left out', { is_adult: null }, 'not_adult'],
   ])('are refused with %s', async (_, wrong, reason) => {

@@ -140,7 +140,7 @@ test('a leaked password is refused, and the password is not sent to the list', a
   expect(sent).toEqual([])
 
   await choosePassword(page, leaked)
-  await expect(page.getByRole('alert')).toContainText('Adgangskoden er kendt fra et læk')
+  await expect(page.getByRole('alert')).toHaveText('Denne adgangskode er for almindelig. Vælg en anden.')
 
   const hash = createHash('sha1').update(leaked).digest('hex').toUpperCase()
   expect(sent).toHaveLength(1)
@@ -214,7 +214,7 @@ test('all details except the address are required, and what was typed is kept', 
 
   await expect(page.getByRole('alert')).toHaveText([
     'Skriv dit navn.',
-    'Skriv et telefonnummer med mindst 8 tal og uden bogstaver.',
+    'Skriv et dansk telefonnummer med 8 tal.',
     'Du skal være 18 år eller ældre for at være med.',
   ])
   await expect(page.getByLabel('Navn')).toBeFocused()

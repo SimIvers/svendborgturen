@@ -245,27 +245,31 @@ describe('who sees what', () => {
     expect(seen.driver.drives[0].passengers.map(({ name }: { name: string }) => name)).toEqual([first.name, second.name])
   })
 
-  test("the driver's phone and email: passengers", async () => {
+  test("the driver's phone number: passengers", async () => {
     const { driver, seen } = await tripSeenByAll()
 
     expect(JSON.stringify(seen.member)).not.toContain(driver.phone)
-    expect(JSON.stringify(seen.member)).not.toContain(driver.email)
-    expect(seen.passenger.joined).toMatchObject([{ driver_phone: driver.phone, driver_email: driver.email }])
+    expect(seen.passenger.joined).toMatchObject([{ driver_phone: driver.phone }])
     // "Own" in the table: drivers find their own in My profile.
     const own = await driver.person.from('my_profile').select('phone').single()
     expect(own.data).toEqual({ phone: driver.phone })
   })
 
-  test("passengers' phone and email: only the driver", async () => {
+  test("passengers' phone numbers: only the driver", async () => {
     const { first, second, seen } = await tripSeenByAll()
 
-    for (const detail of [first.phone, first.email, second.phone, second.email]) {
+    for (const detail of [first.phone, second.phone]) {
       expect(JSON.stringify(seen.member)).not.toContain(detail)
       expect(JSON.stringify(seen.passenger)).not.toContain(detail)
     }
-    expect(seen.driver.drives[0].passengers).toEqual(
-      [first, second].map(({ name, phone, email }) => ({ name, phone, email })),
-    )
+    // Anything added here must be allowed by "Who sees what" in the spec.
+    expect(seen.driver.drives[0].passengers).toEqual([first, second].map(({ name, phone }) => ({ name, phone })))
+  })
+
+  test('emails: nobody else', async () => {
+    const { driver, first, second, seen } = await tripSeenByAll()
+
+    for (const { email } of [driver, first, second]) expect(JSON.stringify(seen)).not.toContain(email)
   })
 
   test('a passenger gets nothing more than this', async () => {
@@ -283,7 +287,6 @@ describe('who sees what', () => {
         town: address.town,
         driver_name: driver.name,
         driver_phone: driver.phone,
-        driver_email: driver.email,
         other_passengers: [second.name],
       },
     ])
