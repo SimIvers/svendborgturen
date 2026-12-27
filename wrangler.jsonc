@@ -18,16 +18,24 @@
   "env": {
     "test": {
       "name": "svendborgturen-test",
+      // For links in emails. The program sends those itself, see docs/emails.md.
+      "vars": { "APP_ADDRESS": "https://svendborgturen-test.simon-sport.workers.dev" },
       "assets": {
         "directory": "dist/test",
+        // Supabase calls this when someone needs a code. Every other address belongs to the app.
+        "run_worker_first": ["/api/*"],
         // The app chooses the screen itself, so every address opens the same page.
         "not_found_handling": "single-page-application"
       }
     },
     "live": {
       "name": "svendborgturen",
+      // For links in emails. The program sends those itself, see docs/emails.md.
+      "vars": { "APP_ADDRESS": "https://svendborgturen.dk" },
       "assets": {
         "directory": "dist/live",
+        // Supabase calls this when someone needs a code. Every other address belongs to the app.
+        "run_worker_first": ["/api/*"],
         // The app chooses the screen itself, so every address opens the same page.
         "not_found_handling": "single-page-application"
       }

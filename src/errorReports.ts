@@ -15,7 +15,7 @@ export interface Reporter {
 
 const warnings = {
   notifications_failing: 'Notifications are not reaching members',
-  emails_failing: 'Emails with codes can not be sent',
+  emails_failing: 'Emails can not be sent',
   job_late: 'A regular job has not run on time',
 }
 export type Warning = keyof typeof warnings

@@ -27,6 +27,7 @@ test('a visitor reads what the app is and how their details are used, before sig
     'Sådan får du dem slettet',
     'Dine andre rettigheder',
   ])
+  await expect(page.getByText('Simon Iversen står bag Svendborgturen')).toBeVisible()
   await expect(page.getByRole('link', { name: 'hej@svendborgturen.dk' }).first()).toHaveAttribute(
     'href',
     'mailto:hej@svendborgturen.dk',

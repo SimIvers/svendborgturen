@@ -31,6 +31,8 @@ export function warnIfEmailsFail({ code, message, status = 0 }: { code?: string;
   const isFailing =
     status >= 500 ||
     code === 'email_address_not_authorized' ||
+    // Our program at Cloudflare, which sends the emails, did not answer Supabase.
+    code?.startsWith('hook_') ||
     // The limit for everyone together. The one for each person has the same code, and starts with "For security purposes".
     message === 'email rate limit exceeded'
   if (isFailing) warn(reporter, 'emails_failing')

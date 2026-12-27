@@ -302,6 +302,24 @@ export const text = {
     again: 'Send en ny kode',
     sentAgain: 'Vi har sendt en ny kode.',
   },
+  /** The emails themselves. worker/emailTexts.ts puts them together. */
+  emails: {
+    code: {
+      subject: 'Din kode til Svendborgturen',
+      yourCode: 'Din kode er:',
+      use: 'Skriv den i appen inden for en time. Del den ikke med andre.',
+      why: 'Du får denne e-mail, fordi nogen har skrevet din adresse i Svendborgturen for at oprette en profil eller vælge en ny adgangskode.',
+      ignore: 'Har du ikke bedt om en kode, kan du se bort fra e-mailen.',
+    },
+    unusedAccount: {
+      subject: 'Vi sletter snart din profil i Svendborgturen',
+      unused: 'Du har ikke brugt Svendborgturen i to år. Derfor sletter vi snart din profil og de oplysninger, vi har om dig.',
+      keep: (day: string) => `Vil du beholde profilen, skal du åbne appen og logge ind senest ${day.toLowerCase()}.`,
+      open: 'Åbn Svendborgturen',
+      nothing: 'Vil du ikke være med længere, behøver du ikke gøre noget.',
+      why: 'Du får denne e-mail, fordi du har oprettet en profil i Svendborgturen med denne adresse.',
+    },
+  },
   signUp: {
     step: (step: number) => `Trin ${step} af 5`,
     otherEmail: 'Brug en anden e-mail',
@@ -385,7 +403,7 @@ export const text = {
       {
         title: 'Hvem er ansvarlig?',
         text: [
-          'Simon står bag Svendborgturen som privatperson og er ansvarlig for dine oplysninger (dataansvarlig). Har du spørgsmål, så skriv til',
+          'Simon Iversen står bag Svendborgturen som privatperson og er ansvarlig for dine oplysninger (dataansvarlig). Har du spørgsmål, så skriv til',
         ],
         link: { label: contactEmail, to: `mailto:${contactEmail}` },
       },
@@ -450,7 +468,7 @@ export const text = {
             text: 'Så kan de, der skal have fat i dig om turen, se, at de selv skal ringe eller skrive.',
           },
           {
-            name: 'Simon, der står bag appen',
+            name: 'Simon Iversen, der står bag appen',
             text: 'Har adgang til det, der er gemt, og bruger det kun, når det er nødvendigt, for eksempel for at hjælpe dig eller stoppe misbrug.',
           },
         ],
