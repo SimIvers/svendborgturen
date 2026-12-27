@@ -40,6 +40,12 @@ export function phoneState(publicKey: string | null): PhoneState {
 }
 
 /**
+ * Starts the program that works in the background (public/service-worker.js), for everyone who opens the app.
+ * Without it the app still works, but it says nothing in Danish when it is opened without internet.
+ */
+export const startBackgroundProgram = () => navigator.serviceWorker?.register('/service-worker.js').catch(() => {})
+
+/**
  * Connects this phone to the signed-in member, once they have allowed notifications. It is called every time the app
  * opens, because a connection can end without anyone noticing. Returns the database's error, if there is one.
  */

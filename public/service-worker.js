@@ -1,7 +1,39 @@
-// Runs on the phone in the background, also while the app is closed. It only shows notifications.
+// Runs on the phone in the background, also while the app is closed. It shows notifications, and a message when the app
+// is opened without internet.
 // The text comes from worker/notifications.ts, so there is no Danish text here.
 
-self.addEventListener('install', () => self.skipWaiting())
+/** Made by src/offlinePage.ts. Cloudflare leaves out .html in the address. */
+const offlinePage = '/offline'
+
+/** Without a connection it is saved the next time. Notifications must work either way. */
+const saveOfflinePage = async () => {
+  try {
+    await (await caches.open('offline')).add(new Request(offlinePage, { cache: 'reload' }))
+  } catch {}
+}
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting()
+  event.waitUntil(saveOfflinePage())
+})
+
+// NEVER save the app itself here. It must always come from the server, or phones would keep an old version after a
+// release, or after going back to the previous one.
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode !== 'navigate') return
+  event.respondWith(openPage(event))
+})
+
+async function openPage(event) {
+  try {
+    const answer = await fetch(event.request)
+    // Also here, so that new wording reaches phones that already have this file.
+    event.waitUntil(saveOfflinePage())
+    return answer
+  } catch {
+    return (await caches.match(offlinePage)) ?? Response.error()
+  }
+}
 
 self.addEventListener('push', (event) => {
   const { title, body, open, tag } = event.data.json()
