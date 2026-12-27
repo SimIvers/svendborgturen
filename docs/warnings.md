@@ -10,7 +10,7 @@ The owner gets an email when something breaks. The app and the small program at 
 | **A regular job has not run on time** | The job named in the email didn't finish when it should | Depends on the job. For `use_the_database`, 13 hours after it last ran. For `clean_up`, 49 hours |
 | Something about the monitor **program-at-cloudflare** | The program has stopped, so no notifications are sent | After about an hour |
 
-Each email says whether it is from `test` or `live`.
+Each email says whether it is from `test` or `live`. Sentry may put several problems that come close together in one email, up to half an hour later.
 
 ## When an email comes
 
@@ -21,13 +21,13 @@ Each email says whether it is from `test` or `live`.
 
 ## What is in a report
 
-Only the version, the kind of phone (iPhone or Android), the kind of mistake and where in the code it happened. Names, phone numbers, emails, addresses and messages are never sent. The internet address of the phone is not saved.
+Only the version, the kind of phone (iPhone or Android), the kind of mistake and where in the code it happened. Names, phone numbers, emails, addresses and messages are never sent. The internet address of the phone is not saved, and neither is the rough location that Sentry would otherwise work out from it. That depends on two settings in Sentry, see part 2 below.
 
 This works because `src/errorReports.ts` puts each report together from a few harmless parts, instead of removing what must not be there. Anything in quotes in an error message is left out, because browsers put values there.
 
 ## Setting it up
 
-This takes about 10 minutes. Until it is done, the app works as usual but sends no reports. Some buttons may have slightly different names.
+**Parts 1 to 4 were done on 27 December 2026.** They are kept here in case it has to be done again, which takes about 10 minutes. Until it is done, the app works as usual but sends no reports. Some buttons may have slightly different names.
 
 ### 1. Make a project at Sentry
 
@@ -37,9 +37,12 @@ This takes about 10 minutes. Until it is done, the app works as usual but sends 
 4. Name it `svendborgturen` and press **Create Project**.
 5. The next page shows some code with an address called the **DSN**. It looks like `https://` followed by letters and numbers, an `@`, and more. Copy only the address, without the quotes. You don't need the rest of that page. If you leave it, you find the DSN again under the project's **Settings**, **Client Keys (DSN)**.
 
-### 2. Tell Sentry not to save internet addresses
+### 2. Tell Sentry not to save internet addresses or locations
 
-In the project's **Settings**, open **Security & Privacy**, and turn on **Prevent Storing of IP Addresses**. The reports already ask for this. The setting is an extra safeguard.
+In the project's **Settings**, open **Security & Privacy**.
+
+1. Turn on **Prevent Storing of IP Addresses**. The reports already ask for this. The setting is an extra safeguard.
+2. Under **Advanced Data Scrubbing**, press **Add Rule**. Choose the method **Remove** and the data type **Anything**, write `$user.geo.**` as the source, and save. Without this rule, Sentry saves the city that an internet address seems to be in, [even when it doesn't save the address](https://docs.sentry.io/security-legal-pii/scrubbing/server-side-scrubbing/).
 
 ### 3. Ask for emails
 
@@ -52,14 +55,14 @@ In the project's **Settings**, open **Security & Privacy**, and turn on **Preven
 ### 4. Tell the app where to send reports
 
 1. Open [Actions variables](https://github.com/SimIvers/svendborgturen/settings/variables/actions), press **New repository variable**, name it `SENTRY_DSN`, and paste the DSN. It is not a secret: it only lets someone send reports, not read them.
-2. Open the newest run under [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml), press **Re-run all jobs**, and approve live as usual.
+2. Open the newest run under [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml), press **Re-run all jobs**, and approve live as usual. Or wait: the next release does the same.
 
 ### 5. Try each warning
 
 1. Open [Try the warnings](https://github.com/SimIvers/svendborgturen/actions/workflows/try-warnings.yml), press **Run workflow**, choose **test**, and press the green **Run workflow** button.
-2. Five emails should arrive within a few minutes, one for each row in the table at the top.
+2. Five problems should arrive by email, one for each row in the table at the top. Some of them may share an email, so count the problems and not the emails. Give it half an hour.
 3. In Sentry, press **Resolve** on the four that say `only_a_try`. The one about `program-at-cloudflare` ends by itself within half an hour.
-4. Do the same with **live** once the live version has this change.
+4. Do the same with **live**, but only once the live version sends reports. Otherwise Sentry starts waiting for signs of life that don't come.
 
 No emails? Look under **Issues** in Sentry. If the problems are there, check the alert in part 3. If not, open the run at GitHub and see what it says.
 
