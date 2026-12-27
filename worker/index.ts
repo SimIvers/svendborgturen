@@ -54,7 +54,10 @@ async function useTheDatabase(settings: Settings) {
 
 /** Removes personal details from old trips, and accounts that nobody uses. See docs/clean-up.md. */
 async function cleanUp({ SENDER_KEY: sender_key, ...settings }: Settings) {
-  if (sender_key) await callDatabase(settings, 'clean_up', { sender_key })
+  if (!sender_key) return
+  await callDatabase(settings, 'clean_up_trips', { sender_key })
+  await callDatabase(settings, 'delete_unused_accounts', { sender_key })
+  await callDatabase(settings, 'job_finished', { sender_key, job: 'clean_up' })
 }
 
 /** Tells the owner what the database says has stopped working. */

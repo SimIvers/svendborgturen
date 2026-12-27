@@ -47,14 +47,16 @@ create view public.accounts_to_warn with (security_barrier) as
   select id, email from public.unused_accounts
   where id not in (select account_id from public.unused_account_warnings);
 
--- The program at Cloudflare calls it every night. Everything happens or nothing does, and calling it again does no harm.
-create function public.clean_up(sender_key text) returns void
+-- The program at Cloudflare calls the two operations below every night, one after the other. They are separate, so that
+-- a problem with one account can't bring back what was removed from the trips. Calling them again does no harm.
+-- Supabase stops anything that takes 3 seconds without signing in, so they ask for more time.
+create function public.clean_up_trips(sender_key text) returns void
 language plpgsql security definer
 set search_path = ''
+set statement_timeout = '60s'
 as $$
 declare
   old_trips uuid[];
-  account uuid;
 begin
   perform public.check_sender(sender_key);
 
@@ -80,6 +82,18 @@ begin
   update public.trips set driver_id = null, house_number = null where id = any (old_trips);
   delete from public.messages where trip_id = any (old_trips);
   delete from public.trip_news where trip_id = any (old_trips);
+end
+$$;
+
+create function public.delete_unused_accounts(sender_key text) returns void
+language plpgsql security definer
+set search_path = ''
+set statement_timeout = '60s'
+as $$
+declare
+  account uuid;
+begin
+  perform public.check_sender(sender_key);
 
   -- Someone who has used the app since the warning gets a new one if they stop again.
   delete from public.unused_account_warnings
@@ -88,19 +102,21 @@ begin
   for account in
     select account_id from public.unused_account_warnings
     where sent_at <= public.app_now() - interval '30 days'
+    order by sent_at
+    -- The rest wait for the next night.
+    limit 50
   loop
-    -- They may be opening the app at this very moment. Then app_opened() has the lock, and we look again after it.
+    -- They may be opening the app or signing in at this very moment. Then we wait for it here, and look again after it.
     perform from public.members where id = account for no key update;
+    perform from auth.users where id = account for update;
     if exists (select from public.unused_accounts where id = account) then
       perform public.close_account(account);
     end if;
   end loop;
-
-  update public.jobs set finished_at = public.app_now() where name = 'clean_up';
 end
 $$;
 
-grant execute on function public.clean_up(text) to anon;
+grant execute on function public.clean_up_trips(text), public.delete_unused_accounts(text) to anon;
 
 -- Runs once a day. The owner is warned when it has been missed twice.
 insert into public.jobs (name, late_after) values ('clean_up', '49 hours');

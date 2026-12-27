@@ -276,6 +276,21 @@ describe('the clean-up', () => {
     expect(await isLate()).toBe(false)
   })
 
+  test('of trips is kept, and reported as unfinished, when the accounts can not be cleaned up', async () => {
+    const { id } = await bookedTrip()
+    at('2027-03-10T02:17:00+01:00')
+    const withClock = globalThis.fetch
+    vi.stubGlobal('fetch', async (input: string, init: RequestInit) =>
+      String(input).endsWith('/delete_unused_accounts') ? new Response(null, { status: 500 }) : withClock(input, init),
+    )
+
+    await expect(cleanUp()).rejects.toThrow('delete_unused_accounts')
+
+    expect(await savedAbout(id)).toMatchObject({ driver_id: null })
+    const { data } = await owner.from('jobs').select().eq('name', 'clean_up').single()
+    expect(Date.parse(data!.finished_at)).toBeLessThan(Date.parse(time))
+  })
+
   test('waits until the first release has made the keys', async () => {
     const withoutKey = { ...settings, SENDER_KEY: undefined }
     const night = { cron: '17 1,7,13,19 * * *', scheduledTime: Date.parse('2027-01-04T01:17:00Z') }
@@ -286,7 +301,9 @@ describe('the clean-up', () => {
   test('can not be run by members or visitors, who can not see who is unused either', async () => {
     const member = await signedInMember()
     for (const person of [visitor(), member]) {
-      expect((await person.rpc('clean_up', { sender_key: 'guess' })).error?.message).toMatch(/sender_unknown|permission denied/)
+      for (const operation of ['clean_up_trips', 'delete_unused_accounts']) {
+        expect((await person.rpc(operation, { sender_key: 'guess' })).error?.message).toMatch(/sender_unknown|permission denied/)
+      }
       for (const closed of ['unused_accounts', 'accounts_to_warn', 'unused_account_warnings']) {
         expect((await person.from(closed).select()).error?.code).toBe('42501')
       }
