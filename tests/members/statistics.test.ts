@@ -38,9 +38,9 @@ test('count trips, cancellations and seats by month and direction, newest month 
   setClock('2031-03-01T12:00:00+01:00')
   // Exactly these columns, so that nothing about who travelled, or from where, is added without a thought.
   expect(await statistics()).toEqual([
-    { month: '2031-02', direction: 'to_nyborg', trips_posted: 1, trips_cancelled: 0, seats_offered: 8, seats_booked: 0 },
-    { month: '2031-01', direction: 'from_nyborg', trips_posted: 1, trips_cancelled: 0, seats_offered: 1, seats_booked: 0 },
-    { month: '2031-01', direction: 'to_nyborg', trips_posted: 3, trips_cancelled: 1, seats_offered: 5, seats_booked: 2 },
+    { month: '2031-02', direction: 'to_nyborg', trips_posted: 1, trips_cancelled: 0, seats_offered: 8, seats_booked: 0, trips_with_passengers: 0 },
+    { month: '2031-01', direction: 'from_nyborg', trips_posted: 1, trips_cancelled: 0, seats_offered: 1, seats_booked: 0, trips_with_passengers: 0 },
+    { month: '2031-01', direction: 'to_nyborg', trips_posted: 3, trips_cancelled: 1, seats_offered: 5, seats_booked: 2, trips_with_passengers: 1 },
   ])
 })
 
