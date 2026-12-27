@@ -19,6 +19,8 @@ test('someone who opens the app without internet is told so in Danish, and can t
   await page.goto('/mine-ture')
   await expect(message(page)).toBeVisible()
   await expect(page).toHaveTitle('Svendborgturen')
+  // The browser refuses styles that the security rules don't mention.
+  await expect(page.getByRole('link', { name: 'Prøv igen' })).toHaveCSS('background-color', 'rgb(23, 73, 77)')
   await expectAccessible(page)
 
   await page.getByRole('link', { name: 'Prøv igen' }).click()

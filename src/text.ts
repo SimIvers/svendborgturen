@@ -585,6 +585,8 @@ export const text = {
     trip_in_past: 'Tidspunktet er passeret. Vælg et senere.',
     trip_too_far_ahead: 'Du kan højst slå en tur op et år frem.',
     trip_overlaps: 'Du har allerede en tur på det tidspunkt. Vælg et andet, eller se dine ture under Mine ture.',
+    too_many_trips: 'Du kan højst have 60 kommende ture. Aflyste ture tæller med, indtil de skulle have kørt.',
+    too_many_changes: 'Du har booket eller ændret turen for mange gange, så det kan du ikke gøre igen.',
     address_missing: 'Vælg en adresse på listen.',
     trip_full: 'En anden har lige taget den sidste plads. Find en anden tur.',
     trip_departed: 'Turen er kørt, så det er for sent.',
