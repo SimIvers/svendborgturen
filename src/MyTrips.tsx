@@ -1,24 +1,43 @@
-import type { ReactNode } from 'react'
-import { useLocation } from 'react-router'
+import { useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { addressText } from './addresses'
 import { LoadProblem } from './Form'
 import { SeatIcon, WheelIcon } from './icons'
+import { LeaveTrip } from './LeaveTrip'
 import { text } from './text'
-import { dayOf, dayTitle } from './time'
+import { dayOf, dayTitle, hasDeparted } from './time'
 import { Contact, MapLink, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
-import { useTrips, type TripIDrive, type TripIJoined } from './trips'
+import { driverOf, useTrips, type TripIDrive, type TripIJoined } from './trips'
 
 export function MyTrips() {
   const driving = useTrips('trips_i_drive')
   const joined = useTrips('trips_i_joined')
   const problem = driving.problem ?? joined.problem
   const { saved } = (useLocation().state ?? {}) as { saved?: string }
+  const navigate = useNavigate()
+  const status = useRef<HTMLParagraphElement>(null)
+  /** The trip the member is about to leave. */
+  const [leaving, setLeaving] = useState<TripIJoined>()
+
+  function left() {
+    navigate('/mine-ture', { replace: true, state: { saved: text.leaveTrip.saved } })
+    joined.load()
+    // The button that opened the question goes away with the trip, so the focus moves to the answer.
+    // The question must be gone first, because nothing behind it can have the focus.
+    flushSync(() => setLeaving(undefined))
+    status.current?.focus()
+  }
+
   return (
     <main className="screen trips my-trips" aria-busy={!(driving.trips && joined.trips) && !problem}>
       <TripsTitle>{text.tabs.myTrips}</TripsTitle>
-      <p role="status" className="saved">
+      <p ref={status} tabIndex={-1} role="status" className="saved">
         {saved}
       </p>
+      {leaving && (
+        <LeaveTrip trip={leaving} onLeft={left} onRefused={joined.load} onClose={() => setLeaving(undefined)} />
+      )}
       {problem && (
         <LoadProblem
           problem={problem}
@@ -38,7 +57,7 @@ export function MyTrips() {
       {joined.trips && (
         <Section id="joined" icon={<SeatIcon />} title={text.myTrips.joined} empty={text.myTrips.notJoined}>
           {joined.trips.map((trip) => (
-            <JoinedCard key={trip.id} trip={trip} />
+            <JoinedCard key={trip.id} trip={trip} onLeave={() => setLeaving(trip)} />
           ))}
         </Section>
       )}
@@ -89,17 +108,21 @@ function DrivingCard({ trip }: { trip: TripIDrive }) {
   )
 }
 
-function JoinedCard({ trip }: { trip: TripIJoined }) {
-  const driver = { name: trip.driver_name, phone: trip.driver_phone, email: trip.driver_email }
+function JoinedCard({ trip, onLeave }: { trip: TripIJoined; onLeave: () => void }) {
   return (
     <article className="trip">
       <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
       <Stops trip={trip} place={addressText(trip)} />
-      <Contact person={driver} role={text.trip.driver} />
+      <Contact person={driverOf(trip)} role={text.trip.driver} />
       <div className="trip-bottom">
         <p className="others">{text.myTrips.others(trip.other_passengers)}</p>
         <MapLink address={trip} />
       </div>
+      {!hasDeparted(trip.departs_at) && (
+        <button type="button" className="button secondary" onClick={onLeave}>
+          {text.leaveTrip.open}
+        </button>
+      )}
     </article>
   )
 }

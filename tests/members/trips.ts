@@ -1,5 +1,5 @@
-import { address } from '../made-up-people'
-import type { signedInMember } from './people'
+import { address, madeUpName } from '../made-up-people'
+import { signedInMember } from './people'
 
 export type Person = Awaited<ReturnType<typeof signedInMember>>
 
@@ -12,3 +12,28 @@ export const find = (person: Person, driver: string) =>
   person.from('upcoming_trips').select().eq('driver_name', driver).order('departs_at')
 
 export const drives = (person: Person) => person.from('trips_i_drive').select().order('departs_at')
+
+export const book = (person: Person, trip_id: string, changes: object = {}) => person.rpc('book_seat', { trip_id, ...changes })
+
+/** The trips that this person is a passenger on, soonest first. */
+export const joined = (person: Person) => person.from('trips_i_joined').select().order('departs_at')
+
+/** A new driver with one posted trip. */
+export async function postedTrip(changes: object = {}) {
+  const name = madeUpName()
+  const driver = await signedInMember(name)
+  const { error } = await post(driver, changes)
+  if (error) throw error
+  const [{ id }] = (await drives(driver)).data!
+  return { id: id as string, name, driver }
+}
+
+/** A new member with a phone number of their own, and what others may or may not see of them. */
+export async function memberWithContactDetails(phone: string) {
+  const name = madeUpName()
+  const person = await signedInMember(name)
+  const { error } = await person.rpc('update_my_profile', { name, phone })
+  if (error) throw error
+  const { data } = await person.auth.getUser()
+  return { person, name, phone, email: data.user!.email! }
+}

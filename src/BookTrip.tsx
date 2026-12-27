@@ -1,19 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ProblemText } from './Form'
-import { problemFrom } from './problems'
+import { isUnanswered, longestWait, problemFrom } from './problems'
 import { Sheet } from './Sheet'
 import { supabase } from './supabase'
 import { text, type Problem } from './text'
 import { dayOf, dayTitle, isSoon } from './time'
 import { Driver, Stops } from './TripParts'
 import type { UpcomingTrip } from './trips'
-
-/** The seat may or may not be booked. After any other problem, trying again would not help. */
-const unanswered: Problem[] = ['no_connection', 'unknown']
-
-/** Long enough for a slow connection. After that the member may try again. */
-const longestWait = 15_000
 
 interface BookTripProps {
   trip: UpcomingTrip
@@ -39,7 +33,7 @@ export function BookTrip({ trip, onRefused, onClose }: BookTripProps) {
       .abortSignal(AbortSignal.timeout(longestWait))
     setBusy(false)
     // If the answer to the first try got lost, this is how we learn that it worked.
-    const firstTryWorked = error?.message === 'already_booked' && problem && unanswered.includes(problem)
+    const firstTryWorked = error?.message === 'already_booked' && isUnanswered(problem)
     if (!error || firstTryWorked) {
       const saved = mustContactDriver ? text.bookTrip.savedContactDriver : text.bookTrip.saved
       return navigate('/mine-ture', { state: { saved } })
@@ -68,7 +62,7 @@ export function BookTrip({ trip, onRefused, onClose }: BookTripProps) {
           )}
           <div className="actions">
             {problem && <ProblemText problem={problem} />}
-            {!problem || unanswered.includes(problem) ? (
+            {!problem || isUnanswered(problem) ? (
               <>
                 <button type="button" className="button" aria-disabled={busy} onClick={book}>
                   {mustContactDriver ? text.bookTrip.submitAndContact : text.bookTrip.submit}

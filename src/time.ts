@@ -16,8 +16,10 @@ export const dayOf = (moment: Moment) => dayFormat.format(new Date(moment))
 /** For example '07.30'. */
 export const timeOf = (moment: Moment) => timeFormat.format(new Date(moment))
 
-/** Whether a trip departs so soon that the driver must be called or texted about a booking. */
+/** Whether a trip departs so soon that the others on it must be called or texted about a change. */
 export const isSoon = (departure: Moment) => new Date(departure).getTime() - Date.now() <= 30 * 60_000
+
+export const hasDeparted = (departure: Moment) => new Date(departure).getTime() <= Date.now()
 
 export const today = () => dayOf(Date.now())
 
