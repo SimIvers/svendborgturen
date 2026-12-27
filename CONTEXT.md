@@ -40,6 +40,10 @@ _Avoid_: Remove, deactivate
 The person running the service closes someone else's account because of misuse. The same email can't join again.
 _Avoid_: Delete, ban, block
 
+**Unused account** (ubrugt konto):
+An account that nobody has used for two years. It is deleted 30 days after a warning by email.
+_Avoid_: Inactive, expired
+
 **Contact details** (kontaktoplysninger):
 A member's phone number. Members never see each other's emails.
 _Avoid_: Profile

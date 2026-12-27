@@ -87,7 +87,7 @@ Once a week, Dependabot (GitHub's update helper) opens pull requests with newer 
 3. A pull request shows the change, and it is reviewed before it is merged into `main`.
 4. Merging updates the test version. The owner tries it there, and approves it before it goes to the live version.
 
-[Test version, live version and releases](docs/releases.md) explains how to release and how to go back. [Warnings by email](docs/warnings.md) explains how the owner hears about it when something breaks. [Removing a member](docs/removing-a-member.md) is for when someone misuses the app.
+[Test version, live version and releases](docs/releases.md) explains how to release and how to go back. [Warnings by email](docs/warnings.md) explains how the owner hears about it when something breaks. [The nightly clean-up](docs/clean-up.md) explains which personal details are deleted, and when. [Removing a member](docs/removing-a-member.md) is for when someone misuses the app.
 
 ## Licence
 

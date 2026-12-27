@@ -11,6 +11,8 @@
   "preview_urls": false,
   // Every minute: send the notifications that are waiting. worker/index.ts looks for exactly this text.
   // Four times a day (UTC): use the database, so that Supabase doesn't pause it.
+  // The run at 1:17 also cleans up old data. It has no time of its own, because Cloudflare's free plan allows only
+  // five for test and live together.
   "triggers": { "crons": ["* * * * *", "17 1,7,13,19 * * *"] },
 
   "env": {

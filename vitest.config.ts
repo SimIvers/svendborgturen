@@ -2,15 +2,18 @@ import { defineConfig } from 'vitest/config'
 
 // Every new trip alerts every member, so the tests of notifications run on their own, after the others.
 const alone = 'tests/members/notifications.test.ts'
+// The clean-up covers everyone's trips and accounts, so it can't share the database with other tests either.
+const cleanUp = 'tests/members/clean-up.test.ts'
 const shared = { globalSetup: 'tests/members/local-database.ts' }
 
 export default defineConfig({
   test: {
     projects: [
       {
-        test: { ...shared, name: 'members', include: ['tests/members/*.test.ts'], exclude: [alone], sequence: { groupOrder: 0 } },
+        test: { ...shared, name: 'members', include: ['tests/members/*.test.ts'], exclude: [alone, cleanUp], sequence: { groupOrder: 0 } },
       },
       { test: { ...shared, name: 'notifications', include: [alone], sequence: { groupOrder: 1 } } },
+      { test: { ...shared, name: 'clean-up', include: [cleanUp], sequence: { groupOrder: 2 } } },
     ],
   },
 })

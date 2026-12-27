@@ -49,6 +49,8 @@ export function useAccount() {
         return
       }
     }
+    // Accounts that nobody opens for two years are deleted after a warning. If this fails, the next time will do.
+    if (data) supabase.rpc('app_opened').then()
     setProfile({ of: userId, account: error ? 'unreachable' : data ? 'member' : 'unfinished' })
   }, [userId])
 
