@@ -106,13 +106,26 @@ export const WheelIcon = () => (
 
 export const SeatIcon = () => (
   <Icon>
-    <path d="M7 5.5a1.7 1.7 0 0 1 3.3-.4l1.7 7.4h4.5a2 2 0 0 1 2 2v1h-8.3a2 2 0 0 1-1.9-1.5zM10.5 15.5V20M17 15.5V20" />
+    <path d="M5.3 5.2a1.9 1.9 0 0 1 3.7-.8L10.6 12h6.9a2.25 2.25 0 0 1 0 4.5H9.6a2 2 0 0 1-2-1.6zM8.5 20.5h9.5" />
   </Icon>
 )
 
 export const BellIcon = () => (
   <Icon>
     <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0" />
+  </Icon>
+)
+
+export const TrainIcon = () => (
+  <Icon>
+    <rect x="5.5" y="3.5" width="13" height="13.5" rx="3" />
+    <path d="M5.5 11h13M12 3.5V11M9 14v.01M15 14v.01M8.5 17l-2 3.5M15.5 17l2 3.5" />
+  </Icon>
+)
+
+export const HouseIcon = () => (
+  <Icon>
+    <path d="M3.5 11.5L12 4l8.5 7.5M6 9.5v10.5h12V9.5M10 20v-5.5h4V20" />
   </Icon>
 )
 

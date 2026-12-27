@@ -82,6 +82,8 @@ test('a full trip says so and can’t be booked', async ({ page }) => {
   await expect(card(page, driver).getByText('Fuldt', { exact: true })).toBeVisible()
   await expect(card(page, driver)).toContainText('Ingen ledige pladser')
   await expect(card(page, driver).getByRole('button')).toHaveCount(0)
+  // It is the first thing people see and hear, before the time and place of a trip they can't join.
+  await expect(card(page, driver)).toHaveText(/^Ingen ledige pladserFuldt07\.30/)
   await expectAccessible(page)
 })
 
