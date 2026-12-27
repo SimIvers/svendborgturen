@@ -6,7 +6,7 @@ Supabase handles codes and passwords. Its settings for a developer's computer ar
 |---|---|---|
 | Confirm email | On | Nobody can use an email that isn't theirs |
 | Confirm phone | On | The app sends no text messages. But if this is off, signing up with a password tells a stranger whether an email has an account |
-| Code length | 6 digits | The app's text says 6 |
+| Code length | 6 digits | The app's text says 6. Supabase had it at 8 on the test version, so check it on both |
 | Code expiry | 3600 seconds | Codes stop working after an hour |
 | Time between emails to one person | 60 seconds | Stops someone from flooding another person's inbox |
 | Shortest password | 8 characters | |

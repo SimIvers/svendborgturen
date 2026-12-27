@@ -319,3 +319,13 @@ test('someone who was removed is told that the email is refused, and can choose 
   await press(page, 'Brug en anden e-mail')
   await expect(heading(page, 'Hvad er din e-mail?')).toBeVisible()
 })
+
+test('someone who can not find the code is told to look in their spam folder, also when resetting a password', async ({ page }) => {
+  for (const address of ['/opret-profil', '/glemt-adgangskode']) {
+    await page.goto(address)
+    await page.getByLabel('E-mail').fill(madeUpEmail())
+    await page.getByRole('button', { name: 'Send kode' }).click()
+
+    await expect(page.getByLabel('Kode', { exact: true })).toHaveAccessibleDescription(/Kan du ikke finde den, så kig i spam/)
+  }
+})

@@ -298,7 +298,7 @@ export const text = {
     send: 'Send kode',
     sentTo: (email: string) => `Vi har sendt en kode til ${email}.`,
     label: 'Kode',
-    help: 'Koden har 6 tal og virker i en time.',
+    help: 'Koden har 6 tal og virker i en time. Kan du ikke finde den, så kig i spam.',
     again: 'Send en ny kode',
     sentAgain: 'Vi har sendt en ny kode.',
   },
