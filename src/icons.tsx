@@ -116,6 +116,19 @@ export const BellIcon = () => (
   </Icon>
 )
 
+export const TrainIcon = () => (
+  <Icon>
+    <rect x="5.5" y="3.5" width="13" height="13.5" rx="3" />
+    <path d="M5.5 11h13M12 3.5V11M9 14v.01M15 14v.01M8.5 17l-2 3.5M15.5 17l2 3.5" />
+  </Icon>
+)
+
+export const HouseIcon = () => (
+  <Icon>
+    <path d="M3.5 11.5L12 4l8.5 7.5M6 9.5v10.5h12V9.5M10 20v-5.5h4V20" />
+  </Icon>
+)
+
 /** Apple's sign for sharing. */
 export const ShareIcon = () => (
   <Icon>

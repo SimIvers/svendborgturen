@@ -4,8 +4,7 @@ import { ProblemText } from './Form'
 import { isUnanswered, longestWait, problemFrom } from './problems'
 import { Sheet } from './Sheet'
 import { text, type Problem } from './text'
-import { dayOf, dayTitle } from './time'
-import { Stops } from './TripParts'
+import { Stops, TripHeading } from './TripParts'
 import type { Trip } from './trips'
 
 /** The database has the same limit, in checked_message(). */
@@ -71,7 +70,7 @@ export function ConfirmWithMessage(props: ConfirmWithMessageProps) {
           <h2 ref={heading} tabIndex={-1}>
             {title}
           </h2>
-          <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
+          <TripHeading trip={trip} />
           <Stops trip={trip} place={addressText(trip)} />
           {!problem || isUnanswered(problem) ? (
             <>

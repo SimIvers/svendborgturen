@@ -1,9 +1,9 @@
 import { useId, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { addressText, mapLink, type Address } from './addresses'
-import { PhoneIcon, PlaceIcon, PlusIcon, SeatIcon, SmsIcon } from './icons'
+import { HouseIcon, PhoneIcon, PlaceIcon, PlusIcon, SeatIcon, SmsIcon, TrainIcon } from './icons'
 import { text } from './text'
-import { timeOf } from './time'
+import { dayOf, dayTitle, timeOf } from './time'
 import type { Direction, Person, Trip } from './trips'
 
 /** The title of a tab with trips, and the way to offer one. */
@@ -18,6 +18,19 @@ export function TripsTitle({ children }: { children: string }) {
         {text.offerTrip.link}
       </Link>
     </div>
+  )
+}
+
+/** Which way a trip goes, and the day. The picture tells the two directions apart at a glance. */
+export function TripHeading({ trip }: { trip: Trip }) {
+  return (
+    <h3 className="trip-heading">
+      {trip.direction === 'to_nyborg' ? <TrainIcon /> : <HouseIcon />}
+      <span>
+        <span className="trip-direction">{text.direction[trip.direction]}</span>{' '}
+        <span className="trip-day">{dayTitle(dayOf(trip.departs_at))}</span>
+      </span>
+    </h3>
   )
 }
 

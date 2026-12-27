@@ -1077,7 +1077,38 @@ h3 {
   line-height: 1.4;
 }
 
-/* The day, and the link to change the trip. The link is tall enough to tap without making the card taller. */
+/* Which way the trip goes, with the day below. */
+.trip-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.trip-heading svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.trip-heading > span > span {
+  display: block;
+}
+
+.trip-direction {
+  font-size: 1.1875rem;
+  line-height: 1.25;
+}
+
+.trip-day {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* The heading of the trip, and the link to change it. The link is tall enough to tap without making the card taller. */
 .trip-top {
   display: flex;
   align-items: center;

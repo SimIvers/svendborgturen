@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { madeUpName } from '../made-up-people'
 import { expectAccessible } from './accessibility'
-import { addressSearch, postTrips, setClock, signInNewMember } from './people'
+import { addressSearch, postTrips, setClock, signIn, signInNewMember } from './people'
 
 // A Monday, four weeks before summer time begins on 29 March.
 const now = '2026-03-02T06:00:00+01:00'
@@ -272,6 +272,23 @@ test('Find trips shows one direction by day, soonest first, for all days or one'
   await expect(card(page, name)).toHaveCount(0)
 })
 
+test('My trips says which way each trip goes', async ({ page }) => {
+  await setClock(page, now)
+  const login = await postTrips(madeUpName(), now, [
+    { day: '2026-03-03', departure: '07:30' },
+    { day: '2026-03-03', departure: '17:15', direction: 'from_nyborg' },
+  ])
+  await page.goto('/log-ind')
+  await signIn(page, login)
+  await page.getByRole('link', { name: 'Mine ture' }).click()
+
+  await expect(page.getByRole('article').getByRole('heading')).toHaveText([
+    'Til Nyborg Tirsdag 3. marts (i morgen)',
+    'Til Svendborg Tirsdag 3. marts (i morgen)',
+  ])
+  await expectAccessible(page)
+})
+
 test('Find trips says so when there are none', async ({ page }) => {
   await page.route('**/rest/v1/upcoming_trips*', (route) => route.fulfill({ json: [] }))
   await signInNewMember(page)
@@ -285,9 +302,10 @@ test('Find trips says so when there are none', async ({ page }) => {
   await expect(page.getByText('Du har ikke tilbudt nogen ture.')).toBeVisible()
 })
 
-for (const { tab, view } of [
-  { tab: 'Find ture', view: 'upcoming_trips' },
-  { tab: 'Mine ture', view: 'trips_i_drive' },
+for (const { tab, view, arrived } of [
+  { tab: 'Find ture', view: 'upcoming_trips', arrived: 'Vælg dato' },
+  // The other list is already there.
+  { tab: 'Mine ture', view: 'trips_i_drive', arrived: 'Du har ikke booket en plads.' },
 ]) {
   test(`${tab} shows that trips are on their way while they are being fetched`, async ({ page }) => {
     await signInNewMember(page)
@@ -300,6 +318,7 @@ for (const { tab, view } of [
     })
     await page.getByRole('link', { name: tab }).click()
 
+    await expect(page.getByText(arrived)).toBeVisible()
     await expect(page.getByTestId('loading-trips')).toBeVisible()
     await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'true')
     await expectAccessible(page)

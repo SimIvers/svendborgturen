@@ -5,8 +5,8 @@ import { isUnanswered, longestWait, problemFrom } from './problems'
 import { Sheet } from './Sheet'
 import { supabase } from './supabase'
 import { text, type Problem } from './text'
-import { dayOf, dayTitle, isSoon } from './time'
-import { Driver, Stops } from './TripParts'
+import { isSoon } from './time'
+import { Driver, Stops, TripHeading } from './TripParts'
 import type { UpcomingTrip } from './trips'
 
 interface BookTripProps {
@@ -51,7 +51,7 @@ export function BookTrip({ trip, onRefused, onClose }: BookTripProps) {
       {(close) => (
         <>
           <h2>{text.bookTrip.title}</h2>
-          <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
+          <TripHeading trip={trip} />
           <Stops trip={trip} place={`${trip.street}, ${trip.town}`} />
           <Driver name={trip.driver_name} />
           {!mustContactDriver && <p className="help">{text.bookTrip.tellsDriver}</p>}
