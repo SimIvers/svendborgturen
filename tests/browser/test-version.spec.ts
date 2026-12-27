@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { expectAccessible } from './accessibility'
-import { signInNewMember } from './people'
+import { connect } from '../made-up-people'
+import { database, leakedPasswords, signInNewMember } from './people'
 
 test('every tab is clearly marked as a test', async ({ page }) => {
   await signInNewMember(page)
@@ -25,4 +26,87 @@ test('search engines are asked to leave the test version out', async ({ page }) 
   await page.goto('/')
 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+})
+
+/**
+ * Stands in for the setting that only the test version's database has: a new email needs no code.
+ * The local database asks for a code, as live does.
+ */
+async function emailsNeedNoCode(page: Page) {
+  await page.route('**/auth/v1/signup*', async (route) => {
+    const login = route.request().postDataJSON()
+    const { error } = await connect(database(), database().secretKey).auth.admin.createUser({
+      email: login.email,
+      password: login.password,
+      email_confirm: true,
+    })
+    const response = error
+      ? { status: 422, json: { code: 422, error_code: 'user_already_exists', msg: 'User already registered' } }
+      : {
+          response: await route.fetch({
+            url: `${database().url}/auth/v1/token?grant_type=password`,
+            postData: { email: login.email, password: login.password },
+          }),
+        }
+    await route.fulfill(response)
+  })
+}
+
+async function signUpToPassword(page: Page) {
+  await page.getByRole('link', { name: 'Opret profil' }).click()
+  const email = await page.getByLabel('E-mail').inputValue()
+  await page.getByRole('button', { name: 'Send kode' }).click()
+  await expect(page.getByText('Skriv 6 tilfældige tal')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByLabel('Kode').fill('123456')
+  await page.getByRole('button', { name: 'Fortsæt' }).click()
+  await expect(page.getByRole('heading', { name: 'Vælg en adgangskode' })).toBeVisible()
+  return email
+}
+
+test('the whole sign-up can be tried with a made-up email, and started over', async ({ page }) => {
+  await leakedPasswords(page)
+  await emailsNeedNoCode(page)
+  await page.goto('/')
+
+  const first = await signUpToPassword(page)
+  await page.getByLabel('Adgangskode').fill('k7-Fjord-sejler')
+  await page.getByRole('button', { name: 'Fortsæt' }).click()
+  await page.getByLabel('Navn').fill('Asta Prøvesen')
+  await page.getByLabel('Telefon').fill('12 34 56 78')
+  await page.getByLabel('Jeg er 18 år eller ældre').check()
+  await page.getByRole('button', { name: 'Opret profil' }).click()
+  await expect(page.getByRole('heading', { name: 'Find ture' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Start forfra' }).click()
+  await expect(page.getByRole('heading', { name: 'Kør sammen til toget' })).toBeVisible()
+  const second = await signUpToPassword(page)
+
+  expect(first).toMatch(/@example\.com$/)
+  expect(second).not.toBe(first)
+})
+
+test('an email that has been tried before is explained', async ({ page }) => {
+  await emailsNeedNoCode(page)
+  await page.goto('/')
+  const email = await signUpToPassword(page)
+  await page.getByRole('button', { name: 'Start forfra' }).click()
+  await page.getByRole('link', { name: 'Opret profil' }).click()
+
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByRole('button', { name: 'Send kode' }).click()
+  await page.getByLabel('Kode').fill('123456')
+  await page.getByRole('button', { name: 'Fortsæt' }).click()
+
+  await expect(page.getByRole('alert')).toContainText('E-mailen er brugt i en tidligere test')
+})
+
+test('a database that still asks for a code lets nobody in, and says which setting to change', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Opret profil' }).click()
+  await page.getByRole('button', { name: 'Send kode' }).click()
+  await page.getByLabel('Kode').fill('123456')
+  await page.getByRole('button', { name: 'Fortsæt' }).click()
+
+  await expect(page.getByRole('alert')).toContainText('Confirm email')
 })

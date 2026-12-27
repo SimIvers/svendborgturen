@@ -4,6 +4,8 @@ export const text = {
   testVersion: {
     name: 'Testversion',
     warning: 'Brug kun opdigtede navne og numre.',
+    startOver: 'Start forfra',
+    code: 'Testversion: Vi har ikke sendt en e-mail. Skriv 6 tilfældige tal.',
   },
   tabs: {
     label: 'Faner',
@@ -76,6 +78,8 @@ export const text = {
     name_too_long: 'Navnet må højst have 100 tegn.',
     phone_invalid: 'Skriv et telefonnummer med mindst 8 tal og uden bogstaver.',
     not_adult: 'Du skal være 18 år eller ældre for at være med.',
+    test_email_used: 'E-mailen er brugt i en tidligere test. Gå tilbage, og skriv en ny.',
+    test_needs_setting: 'Slå "Confirm email" fra i svendborgturen-test hos Supabase, og prøv igen.',
     no_connection: 'Vi kan ikke få forbindelse. Tjek dit internet, og prøv igen.',
     unknown: 'Noget gik galt. Prøv igen om lidt.',
   },
