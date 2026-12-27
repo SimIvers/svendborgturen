@@ -75,7 +75,7 @@ export async function sendNotifications(settings: Settings) {
 
 /** Returns 'sent', 'gone' when the phone can't be reached any more, or what went wrong. */
 async function send(delivery: Delivery, settings: Settings): Promise<string> {
-  const { endpoint, p256dh, auth, message_id, seconds_left } = delivery
+  const { endpoint, p256dh, auth, seconds_left } = delivery
   const phone = { endpoint, expirationTime: null, keys: { p256dh, auth } }
 
   let body: Uint8Array
@@ -95,8 +95,8 @@ async function send(delivery: Delivery, settings: Settings): Promise<string> {
         authorization: await proofOfSender(phone, settings),
         ttl: String(Math.min(seconds_left, longestWait)),
         urgency: 'high',
-        // If a message is sent twice before the phone is turned on, only the newest is kept.
-        topic: `message-${message_id}`,
+        // Never add a topic: Apple refuses the message with 400 BadWebPushTopic, although the standard allows one.
+        // A message that is sent twice still shows only once, because of the tag in notice().
         'content-encoding': 'aes128gcm',
         'content-type': 'application/octet-stream',
       },
@@ -104,12 +104,23 @@ async function send(delivery: Delivery, settings: Settings): Promise<string> {
       redirect: 'manual',
       signal: AbortSignal.timeout(10_000),
     })
-    await answer.body?.cancel()
-    if (answer.ok) return 'sent'
-    return answer.status === 404 || answer.status === 410 ? 'gone' : `${answer.status} from ${service.host}`
+    if (answer.ok || answer.status === 404 || answer.status === 410) {
+      await answer.body?.cancel()
+      return answer.ok ? 'sent' : 'gone'
+    }
+    return `${[answer.status, await reasonIn(answer)].filter(Boolean).join(' ')} from ${service.host}`
   } catch {
     return `no answer from ${service.host}`
   }
+}
+
+/** Apple says why it refuses a message in one word. Anything else is left out, because it ends up in a log. */
+async function reasonIn(answer: Response) {
+  // Only the first piece is read. A member chooses the address, so the answer could be endless.
+  const reader = answer.body?.getReader()
+  const { value } = (await reader?.read()) ?? {}
+  await reader?.cancel()
+  return /"reason"\s*:\s*"([A-Za-z]{1,40})"/.exec(new TextDecoder().decode(value))?.[1]
 }
 
 /** Kept between runs for as long as Cloudflare keeps this program open. Apple asks for at most one new proof an hour. */

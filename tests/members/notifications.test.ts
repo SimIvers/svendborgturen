@@ -587,6 +587,31 @@ describe('sending', () => {
     expect(new Set(told(phone, name).map((notice) => notice.tag)).size).toBe(1)
   })
 
+  test('reaches an iPhone, although Apple refuses every message with a topic', async () => {
+    const { phone } = await memberWithPhone()
+    const name = madeUpName()
+    await postAs(name)
+    answer = () =>
+      pushes.at(-1)!.headers.has('topic')
+        ? Response.json({ reason: 'BadWebPushTopic' }, { status: 400 })
+        : new Response(null, { status: 201 })
+
+    await runSender()
+
+    expect(told(phone, name)).toHaveLength(1)
+  })
+
+  test.each([
+    ['the reason', { reason: 'BadWebPushTopic' }, '400 BadWebPushTopic from push.example.com'],
+    ['nothing else, because it could hold something private', { reason: 'phone of Made Up, 12 34 56 78' }, '400 from push.example.com'],
+  ])('that is refused leaves %s in the log', async (_, refusal, logged) => {
+    await memberWithPhone()
+    await postAs(madeUpName())
+    answer = () => Response.json(refusal, { status: 400 })
+
+    await expect(runSender()).rejects.toThrow(`1 of 1 notifications failed: ${logged}`)
+  })
+
   test('stops for a phone that no longer takes notifications', async () => {
     const { phone } = await memberWithPhone()
     const [first, second] = [madeUpName(), madeUpName()]
