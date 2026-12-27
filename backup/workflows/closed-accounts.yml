@@ -13,6 +13,8 @@ permissions:
 jobs:
   list:
     name: List
+    # Skipped until the owner has finished the setup. The key is added last.
+    if: vars.BACKUP_PUBLIC_KEY != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
