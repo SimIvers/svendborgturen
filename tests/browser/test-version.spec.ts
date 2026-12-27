@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectAccessible } from './accessibility'
-import { connect } from '../made-up-people'
-import { database, leakedPasswords, signInNewMember } from './people'
+import { madeUpEmail } from '../emails'
+import { codeFor, signInNewMember } from './people'
 
 test('every tab is clearly marked as a test', async ({ page }) => {
   await signInNewMember(page)
@@ -50,64 +50,47 @@ test('the test version has its own icon on the home screen and in the browser ta
   await picture(await icon('icon'))
 })
 
-/**
- * Stands in for the setting that only the test version's database has: a new email needs no code.
- * The local database asks for a code, as live does.
- */
-async function emailsNeedNoCode(page: Page) {
-  await page.route('**/auth/v1/signup*', async (route) => {
-    const login = route.request().postDataJSON()
-    const { error } = await connect(database(), database().secretKey).auth.admin.createUser({
-      email: login.email,
-      password: login.password,
-      email_confirm: true,
-      user_metadata: login.data,
-    })
-    const response = error
-      ? { status: 422, json: { code: 422, error_code: 'user_already_exists', msg: 'User already registered' } }
-      : {
-          response: await route.fetch({
-            url: `${database().url}/auth/v1/token?grant_type=password`,
-            postData: { email: login.email, password: login.password },
-          }),
-        }
-    await route.fulfill(response)
-  })
-}
-
-async function signUpToPassword(page: Page) {
+async function signUp(page: Page, email: string) {
   await page.getByRole('link', { name: 'Opret profil' }).click()
-  const email = await page.getByLabel('E-mail').inputValue()
-  await page.getByRole('button', { name: 'Send kode' }).click()
-  await expect(page.getByText('Skriv 6 tilfældige tal')).toBeVisible()
+  await expect(page.getByText('Skriv en e-mail, der er på listen over tilladte adresser.')).toBeVisible()
   await expectAccessible(page)
-  await page.getByLabel('Kode').fill('123456')
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByRole('button', { name: 'Send kode' }).click()
+  await page.getByLabel('Kode').fill(await codeFor(email))
   await page.getByRole('button', { name: 'Fortsæt' }).click()
   await expect(page.getByRole('heading', { name: 'Vælg en adgangskode' })).toBeVisible()
-  return email
 }
 
-test('the whole sign-up can be tried with a made-up email, and started over', async ({ page }) => {
-  await leakedPasswords(page)
-  await emailsNeedNoCode(page)
+test('the sign-up works as on live, with an emailed code, and can be started over', async ({ page }) => {
   await page.goto('/')
-
-  const first = await signUpToPassword(page)
-  await page.getByLabel('Adgangskode').fill('k7-Fjord-sejler')
-  await page.getByRole('button', { name: 'Fortsæt' }).click()
-  await page.getByLabel('Navn').fill('Asta Prøvesen')
-  await page.getByLabel('Telefon').fill('12 34 56 78')
-  await page.getByLabel('Jeg er 18 år eller ældre').check()
-  await page.getByRole('button', { name: 'Opret profil' }).click()
-  await page.getByRole('link', { name: 'Ikke nu' }).click()
-  await expect(page.getByRole('heading', { name: 'Find ture' })).toBeVisible()
+  await signUp(page, madeUpEmail())
 
   await page.getByRole('button', { name: 'Start forfra' }).click()
   await expect(page.getByRole('heading', { name: 'Kør sammen til toget' })).toBeVisible()
-  const second = await signUpToPassword(page)
+  await signUp(page, madeUpEmail())
+})
 
-  expect(first).toMatch(/@example\.com$/)
-  expect(second).not.toBe(first)
+test('any 6 digits are not enough', async ({ page }) => {
+  const email = madeUpEmail()
+  await page.goto('/opret-profil')
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByRole('button', { name: 'Send kode' }).click()
+  await page.getByLabel('Kode').fill((await codeFor(email)) === '123456' ? '654321' : '123456')
+  await page.getByRole('button', { name: 'Fortsæt' }).click()
+
+  await expect(page.getByRole('alert')).toContainText('Koden er forkert eller for gammel')
+})
+
+test('an email that the owner has not allowed is explained', async ({ page }) => {
+  // The answer from worker/emails.ts, as Supabase passes it on.
+  await page.route('**/auth/v1/otp*', (route) =>
+    route.fulfill({ status: 403, json: { code: 403, error_code: 'unknown', msg: 'test_email_not_allowed' } }),
+  )
+  await page.goto('/opret-profil')
+  await page.getByLabel('E-mail').fill('asta@example.com')
+  await page.getByRole('button', { name: 'Send kode' }).click()
+
+  await expect(page.getByRole('alert')).toHaveText('Testversionen må ikke skrive til den adresse. Brug en fra listen ALLOWED_EMAILS hos GitHub.')
 })
 
 test('starting over does not interrupt someone who is already on their way, even when signing out is slow', async ({
@@ -127,44 +110,9 @@ test('starting over does not interrupt someone who is already on their way, even
   const signedOut = page.waitForResponse('**/auth/v1/logout*')
   finishSigningOut()
   await signedOut
+  await page.getByLabel('E-mail').fill(madeUpEmail())
   await page.getByRole('button', { name: 'Send kode' }).click()
 
   await expect(page.getByRole('heading', { name: 'Skriv koden' })).toBeVisible()
   await expect(page).toHaveURL(/kode$/)
-})
-
-test('an email that has been tried before is explained', async ({ page }) => {
-  await emailsNeedNoCode(page)
-  await page.goto('/')
-  const email = await signUpToPassword(page)
-  await page.getByRole('button', { name: 'Start forfra' }).click()
-  await page.getByRole('link', { name: 'Opret profil' }).click()
-
-  await page.getByLabel('E-mail').fill(email)
-  await page.getByRole('button', { name: 'Send kode' }).click()
-  await page.getByLabel('Kode').fill('123456')
-  await page.getByRole('button', { name: 'Fortsæt' }).click()
-
-  await expect(page.getByRole('alert')).toContainText('E-mailen er brugt i en tidligere test')
-})
-
-test('a database that still asks for a code lets nobody in, and says which setting to change', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Opret profil' }).click()
-  await page.getByRole('button', { name: 'Send kode' }).click()
-  await page.getByLabel('Kode').fill('123456')
-  await page.getByRole('button', { name: 'Fortsæt' }).click()
-
-  await expect(page.getByRole('alert')).toContainText('Confirm email')
-})
-
-test("a forgotten password can't be reset yet, and the screen says why", async ({ page }) => {
-  await page.goto('/glemt-adgangskode')
-  await page.getByLabel('E-mail').fill('asta@example.com')
-  await page.getByRole('button', { name: 'Send kode' }).click()
-
-  await expect(page.getByText('du kan ikke nulstille adgangskoden her endnu')).toBeVisible()
-  await expectAccessible(page)
-  await page.getByRole('button', { name: 'Gem og log ind' }).click()
-  await expect(page.getByRole('alert')).toHaveText('Testversionen kan ikke sende koder endnu.')
 })

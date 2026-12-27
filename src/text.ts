@@ -5,8 +5,8 @@ export const text = {
     name: 'Testversion',
     warning: 'Brug kun opdigtede navne og numre.',
     startOver: 'Start forfra',
-    noReset: 'Testversion: Vi har ikke sendt en e-mail, så du kan ikke nulstille adgangskoden her endnu.',
-    code: 'Testversion: Vi har ikke sendt en e-mail. Skriv 6 tilfældige tal.',
+    email:
+      'Skriv en e-mail, der er på listen over tilladte adresser. Skriv +1, +2 og så videre før @, når du vil prøve som en ny person.',
   },
   tabs: {
     label: 'Faner',
@@ -418,9 +418,7 @@ export const text = {
     phone_not_connected: 'Telefonen kunne ikke slå notifikationer til. Tjek dit internet, og prøv igen.',
     not_booked: 'Du har ikke længere en plads på turen.',
     booking_overlaps: 'Du er allerede med på en tur på det tidspunkt. Se dine ture under Mine ture.',
-    test_email_used: 'E-mailen er brugt i en tidligere test. Gå tilbage, og skriv en ny.',
-    test_no_reset: 'Testversionen kan ikke sende koder endnu.',
-    test_needs_setting: 'Slå "Confirm email" fra i svendborgturen-test hos Supabase, og prøv igen.',
+    test_email_not_allowed: 'Testversionen må ikke skrive til den adresse. Brug en fra listen ALLOWED_EMAILS hos GitHub.',
     no_connection: 'Vi kan ikke få forbindelse. Tjek dit internet, og prøv igen.',
     unknown: 'Noget gik galt. Prøv igen om lidt.',
   },

@@ -15,7 +15,8 @@ export const longestWait = 15_000
  */
 export function problemFrom(error: { code?: string; message: string; status?: number }): Problem {
   for (const name of [error.code, error.message]) {
-    if (name && Object.hasOwn(text.problems, name)) return name as Problem
+    // The sign-in service calls it 'unknown' when our own program refuses. The message then has the name.
+    if (name && name !== 'unknown' && Object.hasOwn(text.problems, name)) return name as Problem
   }
   // Status 0 means that there was no answer at all.
   return error.status === 0 ? 'no_connection' : 'unknown'

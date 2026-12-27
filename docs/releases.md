@@ -110,9 +110,9 @@ Notifications need keys too, but there is nothing to do: the first release makes
 Do this for `svendborgturen-test` and then for `svendborgturen-live` at [Supabase](https://supabase.com/dashboard).
 
 1. Open **Authentication**, **Sign In / Providers**, and open **Email**.
-2. **Confirm email** must be **off** for `svendborgturen-test` and **on** for `svendborgturen-live`. Off means that anyone can sign up without proving that the email is theirs, which is only fine for made-up people. Set the shortest password to `8`, the code's (*OTP*) expiry to `3600` seconds and its length to `6`. Turn on **Require current password when changing password**, but only once the version of the app that has **Skift adgangskode** is released there, because the version before it can't finish a test sign-up with this on. Press **Save**.
+2. **Confirm email** must be **on** for both. Off means that anyone can sign up without proving that the email is theirs. Set the shortest password to `8`, the code's (*OTP*) expiry to `3600` seconds and its length to `6`. Turn on **Require current password when changing password**. Press **Save**.
 3. Leave **Phone** as it is. The app sends no text messages.
-4. Open **Authentication**, **Rate Limits**. Check that verifying codes and asking for codes are both at `30` per 5 minutes. Raise nothing.
+4. Open **Authentication**, **Rate Limits**. Check that verifying codes and asking for codes are both at `30` per 5 minutes. Don't raise those. The number of emails per hour is set in [Emails](emails.md).
 
 [Sign-in settings](sign-in-settings.md) explains each value.
 
@@ -120,7 +120,7 @@ Do this for `svendborgturen-test` and then for `svendborgturen-live` at [Supabas
 
 ### Trying the sign-up on the test version
 
-The test version sends no email. It suggests a made-up address, and takes any 6 digits as the code. Press **Start forfra** in the dark bar to sign out and begin again as someone new. You can do it as often as you like.
+The test version emails real codes, but only to the addresses on your list, see [Emails](emails.md). To sign up as someone new with the same inbox, write `+1`, `+2` and so on before the `@`. Press **Start forfra** in the dark bar to sign out and begin again. Use made-up names and phone numbers.
 
 To sign in again as someone you made earlier, note their email and password. To tidy up, open **Authentication**, **Users** in `svendborgturen-test` and delete people there. Always check the project's name first.
 
