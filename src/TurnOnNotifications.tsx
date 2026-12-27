@@ -14,7 +14,7 @@ export function TurnOnNotifications() {
   useEffect(() => heading.current?.focus(), [])
 
   const isLoading = notifications.wantsAlerts === undefined && !notifications.problem
-  const isDone = notifications.phone === 'on'
+  const isDone = notifications.phone === 'on' || notifications.phone === 'failing'
   return (
     <main className="screen form-screen" aria-busy={isLoading}>
       <title>{`${text.notifications.title} · ${text.appName}`}</title>
