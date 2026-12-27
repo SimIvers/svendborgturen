@@ -659,6 +659,20 @@ form {
   font-weight: 600;
 }
 
+/* What happens when an account is deleted. */
+.consequences {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.consequences li::marker {
+  color: var(--muted);
+}
+
 /* A field with a small button inside it. */
 .with-button {
   position: relative;

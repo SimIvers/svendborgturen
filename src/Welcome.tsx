@@ -1,12 +1,18 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { text } from './text'
 
 /** What everyone sees until they sign in. */
 export function Welcome() {
+  const { accountDeleted } = (useLocation().state ?? {}) as { accountDeleted?: boolean }
   return (
     <main className="screen welcome">
       <title>{text.appName}</title>
       <p className="name">{text.appName}</p>
+      {accountDeleted && (
+        <p role="status" className="saved">
+          {text.deleteAccount.done}
+        </p>
+      )}
       <div className="route" aria-hidden="true">
         <span>{text.welcome.from}</span>
         <span>{text.welcome.to}</span>

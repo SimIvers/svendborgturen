@@ -1,4 +1,4 @@
-import { isAuthRetryableFetchError } from '@supabase/supabase-js'
+import { isAuthRetryableFetchError, isAuthSessionMissingError } from '@supabase/supabase-js'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
@@ -41,6 +41,14 @@ export function useAccount() {
     if (!userId) return
     // Tried once, because the member can press "try again" sooner than the automatic tries would finish.
     const { data, error } = await supabase.from('my_profile').select('name').retry(false).maybeSingle()
+    if (!error && !data) {
+      // They haven't finished signing up, or the account was deleted on another phone. Then this sign-in is over too.
+      const { error: refused } = await supabase.auth.getUser()
+      if (isAuthSessionMissingError(refused) || refused?.code === 'user_not_found') {
+        await supabase.auth.signOut({ scope: 'local' })
+        return
+      }
+    }
     setProfile({ of: userId, account: error ? 'unreachable' : data ? 'member' : 'unfinished' })
   }, [userId])
 

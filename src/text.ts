@@ -168,6 +168,8 @@ export const text = {
   ownTrip: {
     name: { to_nyborg: 'Din tur til Nyborg', from_nyborg: 'Din tur til Svendborg' },
     booked: (passenger: string) => `${passenger} har booket en plads`,
+    /** Instead of the name of a passenger who has deleted their account. */
+    someone: 'En passager',
     left: (passenger: string) => `${passenger} har afmeldt sig`,
     changed: (trip: string) => `${trip} er ændret`,
     cancelled: (trip: string) => `${trip} er aflyst`,
@@ -325,6 +327,25 @@ export const text = {
     intro: 'Bagefter bliver du logget ud på dine andre telefoner og computere. Der kan gå op til en time.',
     current: 'Nuværende adgangskode',
     saved: 'Din adgangskode er skiftet.',
+  },
+  deleteAccount: {
+    open: 'Slet min konto',
+    title: 'Slet din konto?',
+    details:
+      'Vi sletter dit navn, telefonnummer, adresse og e-mail med det samme. Det gælder også på de ture, du har været med på.',
+    driving: (count: number) =>
+      count === 1 ? '1 kommende tur, som du kører, bliver aflyst.' : `${count} kommende ture, som du kører, bliver aflyst.`,
+    joined: (count: number) => `Din plads på ${count} ${count === 1 ? 'kommende tur' : 'kommende ture'} bliver ledig.`,
+    othersTold: 'De andre på turene får besked, hvis de har slået notifikationer til. Dit navn står ikke i beskeden.',
+    signedOut: 'Du bliver logget ud på alle dine telefoner og computere.',
+    final: 'Du kan ikke fortryde. Vil du være med igen, kan du oprette en ny profil med samme e-mail.',
+    callFirst: {
+      title: 'Ring eller skriv først',
+      explanation: 'De når måske ikke at se, at du ikke kommer. Når kontoen er slettet, kan du ikke se numrene længere.',
+    },
+    submit: 'Slet min konto',
+    keep: 'Behold min konto',
+    done: 'Din konto er slettet.',
   },
   /** Shown in place of a screen that has crashed. */
   crash: {

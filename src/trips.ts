@@ -51,7 +51,7 @@ export interface CancelledTrip extends Trip {
   is_mine: boolean
   /** What the driver wrote. */
   message: string | null
-  /** The passengers if the member drives, and otherwise only the driver. */
+  /** The passengers if the member drives, and otherwise only the driver. Empty if they have deleted their accounts. */
   contacts: Person[]
   /** Only their names, and empty for the driver. */
   other_passengers: string[]
@@ -62,8 +62,9 @@ export interface TripNews extends Omit<Trip, 'id'> {
   id: number
   trip_id: string
   kind: 'booked' | 'left' | 'changed' | 'cancelled'
+  /** Empty if they have deleted their account. */
   driver_name: string
-  /** Who booked or left. */
+  /** Who booked or left. Empty if they have deleted their account. */
   passenger_name: string | null
   /** What someone wrote when they left or cancelled. */
   message: string | null

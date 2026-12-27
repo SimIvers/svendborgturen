@@ -72,6 +72,10 @@ export function MyProfile() {
           <button type="button" className="row" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
             {text.signOut}
           </button>
+          <Link to={`${page}/slet`} className="row">
+            {text.deleteAccount.open}
+            <ForwardIcon />
+          </Link>
         </div>
       </section>
     </main>

@@ -88,7 +88,7 @@ function wording(news: TripNews): { title: string; lines: (string | false | null
   switch (news.kind) {
     case 'booked':
     case 'left':
-      return { title: ownTrip[news.kind](news.passenger_name!), lines: [name, when, message] }
+      return { title: ownTrip[news.kind](news.passenger_name || ownTrip.someone), lines: [name, when, message] }
     case 'changed':
       return {
         title: ownTrip.changed(name),
@@ -100,6 +100,6 @@ function wording(news: TripNews): { title: string; lines: (string | false | null
         ],
       }
     case 'cancelled':
-      return { title: ownTrip.cancelled(name), lines: [when, message, ownTrip.driver(news.driver_name)] }
+      return { title: ownTrip.cancelled(name), lines: [when, message, news.driver_name && ownTrip.driver(news.driver_name)] }
   }
 }

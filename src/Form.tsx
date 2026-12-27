@@ -27,6 +27,8 @@ interface FormProps {
   /** The address the back arrow leads to. */
   back?: string
   submitLabel: string
+  /** For something that can't be undone. */
+  danger?: boolean
   /** Returns the problems to show, if there are any. */
   onSubmit: (values: Record<string, string>) => Promise<Problems | void>
   /** Shown below the button. */
@@ -35,7 +37,7 @@ interface FormProps {
 }
 
 /** A whole screen with one form. */
-export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, children }: FormProps) {
+export function Form({ title, intro, step, back, submitLabel, danger, onSubmit, extra, children }: FormProps) {
   const [problems, setProblems] = useState<Problems>({})
   /** The newest answer to pressing the button. */
   const [answer, setAnswer] = useState<Problems>()
@@ -85,7 +87,7 @@ export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, c
         <ProblemsContext value={{ problems, solved }}>{children}</ProblemsContext>
         <div className="actions">
           {problems.form && <ProblemText problem={problems.form} />}
-          <button type="submit" className="button" aria-disabled={busy}>
+          <button type="submit" className={danger ? 'button danger' : 'button'} aria-disabled={busy}>
             {submitLabel}
           </button>
           {extra}
