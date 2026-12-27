@@ -4,6 +4,8 @@ export interface Connection {
   url: string
   publicKey: string
   secretKey: string
+  /** The database itself, with every right. Only for the scripts that make and restore backups. */
+  databaseUrl: string
   /** Where emails end up on this computer, instead of being sent. */
   mailUrl: string
 }
@@ -26,6 +28,7 @@ export function localConnection(folder = '.'): Connection {
     url: status.API_URL!,
     publicKey: status.PUBLISHABLE_KEY!,
     secretKey: status.SECRET_KEY!,
+    databaseUrl: status.DB_URL!,
     mailUrl: status.MAILPIT_URL!,
   }
 }

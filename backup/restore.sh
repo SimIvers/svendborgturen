@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Puts a backup into a new, empty database, and closes the accounts again that were closed after it was made:
 #   backup/restore.sh <folder with the three files from backup.sh>
-# The steps around it are in docs/backups.md. It never changes a database that has members in it, and it either
-# finishes completely or saves nothing. NEVER run it in a public repository: the log could show members' details.
+# The steps around it are in docs/backups.md. It never changes a database that is in use. If it stops halfway, no
+# member's details have been saved, but the project is no longer empty, so begin again with a new one. NEVER run it in a public repository: the log could show members' details.
 set -euo pipefail
 umask 077
 source "$(dirname "$0")/common.sh"
@@ -47,6 +47,7 @@ done
 (cd "$code" && npx supabase db push --remote="$database" --workdir "$work/code" --yes)
 
 echo "Restoring"
+# Everything goes into one file first, so that the database can't get half of it.
 {
   # Without this, every trip would be announced to everyone again.
   echo "set session_replication_role = replica;"
@@ -58,17 +59,21 @@ echo "Restoring"
     if not found then raise exception 'removed_emails_key_missing'; end if;
   end \$\$;"
 
-  echo "create temporary table later (kind text, value text, closed_at timestamptz) on commit drop;"
-  echo "copy later from stdin;"
+  echo "create temporary table closed_since (kind text, value text, closed_at timestamptz) on commit drop;"
+  echo "copy closed_since from stdin;"
   cat "$work/closed-accounts"
   echo "\\."
   cat "$(dirname "$0")/apply-again.sql"
-} | postgres psql --no-psqlrc --quiet --tuples-only --no-align --single-transaction --output /dev/null \
-  --set ON_ERROR_STOP=1 --set VERBOSITY=terse --set "closed_before=$closed_before"
+} >"$work/restore.sql"
+postgres psql --no-psqlrc --quiet --tuples-only --no-align --single-transaction --output /dev/null \
+  --set ON_ERROR_STOP=1 --set VERBOSITY=terse --set "closed_before=$closed_before" <"$work/restore.sql"
 
 echo "The restored database has:"
 ask "select format('%s accounts, %s members, %s trips and %s bookings',
   (select count(*) from auth.users), (select count(*) from public.members),
   (select count(*) from public.trips), (select count(*) from public.bookings))"
-ask "select format('%s closed accounts are on the list. The newest was closed at %s UTC', count(*),
+ask "select format('%s closed accounts are noted. The newest was closed at %s UTC', count(*),
   max(closed_at) at time zone 'UTC') from public.closed_accounts"
+if [ "$closed_before" != infinity ]; then
+  echo "Everything on the list from $closed_before and later was left out."
+fi

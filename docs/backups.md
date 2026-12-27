@@ -16,13 +16,15 @@ GitHub deletes the files by itself when the time is up. It often starts jobs lat
 The files are locked with [age](https://age-encryption.org), a well-known program for this. It uses two keys:
 
 - **The public key only locks.** GitHub has it.
-- **The secret key opens.** Only the owner has it, in the password manager and on paper. It isn't at GitHub, Supabase or Cloudflare, and Claude never sees it. **If it is lost, nobody can open the backups.** Then make a new pair, and the backups work again from the next night.
+- **The secret key opens.** Only the owner has it, in the password manager and on paper. It isn't at Supabase or Cloudflare, Claude never sees it, and GitHub only gets it for the few minutes that a restore takes. **If it is lost, nobody can open the backups.** Then make a new pair, and the backups work again from the next night.
+
+The key that scrambles the emails of [removed members](removing-a-member.md) is in the backup too, in a file of its own.
 
 So someone who gets into GitHub can't read the backups. They could do harm in other ways, so keep two-step sign-in on.
 
 ## If a backup fails
 
-The owner gets an email in two ways: from GitHub as soon as a run fails, and from [Sentry](warnings.md) if no backup has finished for 30 hours, or no list for 7 hours. The second also covers runs that never started.
+The owner gets an email in two ways: normally from GitHub as soon as a run fails (it writes to whoever added the files), and from [Sentry](warnings.md) if no backup has finished for 30 hours, or no list for 7 hours. The second also covers runs that never started.
 
 Open **Actions** in `svendborgturen-backup`, choose the failed run, and give Claude the text of the error. **Run workflow** makes a new backup at once.
 
@@ -56,16 +58,16 @@ Ask Claude to go through it with you. Expect one to two hours. The app is closed
 
 **It always goes into a new, empty project.** The damaged one is left alone, in case something can still be saved from it.
 
-1. **Save the newest list.** If the live database still answers, run **Closed accounts** in `svendborgturen-backup`, so that the list is up to date.
+1. **Save the newest list.** If the live database still answers, run **Closed accounts** in `svendborgturen-backup`, so that the list is up to date. If the damage may have reached the list itself, don't: use an older run instead, and give its number in step 5.
 2. **Close the app.** At [Supabase](https://supabase.com/dashboard), open `svendborgturen-live`, and choose **Settings**, **General**, **Pause project**. This also makes room for the new one: the free plan allows two active projects, and [paused ones don't count](https://supabase.com/docs/guides/platform/billing-faq).
 3. **Make the new project** in an EU region, with a new database password in your password manager. Never use one that has been used before.
 4. **Tell the backup repository about it.** Add the secrets `NEW_DATABASE_ADDRESS` and `NEW_DATABASE_PASSWORD` (found as in [part 4 of the setup](releases.md#4-add-the-keys-for-test-then-for-live)), and `BACKUP_SECRET_KEY`.
 5. **Restore.** Run **Restore** and choose **new project**. It takes the newest backup. If the mistake happened before that, open an older run of **Nightly backup** and give the number at the end of its address.
 
-   **Were accounts deleted by mistake?** Then the mistake is on the list of closed accounts too, and they would be deleted again. Give the time just before it happened under **closed_before**.
-6. **Look at the numbers** in the last lines. If something is wrong, delete the new project and begin again from step 3. The backup isn't changed by this.
+   **Were accounts deleted by mistake?** Then the mistake is on the list of closed accounts too, and they would be deleted again. Give the time just before it happened under **closed_before**. Accounts that members really deleted after that time then come back too, so tell those members. People you removed stay out.
+6. **Look at the numbers** in the last lines. If something is wrong, or the run failed, delete the new project and begin again from step 3. The backup isn't changed by this.
 7. **Set up the new project.** Go through its [sign-in settings](releases.md#5-check-the-sign-in-settings).
-8. **Point live to it.** In the main repository, replace the three Supabase secrets of the environment `live` (`DATABASE_ADDRESS`, `DATABASE_PASSWORD`, `SUPABASE_PUBLISHABLE_KEY`). Open the newest run under [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml), press **Re-run all jobs**, and approve live. The app is now open again.
+8. **Point live to it.** In the main repository, replace the three Supabase secrets of the environment `live` (`DATABASE_ADDRESS`, `DATABASE_PASSWORD`, `SUPABASE_PUBLISHABLE_KEY`). Open [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml), press **Run workflow**, and approve live as usual. The app is now open again.
 9. **Tidy up.** In `svendborgturen-backup`, put the new address and password in `DATABASE_ADDRESS` and `DATABASE_PASSWORD`, and delete `BACKUP_SECRET_KEY` and the two `NEW_` secrets. Run **Nightly backup**. Delete the old project when you are sure that you don't need it.
 10. **Tell the members** what is written below.
 
@@ -82,7 +84,7 @@ What the restore does by itself before the app opens: it closes the accounts tha
 - **A new table is backed up by itself.** If a table must not be restored, leave it out in `backup/backup.sh`.
 - **Every way of closing an account** is noted in `closed_accounts` by a trigger on Supabase's own table of accounts. The nightly clean-up deletes lines older than 35 days.
 - **Rows that a migration adds to a table** would be there twice after a restore, and the test then fails. Leave the table out, as with `jobs`.
-- **The backup repository runs one exact version of `backup/`**, so that a mistake in `main` can't reach the live database without the owner's approval. After changing `backup.sh` or `common.sh`, put the new commit in its two files. `restore.yml` uses `main`.
+- **The backup repository runs one exact version of `backup/`**, so that a mistake in `main` can't reach the live database without the owner's approval. After changing `backup.sh`, `common.sh` or `scripts/database-address.sh`, put the new commit in its two files. `restore.yml` uses `main`.
 - **The two jobs add themselves to `jobs`** when they first finish, not in a migration. Otherwise test would warn about backups that it doesn't have.
 - **Never run a backup in this repository.** Its logs and files are public. The backup repository stops if it isn't private.
 - **When Supabase moves to a newer Postgres**, change `postgres_tools` in `backup/common.sh` to the same main version.

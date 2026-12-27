@@ -3,6 +3,7 @@
 # GitHub runs it, see .github/workflows/release.yml. Any failure stops it, so the app never
 # changes when its database could not be updated.
 set -euo pipefail
+source "$(dirname "$0")/database-address.sh"
 
 version=$1
 case $version in test | live) ;; *) echo "Say which version: test or live"; exit 1 ;; esac
@@ -14,12 +15,7 @@ for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN DATABASE_ADDRESS DATABASE
   fi
 done
 
-# DATABASE_ADDRESS is copied from Supabase with a placeholder in brackets where the password goes.
-if [[ ! $DATABASE_ADDRESS =~ ^postgres(ql)?://postgres\.([a-z0-9]+):\[[^]]*\]@[^/]+/postgres$ ]]; then
-  echo "::error::DATABASE_ADDRESS is not the Session pooler address with the password left out. See docs/releases.md."
-  exit 1
-fi
-project=${BASH_REMATCH[2]}
+use_database_secrets # Sets $project and $database.
 supabase_url="https://$project.supabase.co"
 
 if [ "$version" = live ] && [ "$project" = "${TEST_DATABASE:?The name of the test database is needed}" ]; then
@@ -30,11 +26,6 @@ if [[ $SUPABASE_PUBLISHABLE_KEY != sb_publishable_* ]]; then
   echo "::error::SUPABASE_PUBLISHABLE_KEY must be the key that starts with sb_publishable_. Never use the secret key here."
   exit 1
 fi
-
-password=$(jq -rn '$ENV.DATABASE_PASSWORD | @uri')
-# GitHub hides the password itself in the log, but not this spelling of it. In this command, % is written %25.
-echo "::add-mask::${password//%/%25}"
-database="${DATABASE_ADDRESS/\[*\]/$password}?sslmode=require"
 
 echo "Updating the $version database"
 npx supabase db push --remote="$database" --yes

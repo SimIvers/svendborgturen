@@ -12,6 +12,9 @@ on:
       backup:
         description: The number at the end of the address of the backup's run. Empty means the newest.
         type: string
+      closed_accounts:
+        description: The same for the run with the list of closed accounts. Empty means the newest.
+        type: string
       closed_before:
         description: Only if accounts were deleted by mistake. The time just before, such as 2027-01-15T14:30+01:00
         type: string
@@ -41,14 +44,15 @@ jobs:
           node-version-file: .nvmrc
       - run: npm ci
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq age
-      - name: Fetch the backup and the newest list of closed accounts
+      - name: Fetch the backup and the list of closed accounts
         run: |
           newest() { gh run list --repo "$GITHUB_REPOSITORY" --workflow "$1" --status success --limit 1 --json databaseId --jq '.[0].databaseId'; }
           gh run download "${BACKUP:-$(newest nightly.yml)}" --repo "$GITHUB_REPOSITORY" --name backup --dir files
-          gh run download "$(newest closed-accounts.yml)" --repo "$GITHUB_REPOSITORY" --name closed-accounts --dir files
+          gh run download "${CLOSED_ACCOUNTS:-$(newest closed-accounts.yml)}" --repo "$GITHUB_REPOSITORY" --name closed-accounts --dir files
         env:
           GH_TOKEN: ${{ github.token }}
           BACKUP: ${{ inputs.backup }}
+          CLOSED_ACCOUNTS: ${{ inputs.closed_accounts }}
       - if: inputs.into == 'practice'
         run: |
           backup/empty-database.sh start "$RUNNER_TEMP/practice"

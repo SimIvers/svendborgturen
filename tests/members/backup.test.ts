@@ -14,21 +14,27 @@ const run = promisify(execFile)
 const database = inject('database')
 const owner = connect(database, database.secretKey)
 
-const usual = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres'
-const restoredUrl = 'postgresql://postgres:postgres@127.0.0.1:55322/postgres'
-
 let folder: string
 let files: string
 let keys: { BACKUP_PUBLIC_KEY: string; BACKUP_SECRET_KEY: string }
 let restored: Connection
 let report: string
 
-const inDatabase = (url: string, extra: object = {}) => ({
-  env: { ...process.env, GITHUB_OUTPUT: '', DATABASE_URL: url, ...keys, ...extra },
+const inDatabase = ({ databaseUrl }: Connection, extra: object = {}) => ({
+  env: { ...process.env, GITHUB_OUTPUT: '', DATABASE_URL: databaseUrl, ...keys, ...extra },
   maxBuffer: 10_000_000,
 })
-const backup = (...what: string[]) => run('backup/backup.sh', what, inDatabase(usual))
-const restore = (extra: object = {}) => run('backup/restore.sh', [files], inDatabase(restoredUrl, extra))
+const backup = (...what: string[]) => run('backup/backup.sh', what, inDatabase(database))
+const restore = (extra: object = {}) => run('backup/restore.sh', [files], inDatabase(restored, extra))
+
+/** What a script said when it refused. */
+async function refusal(attempt: Promise<unknown>) {
+  const failure = await attempt.then(
+    () => { throw new Error('It was not refused') },
+    (error: { stdout: string; stderr: string }) => error,
+  )
+  return failure.stdout + failure.stderr
+}
 
 const daysFromNow = (days: number) => new Date(Date.now() + days * 24 * 60 * 60_000)
 const dayOf = (moment: Date) => moment.toLocaleDateString('sv', { timeZone: 'Europe/Copenhagen' })
@@ -62,6 +68,7 @@ let passenger: typeof driver
 let deletedLater: typeof driver
 let removedLater: typeof driver
 let deletedByMistake: typeof driver
+let removedAfterMistake: typeof driver
 let tripId: string
 let oldTripId: string
 let mistakeAt: string
@@ -75,8 +82,8 @@ beforeAll(async () => {
     BACKUP_SECRET_KEY: /AGE-SECRET-KEY-1\w+/.exec(stdout)![0],
   }
 
-  ;[driver, passenger, deletedLater, removedLater, deletedByMistake] = await Promise.all([
-    newMember(), newMember(), newMember(), newMember(), newMember(),
+  ;[driver, passenger, deletedLater, removedLater, deletedByMistake, removedAfterMistake] = await Promise.all([
+    newMember(), newMember(), newMember(), newMember(), newMember(), newMember(),
   ])
   tripId = await postTrip(driver.person, daysFromNow(3))
   for (const { person } of [passenger, deletedLater]) {
@@ -96,6 +103,9 @@ beforeAll(async () => {
   mistakeAt = `${new Date(Date.now() + 60_000).toISOString().slice(0, 16)}Z`
   await owner.auth.admin.deleteUser(deletedByMistake.id)
   await owner.from('closed_accounts').update({ closed_at: daysFromNow(1).toISOString() }).eq('id', deletedByMistake.id)
+  // Someone the owner removes after the mistake must stay out all the same.
+  await owner.rpc('remove_member', { member_id: removedAfterMistake.id, name: removedAfterMistake.name })
+  await owner.from('closed_accounts').update({ closed_at: daysFromNow(1).toISOString() }).eq('id', removedAfterMistake.id)
   await backup('closed-accounts', files)
 
   await run('backup/empty-database.sh', ['start', folder])
@@ -117,11 +127,15 @@ describe('the files', () => {
   })
 
   test('are not made with a secret key given by mistake, and the key is not shown', async () => {
-    const attempt = run('backup/backup.sh', ['data', files], inDatabase(usual, { BACKUP_PUBLIC_KEY: keys.BACKUP_SECRET_KEY }))
-    const failure = await attempt.catch((error: { stdout: string; stderr: string }) => error)
-    expect(failure).toBeInstanceOf(Error)
-    expect(failure.stdout).toContain('BACKUP_PUBLIC_KEY must be the public key')
-    expect(failure.stdout + failure.stderr).not.toContain(keys.BACKUP_SECRET_KEY)
+    const said = await refusal(run('backup/backup.sh', ['data', files], inDatabase(database, { BACKUP_PUBLIC_KEY: keys.BACKUP_SECRET_KEY })))
+    expect(said).toContain('BACKUP_PUBLIC_KEY must be the public key')
+    expect(said).not.toContain(keys.BACKUP_SECRET_KEY)
+  })
+
+  test('can not be opened with another key', async () => {
+    const { stdout } = await run('age-keygen')
+    const said = await refusal(restore({ BACKUP_SECRET_KEY: /AGE-SECRET-KEY-1\w+/.exec(stdout)![0] }))
+    expect(said).toContain("data.sql.gz.age can't be opened. Is the key the right one?")
   })
 })
 
@@ -160,6 +174,10 @@ describe('after a restore', () => {
     await expect(signIn(restored, deletedByMistake.login)).resolves.toBeDefined()
   })
 
+  test('a member who was removed after the mistake stays out', async () => {
+    await expect(signIn(restored, removedAfterMistake.login)).rejects.toThrow('Invalid login credentials')
+  })
+
   test('trips older than 30 days have nothing personal', async () => {
     const restoredOwner = connect(restored, restored.secretKey)
     const { data } = await restoredOwner.from('trips').select('driver_id, house_number, street').eq('id', oldTripId).single()
@@ -179,9 +197,7 @@ describe('after a restore', () => {
   })
 
   test('nothing can be restored on top of it', async () => {
-    const failure = await restore().catch((error: { stdout: string }) => error)
-    expect(failure).toBeInstanceOf(Error)
-    expect(failure.stdout).toContain('The database is not new and empty, so nothing was changed.')
+    expect(await refusal(restore())).toContain('The database is not new and empty, so nothing was changed.')
   })
 })
 

@@ -72,7 +72,7 @@ delete from removed_emails where scrambled_email = scrambled_email('asta@example
 
 ## What is kept
 
-Only a scrambled form of the email: 64 letters and numbers that can't be turned back into the email. It is made with a secret key, so nobody else can test whether an email is on the list. We don't keep who it was, when or why.
+Only a scrambled form of the email: 64 letters and numbers that can't be turned back into the email. It is made with a secret key, so nobody else can test whether an email is on the list. We don't keep who it was or why. For 35 days, the account's id (a random code) and when it was closed are also kept, so that a restored [backup](backups.md) doesn't bring the account back.
 
 The database made the key itself, and nobody has seen it. It is in Supabase's [Vault](https://supabase.com/docs/guides/database/vault), which locks it with another key that is kept outside the database.
 

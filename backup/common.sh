@@ -1,7 +1,9 @@
 # Shared by backup.sh and restore.sh.
+source "$(dirname "${BASH_SOURCE[0]}")/../scripts/database-address.sh"
 
+# Not to the normal output, which may be on its way into a file.
 stop() {
-  echo "::error::$1 See docs/backups.md."
+  echo "::error::$1 See docs/backups.md." >&2
   exit 1
 }
 
@@ -21,20 +23,7 @@ ask() {
   postgres psql --no-psqlrc --quiet --tuples-only --no-align --set ON_ERROR_STOP=1 --command "$1"
 }
 
-# Sets $database from DATABASE_ADDRESS and DATABASE_PASSWORD, which are the same two secrets as for releases.
-# On your own computer, DATABASE_URL can be used instead.
+# Sets $database from the same two secrets as releases use. On your own computer, DATABASE_URL can be used instead.
 use_database() {
-  if [ -n "${DATABASE_URL:-}" ]; then
-    database=$DATABASE_URL
-    return
-  fi
-  [ -n "${DATABASE_ADDRESS:-}" ] && [ -n "${DATABASE_PASSWORD:-}" ] ||
-    stop "DATABASE_ADDRESS or DATABASE_PASSWORD is missing."
-  [[ $DATABASE_ADDRESS =~ ^postgres(ql)?://postgres\.[a-z0-9]+:\[[^]]*\]@[^/]+/postgres$ ]] ||
-    stop "DATABASE_ADDRESS is not the Session pooler address with the password left out."
-  local password
-  password=$(jq -rn '$ENV.DATABASE_PASSWORD | @uri')
-  # GitHub hides the password itself in the log, but not this spelling of it. In this command, % is written %25.
-  echo "::add-mask::${password//%/%25}"
-  database="${DATABASE_ADDRESS/\[*\]/$password}?sslmode=require"
+  if [ -n "${DATABASE_URL:-}" ]; then database=$DATABASE_URL; else use_database_secrets; fi
 }

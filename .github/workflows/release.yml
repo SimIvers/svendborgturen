@@ -5,6 +5,8 @@ name: Release
 on:
   push:
     branches: [main]
+  # A button for releasing the newest version again. GitHub can't repeat a run that is older than 30 days.
+  workflow_dispatch:
 
 permissions:
   contents: read
