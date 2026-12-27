@@ -105,6 +105,25 @@ export const text = {
     keep: 'Behold pladsen',
     saved: 'Du er afmeldt turen.',
   },
+  cancelTrip: {
+    open: 'Aflys turen',
+    /** Read aloud, because there can be several trips. */
+    openLabel: (day: string, time: string) => `Aflys turen ${day} kl. ${time}`,
+    title: 'Aflys din tur?',
+    help: 'Turen forsvinder fra Find ture med det samme. Du kan ikke fortryde.',
+    booked: (count: number) => (count === 1 ? '1 passager har en plads.' : `${count} passagerer har en plads.`),
+    callAsWell: 'Der er kort tid til afgang. Ring eller skriv også til dine passagerer, så de når at høre det.',
+    message: 'Besked til passagererne (valgfri)',
+    submit: 'Aflys turen',
+    keep: 'Behold turen',
+    saved: 'Din tur er aflyst.',
+  },
+  cancelledTrip: {
+    mark: 'Aflyst',
+    yourMessage: 'Din besked',
+    driversMessage: 'Besked fra chaufføren',
+    tellPassengers: 'Ring eller skriv til dine passagerer, så de ved det.',
+  },
   messageHelp: 'Højst 200 tegn.',
   offerTrip: {
     link: 'Tilbyd tur',
@@ -239,6 +258,7 @@ export const text = {
     address_missing: 'Vælg en adresse på listen.',
     trip_full: 'En anden har lige taget den sidste plads. Find en anden tur.',
     trip_departed: 'Turen er kørt, så det er for sent.',
+    trip_cancelled: 'Turen er aflyst.',
     day_locked: 'Der er booket en plads, så datoen kan ikke ændres. Vælg den gamle dato, eller aflys turen, og slå en ny op.',
     seats_booked: 'Der er booket flere pladser, end du har valgt. Vælg flere, eller gå tilbage for at se dine passagerer.',
     trip_not_found: 'Turen findes ikke længere. Find en anden tur.',

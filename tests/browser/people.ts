@@ -26,13 +26,18 @@ interface Trip {
   seats?: number
 }
 
-/** A new made-up member who doesn't use the app. */
-async function memberAt(time: string, name?: string) {
-  const login = await createMember(database(), name)
+/** Someone who is signed in, but doesn't use the app. */
+async function signedInAt(time: string, login: { email: string; password: string }) {
   const member = connect(database(), database().publicKey, { global: { headers: { 'x-test-clock': time } } })
   const signedIn = await member.auth.signInWithPassword(login)
   if (signedIn.error) throw signedIn.error
-  return { member, login }
+  return member
+}
+
+/** A new made-up member who doesn't use the app. */
+async function memberAt(time: string, name?: string) {
+  const login = await createMember(database(), name)
+  return { member: await signedInAt(time, login), login }
 }
 
 /** A new made-up member posts these trips, without using the app. Returns their login. */
@@ -53,6 +58,15 @@ export async function bookTrip(driverName: string, time: string, name?: string) 
   const { error } = await member.rpc('book_seat', { trip_id: found.data[0].id, will_contact_driver: true })
   if (error) throw error
   return login
+}
+
+/** The driver cancels their first trip, without using the app. */
+export async function cancelTrip(login: { email: string; password: string }, time: string, message?: string) {
+  const driver = await signedInAt(time, login)
+  const found = await driver.from('trips_i_drive').select().order('departs_at').limit(1)
+  if (found.error) throw found.error
+  const { error } = await driver.rpc('cancel_trip', { trip_id: found.data[0].id, message })
+  if (error) throw error
 }
 
 /** Signs in a new made-up member through the sign-in screen. */

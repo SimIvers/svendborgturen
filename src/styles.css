@@ -910,6 +910,46 @@ h3 {
   font-weight: 600;
 }
 
+/* Like a full trip: a line and a word as well as the colour. */
+.trip.cancelled {
+  border: 1px solid var(--control);
+  background: transparent;
+}
+
+.cancelled-mark {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--warning);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* The place and time no longer count, but can still be read. */
+.cancelled .stops {
+  color: var(--muted);
+}
+
+.message {
+  overflow-wrap: anywhere;
+}
+
+.message span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.cancelled .passengers li {
+  border-color: var(--line);
+}
+
+.driving .button.secondary {
+  border-color: #9db8b9;
+  color: inherit;
+}
+
 /* Someone on the trip: who they are, then the buttons to call and text them. */
 .contact {
   display: flex;
@@ -1104,7 +1144,7 @@ h3 {
   text-align: center;
 }
 
-/* What slides up from the bottom: the calendar, and booking or leaving a trip */
+/* What slides up from the bottom: the calendar, and booking, leaving or cancelling a trip */
 
 .sheet {
   width: 100%;
