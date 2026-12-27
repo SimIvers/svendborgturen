@@ -6,6 +6,7 @@ import {
   bookedTrip,
   cancel,
   cancelled,
+  change,
   drives,
   find,
   joined,
@@ -14,14 +15,8 @@ import {
   post,
   postedTrip,
   savedNews,
-  trip,
   type Person,
 } from './trips'
-
-const change = (person: Person, trip_id: string) => {
-  const { direction, ...details } = trip
-  return person.rpc('change_trip', { trip_id, ...details })
-}
 
 beforeEach(() => setClock('2027-01-04T06:00:00+01:00'))
 

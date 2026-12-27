@@ -1,13 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { noAddress } from '../made-up-people'
 import { setClock, signedInMember, signedInWithoutDetails, visitor } from './people'
-import { book, drives, find, joined, post, postedTrip, trip, type Person } from './trips'
-
-const { direction: _, ...posted } = trip
-
-/** Changes a trip that was posted as `trip`. What isn't mentioned stays as it was. */
-const change = (person: Person, trip_id: string, changes: object = {}) =>
-  person.rpc('change_trip', { trip_id, ...posted, ...changes })
+import { book, change, drives, find, joined, post, postedTrip } from './trips'
 
 /** A new driver with one posted trip, and this many passengers on it. */
 async function tripWithPassengers(count: number, changes: object = {}) {

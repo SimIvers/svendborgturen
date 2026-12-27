@@ -5,7 +5,7 @@ import worker from '../../worker/index'
 import { connect, madeUpName } from '../made-up-people'
 import { makePhone, type Notice, type Phone } from '../push'
 import { setClock, signedInMember, signedInWithoutDetails, visitor } from './people'
-import { cancel, drives, find, post, type Person } from './trips'
+import { book, cancel, change, drives, find, leave, post, type Person } from './trips'
 
 const database = inject('database')
 // New ones in every run, made in the same way as in a release.
@@ -70,12 +70,12 @@ async function memberWithPhone() {
   return { member, phone }
 }
 
+/** Everything a phone was told. */
+const received = (phone: Phone): Notice[] =>
+  pushes.filter((push) => push.phone === phone.connection.endpoint).map((push) => phone.read(push.body))
+
 /** What a phone was told about trips by this driver. */
-const told = (phone: Phone, driver: string): Notice[] =>
-  pushes
-    .filter((push) => push.phone === phone.connection.endpoint)
-    .map((push) => phone.read(push.body))
-    .filter((notice) => notice.body.includes(driver))
+const told = (phone: Phone, driver: string) => received(phone).filter((notice) => notice.body.includes(driver))
 
 async function postAs(name: string, changes: object = {}) {
   const driver = await signedInMember(name)
@@ -178,6 +178,283 @@ describe('a new-trip alert', () => {
     await runSender()
 
     expect(told(phone, name)).toEqual([])
+  })
+})
+
+describe('a notification about a member’s own trip', () => {
+  /** Has turned new-trip alerts off, which must never stop these. */
+  async function memberWithoutAlerts() {
+    const { member, phone } = await memberWithPhone()
+    const name = madeUpName()
+    await member.rpc('update_my_profile', { name, phone: '12 34 56 78' })
+    await setAlerts(member, false)
+    return { member, phone, name }
+  }
+
+  async function postedBy(driver: Person, changes: object = {}) {
+    const { error } = await post(driver, changes)
+    if (error) throw error
+    return (await drives(driver)).data!.at(-1)!.id as string
+  }
+
+  /** A trip with one passenger. The driver has already heard about the booking. */
+  async function sharedTrip(changes: object = {}) {
+    const [driver, passenger, stranger] = await Promise.all([
+      memberWithoutAlerts(),
+      memberWithoutAlerts(),
+      memberWithoutAlerts(),
+    ])
+    const id = await postedBy(driver.member, changes)
+    await done(book(passenger.member, id))
+    await runSender()
+    pushes = []
+    return { id, driver, passenger, stranger }
+  }
+
+  /** Fails the test here if the operation is refused. */
+  async function done(operation: PromiseLike<{ error: { message: string } | null }>) {
+    const { error } = await operation
+    if (error) throw error
+  }
+
+  test('tells the driver when someone books, and nobody else', async () => {
+    const [driver, first, second] = await Promise.all([
+      memberWithoutAlerts(),
+      memberWithoutAlerts(),
+      memberWithoutAlerts(),
+    ])
+    const id = await postedBy(driver.member)
+    await done(book(first.member, id))
+    await runSender()
+    pushes = []
+
+    await done(book(second.member, id))
+    await runSender()
+
+    expect(received(driver.phone)).toEqual([
+      {
+        title: `${second.name} har booket en plads`,
+        body: 'Din tur til Nyborg\nMandag 4. januar kl. 07.30\n1 ledig plads',
+        open: '/mine-ture',
+        tag: expect.any(String),
+      },
+    ])
+    expect(pushes).toHaveLength(1)
+  })
+
+  test('tells the driver when someone leaves, with their message, and nobody else', async () => {
+    const { id, driver, passenger, stranger } = await sharedTrip({ direction: 'from_nyborg' })
+    await done(book(stranger.member, id))
+    await runSender()
+    pushes = []
+
+    await done(leave(passenger.member, id, 'Mit møde er aflyst.'))
+    await runSender()
+
+    expect(received(driver.phone)).toEqual([
+      {
+        title: `${passenger.name} har afmeldt sig`,
+        body: 'Din tur til Svendborg\nMandag 4. januar kl. 07.30\nBesked: Mit møde er aflyst.\n2 ledige pladser',
+        open: '/mine-ture',
+        tag: expect.any(String),
+      },
+    ])
+    expect(pushes).toHaveLength(1)
+  })
+
+  test('tells the passengers the new time and place, with the house number, and nobody else', async () => {
+    const { id, driver, passenger } = await sharedTrip()
+    const elsewhere = { street: 'Bergmannsvej', house_number: '4A', town: 'Thurø, 5700 Svendborg' }
+
+    await done(change(driver.member, id, { departure: '09:15', ...elsewhere }))
+    await runSender()
+
+    expect(received(passenger.phone)).toEqual([
+      {
+        title: 'Din tur til Nyborg er ændret',
+        body: `Mandag 4. januar kl. 09.15, ankomst ca. 09.55\nBergmannsvej 4A, Thurø, 5700 Svendborg\nChauffør: ${driver.name}`,
+        open: '/mine-ture',
+        tag: expect.any(String),
+      },
+    ])
+    expect(pushes).toHaveLength(1)
+  })
+
+  test.each([
+    ['time', { departure: '07:35' }],
+    ['house number', { house_number: '14' }],
+    ['street', { street: 'Kullinggade' }],
+    ['town', { town: '5881 Skårup' }],
+  ])('is sent when only the %s changes', async (_, changes) => {
+    const { id, driver, passenger } = await sharedTrip()
+
+    await done(change(driver.member, id, changes))
+    await runSender()
+
+    expect(received(passenger.phone)).toHaveLength(1)
+  })
+
+  test('is not sent when only the seats change, or nothing at all', async () => {
+    const { id, driver } = await sharedTrip()
+
+    await done(change(driver.member, id, { seats: 5 }))
+    await done(change(driver.member, id, { seats: 5 }))
+    await runSender()
+
+    expect(pushes).toEqual([])
+  })
+
+  test('says when the new time overlaps another trip the passenger is on, and only then', async () => {
+    const { id, driver, passenger, stranger } = await sharedTrip()
+    await done(book(stranger.member, id))
+    await postedBy(passenger.member, { departure: '09:00' })
+    await runSender()
+    pushes = []
+    const overlap = 'Den overlapper nu en anden af dine ture.'
+
+    // It arrives exactly when the other trip departs.
+    await done(change(driver.member, id, { departure: '08:20' }))
+    await runSender()
+    expect(received(passenger.phone).map(({ body }) => body.includes(overlap))).toEqual([false])
+
+    await done(change(driver.member, id, { departure: '08:21' }))
+    await runSender()
+    expect(received(passenger.phone).map(({ body }) => body.includes(overlap))).toEqual([false, true])
+    expect(received(stranger.phone).map(({ body }) => body.includes(overlap))).toEqual([false, false])
+  })
+
+  test('tells everyone on the trip when it is cancelled, with the driver’s message, and nobody else', async () => {
+    const { id, driver, passenger, stranger } = await sharedTrip()
+    const leaver = await memberWithoutAlerts()
+    await done(book(leaver.member, id))
+    await done(leave(leaver.member, id))
+    await done(book(stranger.member, id))
+    await runSender()
+    pushes = []
+
+    await done(cancel(driver.member, id, 'Bilen er gået i stykker.'))
+    await runSender()
+
+    const notice = {
+      title: 'Din tur til Nyborg er aflyst',
+      body: `Mandag 4. januar kl. 07.30\nBesked: Bilen er gået i stykker.\nChauffør: ${driver.name}`,
+      open: '/mine-ture',
+      tag: expect.any(String),
+    }
+    expect(received(passenger.phone)).toEqual([notice])
+    expect(received(stranger.phone)).toEqual([notice])
+    expect(pushes).toHaveLength(2)
+  })
+
+  test('leaves out the message when there is none', async () => {
+    const { id, driver, passenger, stranger } = await sharedTrip()
+    await done(book(stranger.member, id))
+    await runSender()
+    pushes = []
+
+    await done(leave(stranger.member, id, ' '))
+    await runSender()
+    await done(cancel(driver.member, id))
+    await runSender()
+
+    expect(received(driver.phone)[0]!.body).toBe('Din tur til Nyborg\nMandag 4. januar kl. 07.30\n2 ledige pladser')
+    expect(received(passenger.phone)[0]!.body).toBe(`Mandag 4. januar kl. 07.30\nChauffør: ${driver.name}`)
+  })
+
+  test('is not sent when the change is refused', async () => {
+    const { id, driver, passenger, stranger } = await sharedTrip({ seats: 1 })
+
+    expect((await book(stranger.member, id)).error?.message).toBe('trip_full')
+    expect((await leave(stranger.member, id)).error?.message).toBe('not_booked')
+    expect((await leave(passenger.member, id, 'a'.repeat(201))).error?.message).toBe('message_too_long')
+    expect((await change(driver.member, id, { day: '2027-01-05' })).error?.message).toBe('day_locked')
+    expect((await cancel(passenger.member, id)).error?.message).toBe('trip_not_found')
+    await runSender()
+
+    expect(pushes).toEqual([])
+  })
+
+  test('that is out of date is never sent late', async () => {
+    const { id, driver, passenger, stranger } = await sharedTrip()
+    answer = () => new Response(null, { status: 503 })
+    await done(book(stranger.member, id))
+    await done(change(driver.member, id, { departure: '08:00' }))
+    await expect(runSender()).rejects.toThrow()
+    pushes = []
+    answer = () => new Response(null, { status: 201 })
+
+    await done(leave(stranger.member, id))
+    await done(cancel(driver.member, id))
+    at('2027-01-04T06:30:00+01:00')
+    await runSender()
+
+    // Not that the trip is changed, after hearing that it is cancelled. The driver knows that nobody is coming.
+    expect(received(passenger.phone).map(({ title }) => title)).toEqual(['Din tur til Nyborg er aflyst'])
+    expect(pushes).toHaveLength(1)
+  })
+
+  test('about someone who booked and left again says only that they left', async () => {
+    const { id, driver, stranger } = await sharedTrip()
+
+    await done(book(stranger.member, id))
+    await done(leave(stranger.member, id))
+    await runSender()
+
+    expect(received(driver.phone).map(({ title }) => title)).toEqual([`${stranger.name} har afmeldt sig`])
+  })
+
+  test('about a change does not reach someone who has left in the meantime', async () => {
+    const { id, driver, passenger } = await sharedTrip()
+
+    await done(change(driver.member, id, { departure: '08:00' }))
+    await done(leave(passenger.member, id))
+    await runSender()
+
+    expect(received(passenger.phone)).toEqual([])
+    expect(received(driver.phone)).toHaveLength(1)
+  })
+
+  test('still gets through just after departure, because someone may be waiting', async () => {
+    const [cancelledTrip, forgotten] = await Promise.all([sharedTrip(), sharedTrip()])
+    pushes = []
+    at('2027-01-04T07:29:50+01:00')
+    await done(cancel(cancelledTrip.driver.member, cancelledTrip.id))
+
+    at('2027-01-04T07:30:10+01:00')
+    await runSender()
+    expect(received(cancelledTrip.passenger.phone)).toHaveLength(1)
+
+    at('2027-01-04T07:29:50+01:00')
+    await done(cancel(forgotten.driver.member, forgotten.id))
+    at('2027-01-04T08:10:00+01:00')
+    await runSender()
+    expect(received(forgotten.passenger.phone)).toEqual([])
+  })
+
+  test('goes before new-trip alerts when there are more than can be sent at once', async () => {
+    const { id, driver, passenger } = await sharedTrip({ departure: '10:00' })
+    const crowd = await memberWithPhone()
+    for (let i = 0; i < 9; i++) await crowd.member.rpc('connect_phone', makePhone().connection)
+    for (let i = 0; i < 3; i++) await postAs(madeUpName())
+    await done(cancel(driver.member, id))
+
+    await runSender()
+
+    expect(received(passenger.phone)).toHaveLength(1)
+  })
+
+  test('waits while the app has gone back to the previous version, which can’t say what it is about', async () => {
+    const { id, driver, passenger } = await sharedTrip()
+    await done(cancel(driver.member, id))
+    const { phone } = await memberWithPhone()
+    const name = madeUpName()
+    await postAs(name)
+
+    const { data } = await visitor().rpc('claim_deliveries', { sender_key: settings.SENDER_KEY, most: 25 })
+    expect(data).toMatchObject([{ kind: 'new_trip', endpoint: phone.connection.endpoint, driver_name: name }])
+
+    await runSender()
+    expect(received(passenger.phone)).toHaveLength(1)
   })
 })
 
@@ -296,12 +573,14 @@ describe('sending', () => {
   test('is not for anyone else', async () => {
     const { member } = await memberWithPhone()
     for (const person of [visitor(), member]) {
-      const claimed = await person.rpc('claim_deliveries', { sender_key: 'a guess', most: 40 })
+      const claimed = await person.rpc('claim_notifications', { sender_key: 'a guess', most: 40 })
+      const claimedBefore = await person.rpc('claim_deliveries', { sender_key: 'a guess', most: 40 })
       const reported = await person.rpc('report_deliveries', { sender_key: 'a guess', delivered: [], gone: [] })
       expect(claimed.error).toBeTruthy()
+      expect(claimedBefore.error).toBeTruthy()
       expect(reported.error).toBeTruthy()
     }
-    expect((await visitor().rpc('claim_deliveries', { sender_key: null, most: 40 })).error?.message).toBe('sender_unknown')
+    expect((await visitor().rpc('claim_notifications', { sender_key: null, most: 40 })).error?.message).toBe('sender_unknown')
   })
 })
 

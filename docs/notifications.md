@@ -2,16 +2,20 @@
 
 1. **A member turns them on.** The phone asks for permission, and gives the app an address at its own notification service: Apple's for iPhones, usually Google's for Android. The database keeps that address.
 2. **A driver posts a trip.** The database saves the trip and one message for each member who wants new-trip alerts, in the same step. Either both are saved or neither is.
+
+   The same happens when someone books or leaves (a message to the driver), and when a trip gets a new time or place or is cancelled (a message to each passenger). These come even if new-trip alerts are turned off.
 3. **Within a minute, the message is sent.** A small program at Cloudflare (`worker/notifications.ts`) asks the database every minute for messages that are waiting. It locks each one so that only that phone can read it, and hands it to Apple or Google, who deliver it.
-4. **If that fails, it is tried again** after 1, 2, 4 minutes and so on, at most an hour apart. It stops when the trip departs or after 12 tries.
+4. **If that fails, it is tried again** after 1, 2, 4 minutes and so on, at most an hour apart. It stops after 12 tries, or when it is too late to be useful. A new-trip alert is useful until the trip departs or is cancelled. A message about someone's own trip is useful until 40 minutes after departure, or until there is newer news. For example, nobody hears that a trip has a new time after hearing that it is cancelled.
 
 Signing out, or changing the password on another phone, stops notifications on that phone.
 
 ## Things to know
 
 - **On iPhone** it only works when the app is on the home screen, with iOS 16.4 or newer. Apple decides this.
-- **25 messages are sent a minute** at most, because Cloudflare's free plan limits how much the program may calculate. Messages about the soonest trips go first. If hundreds of members turn alerts on, a new trip takes several minutes to reach everyone, and it is time to look at this again.
+- **25 messages are sent a minute** at most, because Cloudflare's free plan limits how much the program may calculate. Messages about people's own trips go first, and then alerts about the soonest trips. If hundreds of members turn alerts on, a new trip takes several minutes to reach everyone, and it is time to look at this again.
 - **Failed sending** shows up at Cloudflare: **Workers & Pages**, choose the app, **Logs**. Issue #26 adds a warning by email.
+- **If the app goes back to a version from before own-trip messages existed**, those messages wait in the database until the newer version is back, or until they are too late. New-trip alerts keep working.
+- **Only a passenger on the trip** gets a house number in a notification, and only when the time or place has changed.
 
 ## The keys
 
@@ -34,3 +38,4 @@ The automatic tests can't do this part. Use the [test version](https://svendborg
 4. Within about a minute, both phones should show the trip: which way, day, departure and arrival, street and town, driver and seats, and no house number.
 5. Tap it. The app should open on that trip.
 6. Turn off **Besked om nye ture** on one phone and post another trip. Only the other phone should show it.
+7. Try the messages about own trips. Let one phone's member book a trip that the other one drives, then change the time, then cancel it. The driver's phone should show the booking. The passenger's phone should show the new time, and then that the trip is cancelled. Tap one: the app should open on **Mine ture**.

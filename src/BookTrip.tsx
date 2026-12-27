@@ -54,6 +54,7 @@ export function BookTrip({ trip, onRefused, onClose }: BookTripProps) {
           <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
           <Stops trip={trip} place={`${trip.street}, ${trip.town}`} />
           <Driver name={trip.driver_name} />
+          {!mustContactDriver && <p className="help">{text.bookTrip.tellsDriver}</p>}
           <p className="help">{text.bookTrip.whoSees}</p>
           {mustContactDriver && !problem && (
             <p role="alert" className="note urgent">

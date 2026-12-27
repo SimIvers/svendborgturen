@@ -87,6 +87,7 @@ export const text = {
     title: 'Book en plads?',
     // The special hyphen keeps the word on one line.
     whoSees: 'Chaufføren kan se dit navn, telefonnummer og din e\u2011mail. De andre passagerer kan kun se dit navn.',
+    tellsDriver: 'Når du booker, sender vi en notifikation til chaufføren.',
     contactDriver:
       'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket.',
     submit: 'Book plads',
@@ -123,7 +124,7 @@ export const text = {
     mark: 'Aflyst',
     yourMessage: 'Din besked',
     driversMessage: 'Besked fra chaufføren',
-    tellPassengers: 'Ring eller skriv til dine passagerer, så de ved det.',
+    tellPassengers: 'Passagerer med notifikationer får besked. Ring eller skriv, hvis du vil være sikker.',
   },
   messageHelp: 'Højst 200 tegn.',
   offerTrip: {
@@ -151,6 +152,18 @@ export const text = {
     when: (day: string, departure: string, arrival: string) => `${day} kl. ${departure}, ankomst ca. ${arrival}`,
     who: (driver: string, seats: string) => `${driver} kører, ${seats}`,
   },
+  /** Notifications about a trip that the member is on. */
+  ownTrip: {
+    name: { to_nyborg: 'Din tur til Nyborg', from_nyborg: 'Din tur til Svendborg' },
+    booked: (passenger: string) => `${passenger} har booket en plads`,
+    left: (passenger: string) => `${passenger} har afmeldt sig`,
+    changed: (trip: string) => `${trip} er ændret`,
+    cancelled: (trip: string) => `${trip} er aflyst`,
+    when: (day: string, departure: string) => `${day} kl. ${departure}`,
+    overlaps: 'Den overlapper nu en anden af dine ture.',
+    written: (message: string) => `Besked: ${message}`,
+    driver: (name: string) => `Chauffør: ${name}`,
+  },
   notifications: {
     title: 'Få besked på telefonen',
     intro: 'Besked om ture kommer som notifikationer. Vi sender den ikke på e-mail.',
@@ -159,7 +172,7 @@ export const text = {
     turnOn: 'Slå notifikationer til',
     later: 'Ikke nu',
     alerts: 'Besked om nye ture',
-    alertsHelp: 'Når andre slår en tur op.',
+    alertsHelp: 'Når andre slår en tur op. Gælder ikke besked om dine egne ture.',
     /** Whether notifications work on this phone. */
     states: {
       on: { name: 'Slået til på denne telefon', help: 'Du kan slå dem fra i telefonens indstillinger.' },
@@ -224,7 +237,8 @@ export const text = {
     seatsHelp: (booked: number) => (booked ? `Uden dig selv. ${booked} er booket.` : 'Uden dig selv'),
     submit: 'Gem ændringer',
     saved: 'Din tur er ændret.',
-    savedTellPassengers: 'Din tur er ændret. Ring eller skriv til dine passagerer, så de ved det.',
+    savedTellPassengers:
+      'Din tur er ændret. Passagerer med notifikationer får besked. Ring eller skriv, hvis du vil være sikker.',
   },
   save: 'Gem',
   showPassword: 'Vis',
