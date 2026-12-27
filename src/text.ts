@@ -373,6 +373,7 @@ export const text = {
     address_not_picked: 'Vælg en adresse på listen, eller lad feltet stå tomt.',
     address_invalid: 'Adressen kan ikke bruges. Vælg en anden på listen, eller lad feltet stå tomt.',
     not_adult: 'Du skal være 18 år eller ældre for at være med.',
+    email_refused: 'E-mailen kan ikke bruges til at oprette en profil.',
     day_missing: 'Vælg en dato.',
     time_missing: 'Vælg et tidspunkt.',
     time_skipped: 'Tidspunktet findes ikke den nat, fordi uret stilles frem. Vælg et andet.',

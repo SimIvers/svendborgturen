@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { createHash } from 'node:crypto'
 import { madeUpEmail } from '../emails'
 import { expectAccessible } from './accessibility'
-import { addressSearch, codeFor, leakedPasswords, signIn, signInNewMember } from './people'
+import { addressSearch, codeFor, leakedPasswords, removedMember, signIn, signInNewMember } from './people'
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 const press = (page: Page, name: string) => page.getByRole('button', { name }).click()
@@ -298,4 +298,21 @@ test('a member whose sign-in is no longer valid comes to the front page', async 
   await page.reload()
 
   await expect(heading(page, 'Kør sammen til toget')).toBeVisible()
+})
+
+test('someone who was removed is told that the email is refused, and can choose another', async ({ page }) => {
+  await leakedPasswords(page)
+  const { email } = await removedMember()
+
+  await confirmEmail(page, email)
+  await choosePassword(page)
+  await page.getByLabel('Navn').fill('Asta Prøvesen')
+  await page.getByLabel('Telefon').fill('12 34 56 78')
+  await page.getByLabel('Jeg er 18 år eller ældre').check()
+  await press(page, 'Opret profil')
+
+  await expect(page.getByText('E-mailen kan ikke bruges til at oprette en profil.')).toBeVisible()
+  await expectAccessible(page)
+  await press(page, 'Brug en anden e-mail')
+  await expect(heading(page, 'Hvad er din e-mail?')).toBeVisible()
 })
