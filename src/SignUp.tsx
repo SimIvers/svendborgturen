@@ -1,4 +1,3 @@
-import type { Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { AddressField } from './AddressField'
@@ -10,19 +9,17 @@ import { problemWithPassword } from './passwords'
 import { PrivacyLink } from './Privacy'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
-import { isTestVersion, madeUpEmail } from './testVersion'
+import { isTestVersion } from './testVersion'
 import { text } from './text'
 
 export function EmailStep() {
-  const [suggestion] = useState(() => (isTestVersion ? madeUpEmail() : undefined))
   return (
     <EmailForm
       step={1}
       back="/"
       title={text.signUp.email.title}
       intro={text.signUp.email.intro}
-      help={text.signUp.email.help}
-      suggestion={suggestion}
+      help={isTestVersion ? text.testVersion.email : text.signUp.email.help}
       next="/opret-profil/kode"
       extra={<PrivacyLink from="/opret-profil" />}
     />
@@ -50,20 +47,15 @@ export function CodeStep() {
       }}
       extra={<NewCodeButton key={attempt} email={email} />}
     >
-      {isTestVersion && <p className="note">{text.testVersion.code}</p>}
       <CodeField />
     </Form>
   )
 }
 
-/** Only the test version gives people a password before they choose one. See emailCodes.ts. */
-const temporaryPassword = (session: Session | null) =>
-  session?.user.user_metadata.temporary_password as string | undefined
-
 /** Someone who signed in with a password must have chosen one already. Someone who used a code may not have. */
 async function hasChosenPassword() {
   const { session } = (await supabase.auth.getSession()).data
-  if (!session || temporaryPassword(session)) return false
+  if (!session) return false
   // The sign-in itself says how it was made. Reading it here needs no connection.
   const content = session.access_token.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/')
   const { amr = [] } = JSON.parse(atob(content)) as { amr?: { method: string }[] }
@@ -111,11 +103,7 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
       onSubmit={async ({ password = '' }) => {
         const problem = await problemWithPassword(password)
         if (problem) return { password: problem }
-        const temporary = temporaryPassword((await supabase.auth.getSession()).data.session)
-        const { error } = await supabase.auth.updateUser({
-          password,
-          ...(temporary && { current_password: temporary, data: { temporary_password: null } }),
-        })
+        const { error } = await supabase.auth.updateUser({ password })
         // Someone who stopped after this step may choose the same password again.
         if (error && error.code !== 'same_password') return { password: problemFrom(error) }
         onDone()

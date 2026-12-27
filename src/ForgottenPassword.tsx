@@ -6,7 +6,6 @@ import { Form, PasswordField } from './Form'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
 import { createTemporaryClient, supabase } from './supabase'
-import { isTestVersion } from './testVersion'
 import { text } from './text'
 
 export function ForgottenPassword() {
@@ -36,7 +35,6 @@ export function ResetPassword() {
       extra={<NewCodeButton key={attempt} email={email} />}
       onSubmit={async ({ code, password = '' }) => {
         setAttempt(attempt + 1)
-        if (isTestVersion) return { form: 'test_no_reset' }
         // The password comes first, so that one we refuse doesn't use up the code.
         const problem = await problemWithPassword(password)
         const token = tidyCode(code)
@@ -62,7 +60,6 @@ export function ResetPassword() {
         if (error) return { form: problemFrom(error) }
       }}
     >
-      {isTestVersion && <p className="note">{text.testVersion.noReset}</p>}
       <CodeField />
       <PasswordField
         name="password"

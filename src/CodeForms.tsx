@@ -10,8 +10,6 @@ interface EmailFormProps {
   title: string
   intro: string
   help?: string
-  /** Filled in from the start. */
-  suggestion?: string
   /** The address of the screen where the code is typed. */
   next: string
   /** Shown below the button. */
@@ -19,7 +17,7 @@ interface EmailFormProps {
 }
 
 /** Asks for an email, sends a code to it and goes on to the next screen. */
-export function EmailForm({ help, suggestion, next, ...screen }: EmailFormProps) {
+export function EmailForm({ help, next, ...screen }: EmailFormProps) {
   const navigate = useNavigate()
   return (
     <Form
@@ -41,7 +39,6 @@ export function EmailForm({ help, suggestion, next, ...screen }: EmailFormProps)
         help={help}
         type="email"
         autoComplete="email"
-        defaultValue={suggestion}
       />
     </Form>
   )
