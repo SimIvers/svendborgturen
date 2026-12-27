@@ -1,0 +1,71 @@
+# How the app is tested
+
+Every change goes through the same four steps. If something fails, it stops there.
+
+```mermaid
+flowchart TD
+  A[1. A change is made, starting with a test] --> B[2. Checks on the pull request]
+  B -->|all green| C[Merged into main]
+  C --> D[Checks again, then the test version is updated]
+  D --> E[3. A robot opens the real test version]
+  E -->|works| F[The owner tries it and approves]
+  F --> G[Live is updated, and a robot opens it too]
+  G --> H[4. A daily check every morning]
+```
+
+## 1. While a change is made
+
+A new feature or a fix starts with a test that fails. The code is written until it passes. So every rule in the app has a test that would notice if it stopped working.
+
+## 2. On every pull request
+
+A *pull request* is a proposed change on GitHub. It can't be merged before these are green:
+
+| Check | What it does |
+|---|---|
+| **Type check** | Finds pieces of code that don't fit together |
+| **Member tests** | Made-up members try what they may and may not do, in a real database. They also cover notifications, emails, clean-up and backups |
+| **Browser tests** | Green when these three are: |
+| · **Android** | A robot uses every screen in Chrome's engine at phone size, and checks that it works for people with poor eyesight or a screen reader |
+| · **iPhone and whole story** | The same screens in Safari's engine, which every browser on an iPhone uses. Then the whole story, see below |
+| · **Previous app with new database** | Checks that a release can be undone, see below |
+| **Secret scan** | Finds passwords or keys published by mistake |
+| **Component scan** | Finds components with a known serious security problem |
+
+**The whole story** (`tests/browser/whole-story.spec.ts`) is an *end-to-end test*: it takes no shortcuts. One person with an Android phone and one with an iPhone sign up with an emailed code. One posts a trip, the other gets the notification and books, the time changes, and the trip is cancelled. The program that sends notifications at Cloudflare does the sending. It finds parts that work alone but not together.
+
+**Previous app with new database** (`scripts/check-previous-app.sh`) only has work to do when a change touches the database. It fills a database with the previous app, updates it as a release does, and runs all the previous app's Android tests again. It also refuses a change to a migration (a database update) that was already merged. It compares with the last merged change. Live may be further behind, so wait with removing something from the database until live has the app that no longer uses it.
+
+## 3. After every release
+
+A robot opens the real address on both kinds of phone (`tests/deployed`). It checks that the app opens, that the database answers, that a stranger can't read anything about members, and that the program at Cloudflare is there. It changes nothing.
+
+If this fails on the test version, live can't be approved. If it fails on live, [go back to the previous version](releases.md#going-back-to-the-previous-version).
+
+## 4. Every morning
+
+The [Daily check](https://github.com/SimIvers/svendborgturen/actions/workflows/daily-check.yml) opens the live version. It also asks the address search and the list of leaked passwords a question each (`tests/outside`), because they belong to others and can change without telling us. If something is wrong, the owner gets [an email](warnings.md).
+
+Between the checks, the app itself reports crashes, see [Warnings by email](warnings.md).
+
+GitHub turns off daily jobs in a public repository after 60 days without changes, and emails the owner first. Turn it on again with the button on the page above.
+
+## When a check is red
+
+1. Open the red check on the pull request, and find the line with ✘. The name of the test says what no longer works.
+2. For the browser tests, open **Summary** and download **what-failed** at the bottom. It has a picture of the screen, and a recording called `trace.zip` that can be opened on [trace.playwright.dev](https://trace.playwright.dev). They are kept for a week and show only made-up people.
+3. Fix the code. Never delete, skip or weaken a test to make it green.
+
+## What a person still has to try
+
+- **Real notifications on real phones.** The tests stop at the door of Apple's and Google's services.
+- **Real emails**, and whether they land in spam.
+- **How it feels** on a phone in the hand. Try each release on the test version before approving live.
+
+## For whoever changes the code
+
+- Tests of single rules belong in `tests/members`, and tests of single screens in `tests/browser`. Keep the whole story to the main road.
+- Safari's engine in the tests has no notifications, so `phoneThatAnswers` adds made-up ones. While Playwright's clock is running, it also hides the details of a crash.
+- The app's background program (`public/service-worker.js`) is turned off in the iPhone tests, because Playwright can't control the engine's requests once it runs. Tests of it need `test.skip(({ browserName }) => browserName === 'webkit', …)`.
+- If a rule is changed on purpose, a test of the previous app may have to fail. Write why in the new migration, with a line for each test: `-- previous app may fail: the name of the test`.
+- We don't compare pictures of the screens. They change with every small adjustment, and would be red far more often than something is wrong.

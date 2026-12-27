@@ -37,15 +37,15 @@ The app uses the database on your computer by itself. To build it for another da
 
 ## Run the tests
 
-There are two kinds, and each has an example to copy:
+[How the app is tested](docs/testing.md) explains the whole flow. There are two kinds, and each has an example to copy:
 
 - **Member tests** sign in as made-up members and check what they can and can't do in a real database. Example: `tests/members/sign-up.test.ts`.
-- **Browser tests** open the whole app at phone size, in the same server that Cloudflare uses, and press the buttons. They also check that each screen works for people with poor eyesight or a screen reader. Example: `tests/browser/sign-up.spec.ts`.
+- **Browser tests** open the whole app at phone size, in the same server that Cloudflare uses, and press the buttons. They run in the engines of Chrome (Android) and Safari (iPhone). They also check that each screen works for people with poor eyesight or a screen reader. Example: `tests/browser/sign-up.spec.ts`.
 
-The first time, download the browser that the tests use:
+The first time, download the browsers that the tests use:
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium webkit
 ```
 
 The test of the backups needs [age](https://github.com/FiloSottile/age#installation), a small program that locks files.
@@ -59,7 +59,7 @@ npm run typecheck      # check that the pieces of code fit together
 npm run db:stop        # stop the database when you are done
 ```
 
-You can run one kind with `npm run test:members` or `npm run test:browser`. After changing or downloading something in the `supabase` folder, run `npm run db:reset` to rebuild the database. This deletes what is in the copy on your computer, and nothing else.
+You can run one kind with `npm run test:members` or `npm run test:browser`, and one phone with `npm run test:browser -- --project iphone` (or `android`). After changing or downloading something in the `supabase` folder, run `npm run db:reset` to rebuild the database. This deletes what is in the copy on your computer, and nothing else.
 
 ### Setting the clock in a test
 
@@ -78,7 +78,7 @@ GitHub runs these on every pull request and before every release, and shows a re
 |---|---|
 | Type check | Pieces of code that don't fit together |
 | Member tests | A rule in the database that no longer works |
-| Browser tests | A screen that no longer works or is hard to use |
+| Browser tests | A screen that no longer works or is hard to use on Android or iPhone, or a database change that the previous app can't live with |
 | Secret scan | Passwords or keys published by mistake |
 | Component scan | Components with a known serious security problem |
 

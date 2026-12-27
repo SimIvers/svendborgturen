@@ -2,8 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { expectAccessible } from './accessibility'
 import { signInNewMember } from './people'
 
-// The browser that Playwright normally uses leaves out some of what the phone does in the background.
-test.use({ channel: 'chromium' })
+test.skip(({ browserName }) => browserName === 'webkit', 'The background program is only tested in Chromium, see playwright.config.ts')
 
 const message = (page: Page) => page.getByRole('main').getByText('Vi kan ikke få forbindelse. Tjek dit internet, og prøv igen.')
 

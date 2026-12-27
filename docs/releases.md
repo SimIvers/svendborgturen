@@ -12,7 +12,7 @@ There are two copies of the app. They share no database, keys or data.
 
 ## Releasing a change
 
-1. Merge the pull request. GitHub runs the checks again, then updates the test version. This takes some minutes.
+1. Merge the pull request. GitHub runs the checks again, updates the test version, and [lets a robot open it](testing.md#3-after-every-release). This takes some minutes.
 2. Open [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml) and choose the newest run. The box **Test version** has a link. Try the change on your phone.
 3. Happy with it? In the same run, press **Review deployments**, tick **live**, and press **Approve and deploy**.
 
@@ -36,7 +36,7 @@ Three things to know:
 
 ### Rule for changing the database
 
-The previous app must keep working after a database change, or going back would not help. Add new things in one release, and remove what they replace in a later one. Never edit a migration (a file in `supabase/migrations`) that has been merged. Add a new one.
+The previous app must keep working after a database change, or going back would not help. Add new things in one release, and remove what they replace in a later one. Never edit a migration (a file in `supabase/migrations`) that has been merged. Add a new one. A check on every pull request makes sure of this, see [How the app is tested](testing.md).
 
 ## Can Supabase pause the live version?
 
