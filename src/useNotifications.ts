@@ -4,8 +4,11 @@ import { problemFrom } from './problems'
 import { supabase } from './supabase'
 import type { Problem } from './text'
 
-/** Whether the member gets notifications on this phone, and whether they want new-trip alerts. */
-export function useNotifications() {
+/**
+ * Whether the member gets notifications on this phone, and whether they want new-trip alerts.
+ * It is looked up again when `visit` changes.
+ */
+export function useNotifications(visit?: string) {
   /** Undefined until we know. */
   const [phone, setPhone] = useState<PhoneState>()
   const [wantsAlerts, setWantsAlerts] = useState<boolean>()
@@ -44,7 +47,7 @@ export function useNotifications() {
     }
     document.addEventListener('visibilitychange', refresh)
     return () => document.removeEventListener('visibilitychange', refresh)
-  }, [load])
+  }, [load, visit])
 
   /** Asks for permission. Call it straight from a tap, or an iPhone refuses to ask. */
   const turnOn = useCallback(async () => {

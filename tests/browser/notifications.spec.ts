@@ -127,18 +127,108 @@ test.describe('on an iPhone', () => {
     await expectAccessible(page)
   })
 
-  test('from the home screen, Find trips leads on to the last step', async ({ page }) => {
+  test.describe('from the home screen', () => {
+    const reminder = (page: Page) => page.getByRole('region', { name: 'Husk notifikationer' })
+    const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name })
+
+    /** The app on the home screen starts without permission, whatever the member chose in the browser. */
+    async function openFromHomeScreen(page: Page, answer: NotificationPermission) {
+      await phoneThatAnswers(page, answer)
+      await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
+      return signInNewMember(page)
+    }
+
+    test('a reminder stays in view while the member looks for trips', async ({ page }) => {
+      await setClock(page, now)
+      const name = madeUpName()
+      await postTrips(
+        name,
+        now,
+        ['07:00', '09:00', '11:00', '13:00', '15:00'].map((departure) => ({ day: '2026-03-03', departure })),
+      )
+      await page.setViewportSize({ width: 320, height: 568 })
+      await openFromHomeScreen(page, 'granted')
+
+      await expect(reminder(page)).toContainText('Du får ikke besked om ture.')
+      await expect(reminder(page)).toBeInViewport({ ratio: 1 })
+      await expectAccessible(page)
+      await card(page, name).last().scrollIntoViewIfNeeded()
+      await expect(reminder(page)).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+
+      // Also with large text, it leaves most of the screen to the trips.
+      await page.evaluate(() => (document.documentElement.style.fontSize = '150%'))
+      const { height } = (await reminder(page).boundingBox())!
+      expect(height).toBeLessThan(568 / 4)
+      await expect(page.getByRole('navigation')).toBeInViewport({ ratio: 1 })
+      await page.evaluate(() => (document.documentElement.style.fontSize = ''))
+
+      // It isn't in the way.
+      await card(page, name).last().getByRole('button', { name: 'Book plads' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Fortryd' }).click()
+
+      await tab(page, 'Mine ture').click()
+      await expect(reminder(page)).toBeInViewport({ ratio: 1 })
+      // The profile has the whole explanation and the same button.
+      await tab(page, 'Min profil').click()
+      await expect(page.getByText('Ikke slået til på denne telefon')).toBeVisible()
+      await expect(reminder(page)).toHaveCount(0)
+      await page.goto('/')
+      await expect(reminder(page)).toBeVisible()
+    })
+
+    test('one tap in the reminder turns notifications on, and it is gone', async ({ page }) => {
+      await openFromHomeScreen(page, 'granted')
+
+      await reminder(page).getByRole('button', { name: 'Slå til' }).click()
+
+      await expect(page.getByText('Slået til på denne telefon', { exact: true })).toBeVisible()
+      const asked = page.waitForResponse('**/rpc/connect_phone')
+      await press(page, 'Tilbage')
+      await expect(heading(page, 'Find ture')).toBeVisible()
+      await asked
+      await expect(reminder(page)).toHaveCount(0)
+    })
+
+    test('the reminder leads to help when the phone blocks notifications', async ({ page }) => {
+      await openFromHomeScreen(page, 'denied')
+      await reminder(page).getByRole('button', { name: 'Slå til' }).click()
+      await expect(page.getByText('Blokeret på denne telefon')).toBeVisible()
+      await press(page, 'Tilbage')
+
+      await reminder(page).getByRole('button', { name: 'Se hvordan' }).click()
+
+      await expect(page.getByText('Åbn telefonens indstillinger')).toBeVisible()
+    })
+
+    test('the reminder stays away once closed, until someone signs in again', async ({ page }) => {
+      const login = await openFromHomeScreen(page, 'granted')
+
+      await reminder(page).getByRole('button', { name: 'Luk påmindelsen' }).click()
+
+      await expect(reminder(page)).toHaveCount(0)
+      await expect(page.getByRole('navigation')).toBeFocused()
+      const asked = page.waitForResponse('**/rest/v1/my_notifications*')
+      await page.reload()
+      await asked
+      await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'false')
+      await expect(reminder(page)).toHaveCount(0)
+
+      await tab(page, 'Min profil').click()
+      await press(page, 'Log ud')
+      await page.getByRole('link', { name: 'Log ind' }).click()
+      await signIn(page, login)
+      await expect(reminder(page)).toBeVisible()
+    })
+  })
+
+  test('in the browser there is no reminder, because they may have chosen to do without', async ({ page }) => {
     await phoneThatAnswers(page, 'granted')
-    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
+    const asked = page.waitForResponse('**/rest/v1/my_notifications*')
     await signInNewMember(page)
-
-    await press(page, 'Gør det nu')
-    await press(page, 'Slå notifikationer til')
-    await expect(page.getByText('Slået til på denne telefon', { exact: true })).toBeVisible()
-    await page.goto('/')
+    await asked
     await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'false')
-
-    await expect(page.getByRole('button', { name: 'Gør det nu' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Husk notifikationer' })).toHaveCount(0)
   })
 })
 

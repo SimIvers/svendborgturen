@@ -89,6 +89,12 @@ export const MinusIcon = () => (
   </Icon>
 )
 
+export const CloseIcon = () => (
+  <Icon>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+)
+
 export const CalendarIcon = () => (
   <Icon>
     <rect x="4" y="5.5" width="16" height="14.5" rx="2" />

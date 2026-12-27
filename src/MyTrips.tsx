@@ -9,10 +9,10 @@ import { LeaveTrip } from './LeaveTrip'
 import { text } from './text'
 import { dayName, dayOf, hasDeparted, timeOf } from './time'
 import { NotificationRisk } from './NotificationParts'
+import { useTabContext } from './NotificationReminder'
 import { NewsList, useNews, useNewsToRead } from './TripNews'
 import { Contact, LoadingTrips, MapLink, NoTrips, Seats, Stops, TellYourself, TripHeading, TripsTitle } from './TripParts'
 import { driverOf, useTrips, type CancelledTrip, type Person, type Trip, type TripIDrive, type TripIJoined } from './trips'
-import { useNotifications } from './useNotifications'
 
 export function MyTrips() {
   const driving = useTrips('trips_i_drive')
@@ -20,7 +20,7 @@ export function MyTrips() {
   const cancelled = useTrips('cancelled_trips')
   const news = useNews()
   const newsToRead = useNewsToRead()
-  const notifications = useNotifications()
+  const { notifications, isReminded } = useTabContext()
   const lists = [driving, joined, cancelled]
   const problem = [...lists, news].find((list) => list.problem)?.problem
   const loadAll = () => [...lists, news].forEach((list) => list.load())
@@ -78,7 +78,7 @@ export function MyTrips() {
       </p>
       {peopleToTell && <TellYourself people={peopleToTell} />}
       <NewsList news={newsToRead} />
-      {lists.some((list) => list.trips?.length) && <NotificationRisk notifications={notifications} />}
+      {lists.some((list) => list.trips?.length) && <NotificationRisk notifications={notifications} isReminded={isReminded} />}
       {leaving && (
         <LeaveTrip
           trip={leaving}

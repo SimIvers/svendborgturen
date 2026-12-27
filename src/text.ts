@@ -263,9 +263,14 @@ export const text = {
     submit: 'Få besked om nye ture',
     on: 'Du får besked, når nogen slår en ny tur op.',
   },
-  lastStep: {
-    explanation: 'Du mangler kun at slå notifikationer til, så du får besked om ture.',
-    submit: 'Gør det nu',
+  /** Above the tabs in the app on the home screen, until notifications are on or the member closes it. */
+  reminder: {
+    label: 'Husk notifikationer',
+    explanation: 'Du får ikke besked om ture.',
+    turnOn: 'Slå til',
+    /** Leads to the explanation, when the phone blocks them. */
+    showHow: 'Se hvordan',
+    close: 'Luk påmindelsen',
   },
   changeTrip: {
     link: 'Ændr',
@@ -448,7 +453,7 @@ export const text = {
         ],
         after: [
           'Loven kræver en grund til at bruge dine oplysninger. Vi bruger de fleste, fordi vi ellers ikke kan levere det, du har tilmeldt dig (databeskyttelsesforordningens artikel 6, stk. 1, litra b). Sikkerhed, fejlrapporter, sikkerhedskopier, statistik, svar på henvendelser og beskyttelse mod misbrug bygger på vores interesse i en tryg app, der virker (litra f). Notifikationer på telefonen kræver, at du siger ja (litra a).',
-          'På din telefon gemmer appen, at du er logget ind, og hvilke nyheder om dine ture du har set. Den bruger ikke cookies til reklamer eller statistik.',
+          'På din telefon gemmer appen, at du er logget ind, hvilke nyheder om dine ture du har set, og om du har lukket påmindelsen om notifikationer. Den bruger ikke cookies til reklamer eller statistik.',
         ],
       },
       {
