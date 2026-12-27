@@ -19,6 +19,12 @@ export const book = (person: Person, trip_id: string, changes: object = {}) => p
 export const leave = (person: Person, trip_id: string, message?: string | null) =>
   person.rpc('leave_trip', { trip_id, message })
 
+const { direction: _, ...posted } = trip
+
+/** Changes a trip that was posted as `trip`. What isn't mentioned stays as it was. */
+export const change = (person: Person, trip_id: string, changes: object = {}) =>
+  person.rpc('change_trip', { trip_id, ...posted, ...changes })
+
 export const cancel = (person: Person, trip_id: string, message?: string | null) =>
   person.rpc('cancel_trip', { trip_id, message })
 
@@ -48,13 +54,14 @@ export async function memberWithContactDetails(phone: string) {
   return { person, name, phone, email: data.user!.email! }
 }
 
-/** What is saved for the notifications about a trip. Members can't read it, so this uses the owner's key. */
+/** What is saved about people leaving a trip and about cancelling it. Members can't read it, so this uses the owner's key. */
 export async function savedNews(trip_id: string) {
   const database = inject('database')
   const { data, error } = await connect(database, database.secretKey)
     .from('trip_news')
     .select('kind, message')
     .eq('trip_id', trip_id)
+    .in('kind', ['left', 'cancelled'])
     .order('id')
   if (error) throw error
   return data

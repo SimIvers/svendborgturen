@@ -4,23 +4,31 @@ import { dayName, dayOf, timeOf } from '../src/time'
 import type { Direction } from '../src/trips'
 import { callDatabase, type Settings } from './database'
 
-/** One message for one phone, from claim_deliveries in the database. */
+/** One message for one phone, from claim_notifications in the database. */
 interface Delivery {
   message_id: number
   phone_id: string
   endpoint: string
   p256dh: string
   auth: string
-  kind: 'new_trip'
+  kind: 'new_trip' | 'booked' | 'left' | 'changed' | 'cancelled'
   trip_id: string
   direction: Direction
   departs_at: string
   arrives_at: string
   street: string
+  /** Only for a passenger whose trip has changed. */
+  house_number: string | null
   town: string
   driver_name: string
+  /** Who booked or left. */
+  passenger_name: string | null
+  /** What someone wrote when they left or cancelled. */
+  written: string | null
+  /** Whether the new time overlaps another trip that the passenger is on. */
+  overlaps: boolean
   seats_left: number
-  /** Until the trip departs. */
+  /** For as long as the message is useful. */
   seconds_left: number
 }
 
@@ -42,7 +50,7 @@ export async function sendNotifications(settings: Settings) {
   // The first release makes the keys, see scripts/release.sh.
   if (!sender_key) return console.log('Notifications have not been set up')
 
-  const deliveries: Delivery[] = await callDatabase(settings, 'claim_deliveries', { sender_key, most })
+  const deliveries: Delivery[] = await callDatabase(settings, 'claim_notifications', { sender_key, most })
   if (!deliveries.length) return
 
   const results = await Promise.all(deliveries.map(async (delivery) => ({ delivery, result: await send(delivery, settings) })))
@@ -120,17 +128,54 @@ function proofOfSender(phone: Parameters<typeof vapidHeaders>[0], settings: Sett
 }
 
 /** What public/service-worker.js shows on the phone. */
-function notice(trip: Delivery) {
+function notice(delivery: Delivery) {
+  const { title, lines } = wording(delivery)
   return {
-    title: text.newTripAlert.title[trip.direction],
-    body: [
-      text.newTripAlert.when(dayName(dayOf(trip.departs_at)), timeOf(trip.departs_at), timeOf(trip.arrives_at)),
-      `${trip.street}, ${trip.town}`,
-      text.newTripAlert.who(trip.driver_name, text.trip.seats(trip.seats_left)),
-    ].join('\n'),
+    title,
+    body: lines.filter(Boolean).join('\n'),
     /** Where a tap leads. */
-    open: `/find-ture?tur=${trip.trip_id}`,
+    open: delivery.kind === 'new_trip' ? `/find-ture?tur=${delivery.trip_id}` : '/mine-ture',
     /** A second notification with the same tag replaces the first. */
-    tag: `message-${trip.message_id}`,
+    tag: `message-${delivery.message_id}`,
+  }
+}
+
+/** Phones may show only the first lines, so what matters most comes first. Empty lines are left out. */
+function wording(trip: Delivery): { title: string; lines: (string | false | null)[] } {
+  const { newTripAlert, ownTrip } = text
+  const [day, departure, arrival] = [dayName(dayOf(trip.departs_at)), timeOf(trip.departs_at), timeOf(trip.arrives_at)]
+  const seats = text.trip.seats(trip.seats_left)
+  const written = trip.written && ownTrip.written(trip.written)
+  switch (trip.kind) {
+    case 'new_trip':
+      return {
+        title: newTripAlert.title[trip.direction],
+        lines: [
+          newTripAlert.when(day, departure, arrival),
+          `${trip.street}, ${trip.town}`,
+          newTripAlert.who(trip.driver_name, seats),
+        ],
+      }
+    case 'booked':
+    case 'left':
+      return {
+        title: ownTrip[trip.kind](trip.passenger_name!),
+        lines: [ownTrip.name[trip.direction], ownTrip.when(day, departure), written, seats],
+      }
+    case 'changed':
+      return {
+        title: ownTrip.changed(ownTrip.name[trip.direction]),
+        lines: [
+          newTripAlert.when(day, departure, arrival),
+          trip.overlaps && ownTrip.overlaps,
+          `${trip.street} ${trip.house_number}, ${trip.town}`,
+          ownTrip.driver(trip.driver_name),
+        ],
+      }
+    case 'cancelled':
+      return {
+        title: ownTrip.cancelled(ownTrip.name[trip.direction]),
+        lines: [ownTrip.when(day, departure), written, ownTrip.driver(trip.driver_name)],
+      }
   }
 }

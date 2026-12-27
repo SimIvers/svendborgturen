@@ -1,7 +1,7 @@
 import { devices, expect, test, type Page } from '@playwright/test'
 import { madeUpName } from '../made-up-people'
 import { expectAccessible } from './accessibility'
-import { isConnected, phoneThatAnswers, postTrips, setClock, signInNewMember, tripBy } from './people'
+import { bookTrip, cancelTrip, isConnected, phoneThatAnswers, postTrips, setClock, signIn, signInNewMember, tripBy } from './people'
 
 /** The parts of the background program's world that these tests use. TypeScript only knows the one of a page. */
 interface Background {
@@ -60,6 +60,7 @@ test('new-trip alerts are turned off and on in My profile, and a failed change i
   await signInNewMember(page)
   await page.getByRole('link', { name: 'Min profil' }).click()
   await expect(alerts(page)).toBeChecked()
+  await expect(page.getByText('Gælder ikke besked om dine egne ture.')).toBeVisible()
 
   const saved = page.waitForResponse('**/rpc/set_new_trip_alerts')
   await alerts(page).uncheck()
@@ -222,6 +223,26 @@ test('a tapped trip is not called gone when the list could not be fetched', asyn
   await page.unroute('**/rest/v1/**')
   await press(page, 'Prøv igen')
   await expect(page.getByText('Turen er ikke på listen længere.')).toBeVisible()
+})
+
+test('a tapped notification about a member’s own trip shows how it is now, also when My trips was already open', async ({ page }) => {
+  await setClock(page, now)
+  const name = madeUpName()
+  const driver = await postTrips(name, now, [{ day: '2026-03-03', departure: '07:30' }])
+  const passenger = await bookTrip(name, now)
+  await page.goto('/log-ind')
+  await signIn(page, passenger)
+  await page.getByRole('link', { name: 'Mine ture' }).click()
+  await expect(card(page, name)).toBeVisible()
+  await cancelTrip(driver, now)
+  await expect(card(page, name)).not.toContainText('Aflyst')
+
+  // What the background program tells the app when a notification is tapped.
+  await page.evaluate(() =>
+    navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { open: '/mine-ture' } })),
+  )
+
+  await expect(card(page, name)).toContainText('Aflyst')
 })
 
 test('the app can be put on the home screen', async ({ page, request }) => {

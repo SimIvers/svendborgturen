@@ -62,7 +62,7 @@ test('a driver cancels a trip with a message, and can still reach the passengers
   const card = driving(page).first()
   await expect(card).toContainText('Aflyst')
   await expect(card).toContainText('Bilen er gået i stykker.')
-  await expect(card).toContainText('Ring eller skriv til dine passagerer, så de ved det.')
+  await expect(card).toContainText('Passagerer med notifikationer får besked. Ring eller skriv, hvis du vil være sikker.')
   await expect(card.getByRole('link', { name: `Ring til ${passenger}` })).toHaveAttribute('href', 'tel:12345678')
   await expect(card.getByRole('link', { name: /^Ændr/ })).toHaveCount(0)
   await expect(card.getByRole('button')).toHaveCount(0)

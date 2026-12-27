@@ -75,7 +75,7 @@ test('a driver changes the day, time, address and seats of a trip nobody has boo
   await expectAccessible(page)
 })
 
-test('with passengers the day is locked, and the driver is asked to tell them about a new time', async ({ page }) => {
+test('with passengers the day is locked, and the driver is told who hears about a new time', async ({ page }) => {
   const passenger = madeUpName()
   await openMyTrips(page, [passenger, madeUpName()])
   await openChange(page)
@@ -95,7 +95,7 @@ test('with passengers the day is locked, and the driver is asked to tell them ab
 
   await expect(heading(page, 'Mine ture')).toBeVisible()
   await expect(page.getByRole('status')).toHaveText(
-    'Din tur er ændret. Ring eller skriv til dine passagerer, så de ved det.',
+    'Din tur er ændret. Passagerer med notifikationer får besked. Ring eller skriv, hvis du vil være sikker.',
   )
   await expect(mine(page)).toContainText('07.45')
   await expect(mine(page)).toContainText('Ingen ledige pladser')
@@ -131,7 +131,7 @@ test('a booking that arrives while the driver is choosing another day is explain
   await hour(page).selectOption('09')
   await press(page, 'Gem ændringer')
   await expect(heading(page, 'Mine ture')).toBeVisible()
-  await expect(page.getByRole('status')).toContainText('Ring eller skriv til dine passagerer')
+  await expect(page.getByRole('status')).toContainText('Passagerer med notifikationer får besked.')
 })
 
 test('what the driver has chosen is kept while the list of trips is fetched again', async ({ page }) => {

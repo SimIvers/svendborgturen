@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { addressText } from './addresses'
@@ -18,7 +18,8 @@ export function MyTrips() {
   const lists = [driving, joined, cancelled]
   const problem = lists.find((list) => list.problem)?.problem
   const loadAll = () => lists.forEach((list) => list.load())
-  const { saved } = (useLocation().state ?? {}) as { saved?: string }
+  const { state, key } = useLocation()
+  const { saved } = (state ?? {}) as { saved?: string }
   const navigate = useNavigate()
   const status = useRef<HTMLParagraphElement>(null)
   /** The trip the member is about to leave. */
@@ -26,9 +27,17 @@ export function MyTrips() {
   /** The trip the driver is about to cancel. */
   const [cancelling, setCancelling] = useState<TripIDrive>()
 
+  // Each visit to this screen has its own key. The lists are fetched when it opens, and here when it is visited again
+  // while open: after a trip was left or cancelled, or when a notification is tapped.
+  const visit = useRef(key)
+  useEffect(() => {
+    if (visit.current === key) return
+    visit.current = key
+    loadAll()
+  })
+
   function done(saved: string) {
     navigate('/mine-ture', { replace: true, state: { saved } })
-    loadAll()
     // The button that opened the question goes away with the trip, so the focus moves to the answer.
     // The question must be gone first, because nothing behind it can have the focus.
     flushSync(() => {
