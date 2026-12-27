@@ -6,17 +6,20 @@ const alone = 'tests/members/notifications.test.ts'
 const cleanUp = 'tests/members/clean-up.test.ts'
 // It copies the whole database, and starts a second one to restore the copy into.
 const backup = 'tests/members/backup.test.ts'
+// It counts everyone who signs up, also those in other tests.
+const memberStatistics = 'tests/members/member-statistics.test.ts'
 const shared = { globalSetup: 'tests/members/local-database.ts' }
 
 export default defineConfig({
   test: {
     projects: [
       {
-        test: { ...shared, name: 'members', include: ['tests/members/*.test.ts'], exclude: [alone, cleanUp, backup], sequence: { groupOrder: 0 } },
+        test: { ...shared, name: 'members', include: ['tests/members/*.test.ts'], exclude: [alone, cleanUp, backup, memberStatistics], sequence: { groupOrder: 0 } },
       },
       { test: { ...shared, name: 'notifications', include: [alone], sequence: { groupOrder: 1 } } },
       { test: { ...shared, name: 'clean-up', include: [cleanUp], sequence: { groupOrder: 2 } } },
       { test: { ...shared, name: 'backup', include: [backup], sequence: { groupOrder: 3 } } },
+      { test: { ...shared, name: 'member-statistics', include: [memberStatistics], sequence: { groupOrder: 4 } } },
     ],
   },
 })

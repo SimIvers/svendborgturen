@@ -1,8 +1,11 @@
 # Statistics
 
-For the owner, to see whether the app helps: how many trips are posted, how many seats are offered and booked, and how many trips are cancelled.
+For the owner. There are two sets of figures:
 
-The figures are only totals. They never show who travelled, and members can't see them. There is no screen for them in the app.
+- **Trips**: whether the app helps. How many trips are posted and cancelled, and how many seats are offered and booked.
+- **Members**: how far people get, and whether they keep using the app.
+
+The figures are only totals. They never show who did what, and members can't see them. There is no screen for them in the app.
 
 ## See the figures
 
@@ -13,14 +16,22 @@ The figures are only totals. They never show who travelled, and members can't se
    select * from statistics;
    ```
 
+   For the members, paste this instead:
+
+   ```sql
+   select * from member_statistics;
+   ```
+
 This only reads. It can't change anything.
+
+## Trips
 
 You get one line for each month and direction, with the newest month first. A made-up example:
 
-| month | direction | trips_posted | trips_cancelled | seats_offered | seats_booked |
-|---|---|---|---|---|---|
-| 2027-03 | from_nyborg | 38 | 2 | 104 | 61 |
-| 2027-03 | to_nyborg | 41 | 3 | 112 | 70 |
+| month | direction | trips_posted | trips_cancelled | seats_offered | seats_booked | trips_with_passengers |
+|---|---|---|---|---|---|---|
+| 2027-03 | from_nyborg | 38 | 2 | 104 | 61 | 29 |
+| 2027-03 | to_nyborg | 41 | 3 | 112 | 70 | 33 |
 
 | Column | What it means |
 |---|---|
@@ -29,11 +40,12 @@ You get one line for each month and direction, with the newest month first. A ma
 | `trips_posted` | All trips, also the cancelled ones |
 | `trips_cancelled` | How many of them were cancelled, also because the driver's account was deleted |
 | `seats_offered` | Seats for passengers on the trips that were **not** cancelled |
-| `seats_booked` | How many of those seats were booked at departure |
+| `seats_booked` | How many of those seats were booked at departure. **The most important number**: it is the closest one to people sharing a car |
+| `trips_with_passengers` | How many trips ran with at least one passenger |
 
-In the example, 41 trips to Nyborg were posted in March and 3 were cancelled. The other 38 had 112 seats, and 70 of them were booked.
+In the example, 41 trips to Nyborg were posted in March and 3 were cancelled. The other 38 had 112 seats, and 70 of them were booked. 33 of the 38 trips had at least one passenger.
 
-## Good to know
+### Good to know
 
 - **Upcoming trips are not counted.** A trip is counted from the moment it departs, or should have. The line for this month therefore grows until the month is over.
 - A month and direction without any trips has no line.
@@ -41,10 +53,36 @@ In the example, 41 trips to Nyborg were posted in March and 3 were cancelled. Th
 - The app doesn't keep count of passengers who give up their seat, so the figures don't show it.
 - Booked is not the same as travelled. The app doesn't know if someone didn't show up.
 
+## Members
+
+You get one line for each month, with the newest first. The columns follow a new member's way into the app. Such a row of steps is called a *funnel*, because some people stop at each step.
+
+| Column | What it counts in that month | If the number is low, look at |
+|---|---|---|
+| `month` | The month in Danish time | |
+| `asked_for_a_code` | New people who gave their email | How people hear about the app, and the front page |
+| `typed_the_code` | Those who typed the code from the email | Whether the emails land in spam |
+| `finished_sign_up` | New members | The questions in the last step |
+| `offered_first_trip` | Members who offered a trip for the first time | |
+| `booked_first_seat` | Members who booked a seat for the first time | Whether there are trips at the right times |
+| `got_started` | Members who did either of the two for the first time. This is called *activation*: the app has become useful to them | What new members see first |
+| `opened_app` | Members who opened the app at least once | Whether the trips fit their week |
+| `closed_account` | Accounts that were closed, for any reason | |
+
+Look once a month, and ask: **which step loses the most people, and what one thing will we change?**
+
+- **The counting starts when this is released.** Earlier months can't be filled in, and in the first month `opened_app` leaves out those who were members already.
+- **With few members, count people and not percent.** One person of eight is 12 percent.
+- Someone can ask for a code in one month and book in the next, so the steps of one month are not exactly the same people.
+- The numbers stay when people delete their accounts. Your own account counts too.
+- They don't show what people look at in the app. Ask a few members instead.
+
 ## Before you share them
 
-The figures have no names, but in a month with very few trips, people who know each other may guess who drove. Share only months with many trips, or add several months together.
+The figures have no names, but when there are few trips or members, people who know each other may guess who it was. Share only months with many, or add several months together.
 
 ## For whoever changes the code
 
-The figures come from the view `statistics` in `supabase/migrations/20261228150000_statistics.sql`. It must stay closed to the app, and must never show people, places or exact days. It may only use what the clean-up leaves on a trip.
+Both views are in `supabase/migrations/20261228230000_member_statistics.sql`. The members' figures come from `counted_steps`, which gets a line with only the month and the step each time someone takes one. Triggers add the lines. Never add who it was, or a more exact time.
+
+The view `statistics` must stay closed to the app, and must never show people, places or exact days. It may only use what the clean-up leaves on a trip.
