@@ -39,6 +39,7 @@ async function emailsNeedNoCode(page: Page) {
       email: login.email,
       password: login.password,
       email_confirm: true,
+      user_metadata: login.data,
     })
     const response = error
       ? { status: 422, json: { code: 422, error_code: 'user_already_exists', msg: 'User already registered' } }
@@ -109,4 +110,15 @@ test('a database that still asks for a code lets nobody in, and says which setti
   await page.getByRole('button', { name: 'Fortsæt' }).click()
 
   await expect(page.getByRole('alert')).toContainText('Confirm email')
+})
+
+test("a forgotten password can't be reset yet, and the screen says why", async ({ page }) => {
+  await page.goto('/glemt-adgangskode')
+  await page.getByLabel('E-mail').fill('asta@example.com')
+  await page.getByRole('button', { name: 'Send kode' }).click()
+
+  await expect(page.getByText('du kan ikke nulstille adgangskoden her endnu')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: 'Gem og log ind' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Testversionen kan ikke sende koder endnu.')
 })

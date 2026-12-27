@@ -10,6 +10,7 @@ Supabase handles codes and passwords. Its settings for a developer's computer ar
 | Code expiry | 3600 seconds | Codes stop working after an hour |
 | Time between emails to one person | 60 seconds | Stops someone from flooding another person's inbox |
 | Shortest password | 8 characters | |
+| Require current password when changing password | On | The app always asks for the current password. This makes Supabase check it as well, in case someone goes around the app. It has one gap: Supabase lets a sign-in made with an emailed code through, which is also how a forgotten password is reset |
 | Checking codes, per internet address | 30 per 5 minutes | Stops someone from guessing a code |
 | Asking for codes, per internet address | 30 per 5 minutes | |
 | Signing in, per internet address | 150 per 5 minutes, at most 30 at once | Stops someone from guessing passwords |

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Field, Form, PasswordField } from './Form'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
@@ -9,6 +10,11 @@ export function SignIn() {
       title={text.signIn}
       back="/"
       submitLabel={text.signIn}
+      extra={
+        <Link to="/glemt-adgangskode" className="text-button">
+          {text.forgotPassword}
+        </Link>
+      }
       onSubmit={async ({ email = '', password = '' }) => {
         // An empty field can't be right either, and gets the same answer.
         if (!email.trim() || !password) return { form: 'invalid_credentials' }

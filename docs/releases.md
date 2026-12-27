@@ -97,7 +97,7 @@ Each environment now has four secrets.
 Do this for `svendborgturen-test` and then for `svendborgturen-live` at [Supabase](https://supabase.com/dashboard).
 
 1. Open **Authentication**, **Sign In / Providers**, and open **Email**.
-2. **Confirm email** must be **off** for `svendborgturen-test` and **on** for `svendborgturen-live`. Off means that anyone can sign up without proving that the email is theirs, which is only fine for made-up people. Set the shortest password to `8`, the code's (*OTP*) expiry to `3600` seconds and its length to `6`. Press **Save**.
+2. **Confirm email** must be **off** for `svendborgturen-test` and **on** for `svendborgturen-live`. Off means that anyone can sign up without proving that the email is theirs, which is only fine for made-up people. Set the shortest password to `8`, the code's (*OTP*) expiry to `3600` seconds and its length to `6`. Turn on **Require current password when changing password**, but only once the version of the app that has **Skift adgangskode** is released there, because the version before it can't finish a test sign-up with this on. Press **Save**.
 3. Leave **Phone** as it is. The app sends no text messages.
 4. Open **Authentication**, **Rate Limits**. Check that verifying codes and asking for codes are both at `30` per 5 minutes. Raise nothing.
 

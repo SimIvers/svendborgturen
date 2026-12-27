@@ -1,48 +1,34 @@
-import { useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { Checkbox, Field, Form, PasswordField, ProblemText, type Problems } from './Form'
-import { sendCode, signInWithCode } from './emailCodes'
+import { CodeField, EmailForm, NewCodeButton, tidyCode } from './CodeForms'
+import { problemsWithDetails, refusedDetails } from './details'
+import { signInWithCode } from './emailCodes'
+import { Checkbox, Field, Form, PasswordField } from './Form'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
 import { isTestVersion, madeUpEmail } from './testVersion'
-import { text, type Problem } from './text'
+import { text } from './text'
 
 export function EmailStep() {
-  const navigate = useNavigate()
   const [suggestion] = useState(() => (isTestVersion ? madeUpEmail() : undefined))
   return (
-    <Form
+    <EmailForm
       step={1}
       back="/"
       title={text.signUp.email.title}
       intro={text.signUp.email.intro}
-      submitLabel={text.signUp.email.submit}
-      onSubmit={async (values) => {
-        const email = values.email!.trim()
-        if (!/^\S+@\S+\.\S+$/.test(email)) return { email: 'email_address_invalid' }
-        const problem = await sendCode(email)
-        if (problem) return { email: problem }
-        // The email goes with the address, so it survives if the phone reloads the page
-        // while the person is reading their email.
-        navigate('/opret-profil/kode', { state: { email } })
-      }}
-    >
-      <Field
-        name="email"
-        label={text.email}
-        help={text.signUp.email.help}
-        type="email"
-        autoComplete="email"
-        defaultValue={suggestion}
-      />
-    </Form>
+      help={text.signUp.email.help}
+      suggestion={suggestion}
+      next="/opret-profil/kode"
+    />
   )
 }
 
 export function CodeStep() {
   const { email } = (useLocation().state ?? {}) as { email?: string }
-  const [newCode, setNewCode] = useState<'sending' | 'sent' | Problem>()
+  const [attempt, setAttempt] = useState(0)
   if (!email) return <Navigate to="/opret-profil" replace />
 
   return (
@@ -52,48 +38,45 @@ export function CodeStep() {
       title={text.signUp.code.title}
       intro={text.signUp.code.intro(email)}
       submitLabel={text.continue}
-      onSubmit={async ({ code = '' }) => {
-        setNewCode(undefined)
-        const token = code.replace(/\s/g, '')
+      onSubmit={async ({ code }) => {
+        setAttempt(attempt + 1)
+        const token = tidyCode(code)
         if (!token) return { code: 'otp_expired' }
         const problem = await signInWithCode(email, token)
         if (problem) return { code: problem }
       }}
-      extra={
-        <>
-          <button
-            type="button"
-            className="text-button"
-            onClick={async () => {
-              if (newCode === 'sending') return
-              setNewCode('sending')
-              setNewCode((await sendCode(email)) ?? 'sent')
-            }}
-          >
-            {text.signUp.code.again}
-          </button>
-          <p role="status" className="help">
-            {newCode === 'sent' && text.signUp.code.sentAgain}
-          </p>
-          {newCode && newCode !== 'sending' && newCode !== 'sent' && <ProblemText problem={newCode} />}
-        </>
-      }
+      extra={<NewCodeButton key={attempt} email={email} />}
     >
       {isTestVersion && <p className="note">{text.testVersion.code}</p>}
-      <Field
-        name="code"
-        label={text.signUp.code.label}
-        help={text.signUp.code.help}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-      />
+      <CodeField />
     </Form>
   )
 }
 
+/** Only the test version gives people a password before they choose one. See emailCodes.ts. */
+const temporaryPassword = (session: Session | null) =>
+  session?.user.user_metadata.temporary_password as string | undefined
+
+/** Someone who signed in with a password must have chosen one already. Someone who used a code may not have. */
+async function hasChosenPassword() {
+  const { session } = (await supabase.auth.getSession()).data
+  if (!session || temporaryPassword(session)) return false
+  // The sign-in itself says how it was made. Reading it here needs no connection.
+  const content = session.access_token.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/')
+  const { amr = [] } = JSON.parse(atob(content)) as { amr?: { method: string }[] }
+  return amr.some(({ method }) => method === 'password')
+}
+
 /** The steps after the email is confirmed. Someone who stopped halfway starts here when they return. */
 export function FinishSignUp({ onDone }: { onDone: () => Promise<void> }) {
-  const [hasPassword, setHasPassword] = useState(false)
+  // undefined until we know.
+  const [hasPassword, setHasPassword] = useState<boolean>()
+
+  useEffect(() => {
+    hasChosenPassword().then(setHasPassword)
+  }, [])
+
+  if (hasPassword === undefined) return
   return hasPassword ? <DetailsStep onDone={onDone} /> : <PasswordStep onDone={() => setHasPassword(true)} />
 }
 
@@ -124,7 +107,11 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
       onSubmit={async ({ password = '' }) => {
         const problem = await problemWithPassword(password)
         if (problem) return { password: problem }
-        const { error } = await supabase.auth.updateUser({ password })
+        const temporary = temporaryPassword((await supabase.auth.getSession()).data.session)
+        const { error } = await supabase.auth.updateUser({
+          password,
+          ...(temporary && { current_password: temporary, data: { temporary_password: null } }),
+        })
         // Someone who stopped after this step may choose the same password again.
         if (error && error.code !== 'same_password') return { password: problemFrom(error) }
         onDone()
@@ -133,18 +120,11 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
       <PasswordField
         name="password"
         label={text.password}
-        help={text.signUp.password.help}
+        help={text.passwordHelp}
         autoComplete="new-password"
       />
     </Form>
   )
-}
-
-const fieldOf: Partial<Record<Problem, string>> = {
-  name_missing: 'name',
-  name_too_long: 'name',
-  phone_invalid: 'phone',
-  not_adult: 'adult',
 }
 
 function DetailsStep({ onDone }: { onDone: () => Promise<void> }) {
@@ -155,26 +135,20 @@ function DetailsStep({ onDone }: { onDone: () => Promise<void> }) {
       submitLabel={text.signUp.details.submit}
       extra={<OtherEmail />}
       onSubmit={async ({ name = '', phone = '', adult }) => {
-        // The database checks this too. Here we can show everything that is missing at once.
-        const missing: Problems = {}
-        if (!name.trim()) missing.name = 'name_missing'
-        if (phone.replace(/\D/g, '').length < 8) missing.phone = 'phone_invalid'
-        if (!adult) missing.adult = 'not_adult'
-        if (Object.keys(missing).length) return missing
+        const problems = problemsWithDetails({ name, phone })
+        if (!adult) problems.adult = 'not_adult'
+        if (Object.keys(problems).length) return problems
 
         const { error, status } = await supabase.rpc('complete_sign_up', { name, phone, is_adult: true })
         // They may have finished on another phone, or the answer to the first try got lost.
-        if (error && error.message !== 'already_a_member') {
-          const problem = problemFrom({ ...error, status })
-          return { [fieldOf[problem] ?? 'form']: problem }
-        }
+        if (error && error.message !== 'already_a_member') return refusedDetails({ ...error, status })
         await onDone()
       }}
     >
-      <Field name="name" label={text.signUp.details.name} help={text.signUp.details.nameHelp} autoComplete="name" />
+      <Field name="name" label={text.name} help={text.signUp.details.nameHelp} autoComplete="name" />
       <Field
         name="phone"
-        label={text.signUp.details.phone}
+        label={text.phone}
         help={text.signUp.details.phoneHelp}
         type="tel"
         autoComplete="tel"

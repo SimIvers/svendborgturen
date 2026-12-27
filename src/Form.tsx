@@ -39,7 +39,6 @@ export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, c
   const [busy, setBusy] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const form = useRef<HTMLFormElement>(null)
-  const navigate = useNavigate()
 
   // Tells people who use a screen reader that this is a new screen.
   useEffect(() => heading.current?.focus(), [])
@@ -65,11 +64,7 @@ export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, c
       <title>{`${title} · ${text.appName}`}</title>
       {(back || step) && (
         <div className="form-top">
-          {back && (
-            <button type="button" className="icon-button" aria-label={text.back} onClick={() => navigate(back)}>
-              <BackIcon />
-            </button>
-          )}
+          {back && <BackButton to={back} />}
           {step && <p className="step">{text.signUp.step(step)}</p>}
         </div>
       )}
@@ -90,6 +85,15 @@ export function Form({ title, intro, step, back, submitLabel, onSubmit, extra, c
         </div>
       </form>
     </main>
+  )
+}
+
+export function BackButton({ to }: { to: string }) {
+  const navigate = useNavigate()
+  return (
+    <button type="button" className="icon-button" aria-label={text.back} onClick={() => navigate(to)}>
+      <BackIcon />
+    </button>
   )
 }
 

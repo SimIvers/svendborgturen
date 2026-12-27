@@ -16,6 +16,8 @@
     "email": {
       // Without this, someone could make an account with an email that isn't theirs.
       "enable_confirmations": true,
+      // The app asks for the current password too. A sign-in made with an emailed code is let through.
+      "require_current_password": true,
       "otp_length": 6,
       "otp_expiry": 3600,
       // This computer only, so tests don't wait. The real versions keep 60 seconds.
