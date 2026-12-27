@@ -114,7 +114,7 @@ test('within 30 minutes of departure, the member promises to contact the driver'
   await sheet(page).getByRole('button', { name: 'Book, jeg kontakter chaufføren' }).click()
 
   await expect(page.getByRole('status')).toHaveText('Du har fået en plads. Ring eller skriv til chaufføren nu.')
-  await expect(page.getByRole('link', { name: `Ring til ${driver}` })).toBeVisible()
+  await expect(card(page, driver).getByRole('link', { name: `Ring til ${driver}` })).toBeVisible()
 })
 
 test('a question left open until 30 minutes before departure asks for the promise first', async ({ page }) => {
@@ -164,7 +164,8 @@ test('booking fits on a very small phone', async ({ page }) => {
   expect(await sheet(page).evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)).toBe(0)
   expect(await overflow()).toBe(0)
   await sheet(page).getByRole('button', { name: 'Book, jeg kontakter chaufføren' }).click()
-  await expect(page.getByRole('link', { name: `Ring til ${driver}` })).toBeVisible()
+  await expect(card(page, driver).getByRole('link', { name: `Ring til ${driver}` })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Ring eller skriv selv' })).toBeVisible()
   expect(await overflow()).toBe(0)
 })
 
