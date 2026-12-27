@@ -8,7 +8,10 @@ import './styles.css'
 
 reportCrashes()
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')!, {
+  // The member sees a message, see CrashMessage.tsx. This passes the crash on to reportCrashes as well.
+  onCaughtError: (error) => window.reportError(error),
+}).render(
   <StrictMode>
     <BrowserRouter>
       <App />

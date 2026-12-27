@@ -347,6 +347,13 @@ export const text = {
     keep: 'Behold min konto',
     done: 'Din konto er slettet.',
   },
+  /** Shown in place of a screen that has crashed. */
+  crash: {
+    title: 'Noget gik galt',
+    explanation: 'Der er en fejl i appen, så siden kan ikke vises.',
+    check: 'Var du ved at booke, ændre eller aflyse noget, så tjek under Mine ture, om det gik igennem.',
+    openAgain: 'Åbn appen igen',
+  },
   /** What to tell people when something is refused. The names come from the sign-in service, the database and the app. */
   problems: {
     email_address_invalid: 'Skriv en rigtig e-mail, for eksempel navn@eksempel.dk.',
