@@ -112,6 +112,28 @@ describe('a trip', () => {
     })
   })
 
+  test('is still in the statistics, with its passengers', async () => {
+    const [, { id, driver }] = await Promise.all([bookedTrip(), bookedTrip()])
+    await cancel(driver, id)
+    at('2027-02-03T07:30:00+01:00')
+    const statistics = async () => {
+      const { data, error } = await owner.from('statistics').select()
+      if (error) throw error
+      return data
+    }
+    const before = await statistics()
+    const { trips_posted, trips_cancelled, seats_booked } = before.find(
+      ({ month, direction }) => month === '2027-01' && direction === 'to_nyborg',
+    )!
+    // It is a fair test only if there is something to lose.
+    expect(Math.min(trips_posted, trips_cancelled, seats_booked)).toBeGreaterThan(0)
+
+    await cleanUp()
+
+    expect(await savedAbout(id)).toMatchObject({ driver_id: null })
+    expect(await statistics()).toEqual(before)
+  })
+
   test('is cleaned also when the driver has deleted their account', async () => {
     const { id, driver, passenger } = await bookedTrip()
     at('2027-01-05T06:00:00+01:00')
