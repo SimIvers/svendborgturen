@@ -187,7 +187,10 @@ export async function phoneThatAnswers(page: Page, answer: NotificationPermissio
         class MadeUpPushManager {}
         const manager = new MadeUpPushManager()
         Object.assign(window, { PushManager: MadeUpPushManager, Notification: class {} })
-        Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { get: () => manager })
+        // The background program is blocked there, see playwright.config.ts.
+        const registration = { pushManager: manager }
+        Object.defineProperty(navigator.serviceWorker, 'ready', { value: Promise.resolve(registration) })
+        Object.defineProperty(navigator.serviceWorker, 'getRegistration', { value: async () => registration })
       }
       const saved = () => (localStorage.getItem('made-up-permission') ?? 'default') as NotificationPermission
       Object.defineProperty(Notification, 'permission', { get: saved })

@@ -66,6 +66,6 @@ GitHub turns off daily jobs in a public repository after 60 days without changes
 
 - Tests of single rules belong in `tests/members`, and tests of single screens in `tests/browser`. Keep the whole story to the main road.
 - Safari's engine in the tests has no notifications, so `phoneThatAnswers` adds made-up ones. While Playwright's clock is running, it also hides the details of a crash.
-- Once the app has registered its background program, Playwright can't change or answer Safari's requests any more. That is why the whole story also sends the clock with `setExtraHTTPHeaders`.
+- The app's background program (`public/service-worker.js`) is turned off in the iPhone tests, because Playwright can't control the engine's requests once it runs. Tests of it need `test.skip(({ browserName }) => browserName === 'webkit', …)`.
 - If a rule is changed on purpose, a test of the previous app may have to fail. Write why in the new migration, with a line for each test: `-- previous app may fail: the name of the test`.
 - We don't compare pictures of the screens. They change with every small adjustment, and would be red far more often than something is wrong.

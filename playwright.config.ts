@@ -24,7 +24,12 @@ const android = {
   launchOptions: { executablePath: process.env.CHROMIUM_PATH },
 }
 // WebKit is the engine inside Safari. Every browser on an iPhone uses it.
-const iphone = devices['iPhone 15']
+const iphone = {
+  ...devices['iPhone 15'],
+  // With a background program, Playwright can't change or answer this engine's requests any more, and most tests do that.
+  // So the background program is only tested in Chromium.
+  serviceWorkers: 'block',
+} as const
 
 /** These have a project of their own below. */
 const special = ['whole-story.spec.ts', 'test-version.spec.ts']

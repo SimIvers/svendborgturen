@@ -22,8 +22,6 @@ async function newMember(browser: Browser, phone: Phone) {
   const page = await (await browser.newContext(isAndroid ? devices['Pixel 7'] : {})).newPage()
   const [name, email] = [madeUpName(), madeUpEmail()]
   await setClock(page, now)
-  // Playwright can't change Safari's requests once the app has a background program, but this still works.
-  await page.setExtraHTTPHeaders({ 'x-test-clock': now })
   await addressSearch(page)
   await leakedPasswords(page)
   await phoneThatAnswers(page, 'granted', phone.connection)

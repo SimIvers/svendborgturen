@@ -268,7 +268,7 @@ test.describe('a notification', () => {
   }
 
   test('is shown, and a tap opens the trip’s card in the app', async ({ page, context, browserName }) => {
-    test.skip(browserName === 'webkit', 'Playwright can only reach the background program in Chromium')
+    test.skip(browserName === 'webkit', 'The background program is only tested in Chromium, see playwright.config.ts')
     await context.grantPermissions(['notifications'])
     const name = madeUpName()
     await phoneThatAnswers(page, 'granted')
