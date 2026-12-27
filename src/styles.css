@@ -134,13 +134,23 @@ label {
   padding-top: 20px;
 }
 
-.tabs {
+/* The tabs, and the reminder above them. */
+.bottom {
   position: sticky;
   bottom: 0;
+  container-type: inline-size;
+}
+
+.tabs {
   display: flex;
   padding: 0 8px max(12px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
   background: var(--surface);
+}
+
+/* It only gets the focus when the reminder above it is closed. */
+.tabs:focus {
+  outline: none;
 }
 
 .tab {
@@ -771,14 +781,61 @@ dd {
   align-self: center;
 }
 
-.last-step {
+/* Dark, so that it stands out from the trips behind it. */
+.reminder {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 8px 8px 8px 20px;
+  background: var(--accent);
+  color: #fff;
 }
 
-.last-step .button {
+.reminder > svg {
   flex: none;
+}
+
+/* With large text, the words need the space. */
+@container (max-width: 18rem) {
+  .reminder > svg {
+    display: none;
+  }
+}
+
+.reminder p {
+  flex: 1;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.reminder-action {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reminder .icon-button {
+  flex: none;
+  margin-left: -8px;
+}
+
+.reminder button:focus-visible {
+  outline-color: #fff;
+  outline-offset: 2px;
+}
+
+.reminder .reminder-action:active {
+  opacity: 0.85;
+}
+
+.reminder .icon-button:not([aria-disabled='true']):active {
+  background: rgb(255 255 255 / 14%);
 }
 
 /* Forms */
