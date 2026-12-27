@@ -41,6 +41,9 @@ const most = 25
 /** The longest that Google's service keeps a message for a phone that is turned off: four weeks. */
 const longestWait = 28 * 24 * 60 * 60
 
+/** Some notifications did not get through. They will be tried again. */
+export class NotDelivered extends Error {}
+
 /**
  * Sends the messages that are waiting. The database keeps each one until we report that it was sent, and hands it
  * out again later if we don't. So a message can arrive twice, but it can't get lost.
@@ -65,7 +68,7 @@ export async function sendNotifications(settings: Settings) {
   // Shows up as a failed run at Cloudflare. Never add names or whole addresses: they don't belong in a log.
   const failures = results.map(({ result }) => result).filter((result) => result !== 'sent' && result !== 'gone')
   if (failures.length) {
-    throw new Error(`${failures.length} of ${results.length} notifications failed: ${[...new Set(failures)].join(', ')}`)
+    throw new NotDelivered(`${failures.length} of ${results.length} notifications failed: ${[...new Set(failures)].join(', ')}`)
   }
 }
 

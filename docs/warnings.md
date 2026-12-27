@@ -1,0 +1,72 @@
+# Warnings by email
+
+The owner gets an email when something breaks. The app and the small program at Cloudflare send reports to [Sentry](https://sentry.io), a service that gathers them and sends the emails.
+
+| What the email says | What has happened | When it comes |
+|---|---|---|
+| A technical name, such as **TypeError** | The app or the program has crashed: there is a mistake in the code | At once from the app. Within half an hour from the program |
+| **Notifications are not reaching members** | At least one notification has failed five times, or has waited half an hour without a try | 15 to 60 minutes after the first failure |
+| **Emails with codes can not be sent** | Someone asked for a code, and the email service refused | At once |
+| **A regular job has not run on time** | The job named in the email didn't finish when it should | Depends on the job. For `use_the_database`, 13 hours after it last ran |
+| Something about the monitor **program-at-cloudflare** | The program has stopped, so no notifications are sent | After about an hour |
+
+Each email says whether it is from `test` or `live`.
+
+## When an email comes
+
+1. Open the link in it. Give Claude the link or the text, and ask what is wrong.
+2. When it is fixed and released, press **Resolve** on the problem in Sentry.
+
+**Remember Resolve.** Sentry emails once about each problem, and again only if a problem that you resolved comes back. If you leave an old one open, you won't hear about it the next time.
+
+## What is in a report
+
+Only the version, the kind of phone (iPhone or Android), the kind of mistake and where in the code it happened. Names, phone numbers, emails, addresses and messages are never sent. The internet address of the phone is not saved.
+
+This works because `src/errorReports.ts` puts each report together from a few harmless parts, instead of removing what must not be there. Anything in quotes in an error message is left out, because browsers put values there.
+
+## Setting it up
+
+This takes about 10 minutes. Until it is done, the app works as usual but sends no reports. Some buttons may have slightly different names.
+
+### 1. Make a project at Sentry
+
+1. Open [Sentry](https://sentry.io), choose **Projects**, and press **Create Project**.
+2. Choose **React** as the platform.
+3. Under alerts, choose the option to make them later (**I'll create my own alerts later**).
+4. Name it `svendborgturen` and press **Create Project**.
+5. The next page shows some code with an address called the **DSN**. It looks like `https://` followed by letters and numbers, an `@`, and more. Copy only the address, without the quotes. You don't need the rest of that page. If you leave it, you find the DSN again under the project's **Settings**, **Client Keys (DSN)**.
+
+### 2. Tell Sentry not to save internet addresses
+
+In the project's **Settings**, open **Security & Privacy**, and turn on **Prevent Storing of IP Addresses**. The reports already ask for this. The setting is an extra safeguard.
+
+### 3. Ask for emails
+
+1. Open **Alerts** and press **Create Alert**.
+2. As the source, choose all issues in the project `svendborgturen`. Leave the environment at **All Environments**.
+3. Under **When**, add two: **A new issue is created** and **A resolved issue regresses**. Leave **If** empty.
+4. Under **Then**, choose **Notify on preferred channel**, **Member**, and yourself.
+5. Press **Create Alert**.
+
+### 4. Tell the app where to send reports
+
+1. Open [Actions variables](https://github.com/SimIvers/svendborgturen/settings/variables/actions), press **New repository variable**, name it `SENTRY_DSN`, and paste the DSN. It is not a secret: it only lets someone send reports, not read them.
+2. Open the newest run under [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml), press **Re-run all jobs**, and approve live as usual.
+
+### 5. Try each warning
+
+1. Open [Try the warnings](https://github.com/SimIvers/svendborgturen/actions/workflows/try-warnings.yml), press **Run workflow**, choose **test**, and press the green **Run workflow** button.
+2. Five emails should arrive within a few minutes, one for each row in the table at the top.
+3. In Sentry, press **Resolve** on the four that say `only_a_try`. The one about `program-at-cloudflare` ends by itself within half an hour.
+4. Do the same with **live** once the live version has this change.
+
+No emails? Look under **Issues** in Sentry. If the problems are there, check the alert in part 3. If not, open the run at GitHub and see what it says.
+
+## For whoever changes the code
+
+- **A new regular job** (such as the nightly clean-up and backup) adds a row to the table `jobs` in its migration, with how long after its last run the owner should hear about it. Every time it has finished, it calls `job_finished`, or updates the row itself if it runs in the database. Nothing else is needed.
+- **Test and live share one Sentry project**, because Sentry's free plan watches one program for signs of life. It keeps the two versions apart.
+- **The free plan takes 5,000 reports a month.** The program therefore reports at most twice an hour, and the app at most five crashes each time it is opened. [Why we don't use Sentry's own component](adr/0004-own-error-reports.md).
+- **Readable code:** the app is published with source maps (files that tell which line of our code each part came from), so Sentry can point to the right line.
+- **After "Go back" to a version from before this existed**, Sentry reports that `program-at-cloudflare` has stopped. That is expected.

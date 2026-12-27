@@ -57,12 +57,24 @@ if [ "$push_key" = null ]; then
   secrets=(--secrets-file "$new_keys/secrets.json")
 fi
 
+# Where error reports go. The app works without it.
+sentry_dsn=${SENTRY_DSN:-}
+if [ -z "$sentry_dsn" ]; then
+  echo "::warning::SENTRY_DSN is missing, so nobody is told if the $version version crashes. See docs/warnings.md."
+elif [[ ! $sentry_dsn =~ ^https://[a-z0-9]+@[a-z0-9.-]+/[0-9]+$ ]]; then
+  echo "::error::SENTRY_DSN is not an address from Sentry. Copy it again. See docs/warnings.md."
+  exit 1
+fi
+commit=$(git rev-parse HEAD)
+
 echo "Updating the $version app"
-# The app gets these two when it is built. Both are public.
-VITE_SUPABASE_URL=$supabase_url VITE_SUPABASE_PUBLIC_KEY=$SUPABASE_PUBLISHABLE_KEY npm run "build:$version"
+# The app gets these when it is built. All are public.
+VITE_SUPABASE_URL=$supabase_url VITE_SUPABASE_PUBLIC_KEY=$SUPABASE_PUBLISHABLE_KEY \
+  VITE_SENTRY_DSN=$sentry_dsn VITE_RELEASE=$commit npm run "build:$version"
 output=$(mktemp)
 WRANGLER_OUTPUT_FILE_PATH=$output npx wrangler deploy --env "$version" \
-  --var "SUPABASE_URL:$supabase_url" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY" "${secrets[@]}"
+  --var "SUPABASE_URL:$supabase_url" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY" \
+  --var "VERSION:$version" --var "RELEASE:$commit" --var "SENTRY_DSN:$sentry_dsn" "${secrets[@]}"
 # Last, so that the next release makes new ones if Cloudflare didn't get these.
 if [ "$push_key" = null ]; then npx supabase db query --remote="$database" --file "$new_keys/sender.sql" --yes; fi
 address=$(jq -r 'select(.type == "deploy") | .targets[]? | select(startswith("https://"))' "$output" | head -n 1)
