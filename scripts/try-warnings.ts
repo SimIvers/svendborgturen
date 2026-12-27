@@ -25,4 +25,4 @@ const isTaken = [
   await giveSignOfLife(reporter, 'error'),
 ]
 if (isTaken.includes(false)) throw new Error('Sentry did not take every report. Is SENTRY_DSN copied correctly?')
-console.log('Sentry has taken one report of each kind. Five emails should arrive within a few minutes.')
+console.log('Sentry has taken one report of each kind. Five problems should arrive by email within half an hour. Some may share an email.')
