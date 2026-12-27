@@ -410,7 +410,6 @@ dd {
 }
 
 .notification-section .row {
-  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   margin-top: -16px;
 }

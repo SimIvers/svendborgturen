@@ -32,7 +32,15 @@ export function MyProfile() {
         <p role="status" className="saved">
           {saved}
         </p>
-        {problem && <LoadProblem problem={problem} onRetry={load} />}
+        {problem && (
+          <LoadProblem
+            problem={problem}
+            onRetry={() => {
+              load()
+              notifications.load()
+            }}
+          />
+        )}
         {profile && (
           <dl className="rows">
             <Detail label={text.name}>{profile.name}</Detail>
@@ -46,7 +54,8 @@ export function MyProfile() {
       </section>
       <section className="notification-section">
         <h2>{text.notifications.heading}</h2>
-        <NotificationSettings notifications={notifications} />
+        {/* Without a connection, one message about it is enough. */}
+        {!problem && <NotificationSettings notifications={notifications} />}
         <Link to="/notifikationer" className="row">
           {text.notifications.guide}
           <ForwardIcon />
