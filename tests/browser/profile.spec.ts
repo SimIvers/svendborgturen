@@ -106,3 +106,34 @@ test('someone with a password who has not given their details is not asked for a
 
   await expect(heading(page, 'Fortæl, hvem du er')).toBeVisible()
 })
+
+test('the edit screen has a way back when the profile can’t be fetched', async ({ page }) => {
+  await openMyProfile(page)
+  await page.route('**/rest/v1/**', (route) => route.abort())
+
+  await follow(page, 'Redigér')
+
+  await expect(page.getByRole('alert')).toContainText('Vi kan ikke få forbindelse')
+  await expectAccessible(page)
+  await press(page, 'Tilbage')
+  await expect(heading(page, 'Min profil')).toBeVisible()
+})
+
+test('a password that was saved just as the connection was lost counts as changed', async ({ page }) => {
+  await leakedPasswords(page)
+  const { password } = await openMyProfile(page)
+  await follow(page, 'Skift adgangskode')
+  await page.getByLabel('Nuværende adgangskode').fill(password)
+  await page.getByLabel('Ny adgangskode').fill('k7-Fjord-sejler')
+  await page.route('**/auth/v1/user*', async (route) => {
+    if (route.request().method() === 'PUT') await route.fetch()
+    await route.abort()
+  })
+  await press(page, 'Gem')
+  await expect(page.getByRole('alert')).toContainText('Vi kan ikke få forbindelse')
+  await page.unroute('**/auth/v1/user*')
+
+  await press(page, 'Gem')
+
+  await expect(page.getByRole('status')).toHaveText('Din adgangskode er skiftet.')
+})

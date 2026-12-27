@@ -93,3 +93,27 @@ test('a wrong email is explained before a code is sent', async ({ page }) => {
 
   await expect(page.getByRole('alert')).toContainText('Skriv en rigtig e-mail')
 })
+
+test('a new code works when the first one was used but the password could not be saved', async ({ page }) => {
+  await leakedPasswords(page)
+  const { email } = await createMember(database())
+  await askForCode(page, email)
+  await page.route('**/auth/v1/user*', (route) =>
+    route.fulfill({
+      status: 403,
+      headers: { 'access-control-allow-origin': '*' },
+      json: { code: 'session_not_found', message: 'Session from session_id claim in JWT does not exist' },
+    }),
+  )
+  await choose(page, await codeFor(email), newPassword)
+  await expect(page.getByRole('alert')).toContainText('Noget gik galt')
+  await page.unroute('**/auth/v1/user*')
+
+  await expect(async () => {
+    await press(page, 'Send en ny kode')
+    await expect(page.getByRole('status')).toHaveText('Vi har sendt en ny kode.', { timeout: 500 })
+  }).toPass()
+  await choose(page, await codeFor(email, 2), newPassword)
+
+  await expect(heading(page, 'Find ture')).toBeVisible()
+})

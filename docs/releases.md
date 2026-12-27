@@ -97,15 +97,19 @@ Each environment now has four secrets.
 Do this for `svendborgturen-test` and then for `svendborgturen-live` at [Supabase](https://supabase.com/dashboard).
 
 1. Open **Authentication**, **Sign In / Providers**, and open **Email**.
-2. Check that **Confirm email** is on. Set the shortest password to `8`, the code's (*OTP*) expiry to `3600` seconds and its length to `6`. Turn on **Require current password when changing password**. Press **Save**.
+2. **Confirm email** must be **off** for `svendborgturen-test` and **on** for `svendborgturen-live`. Off means that anyone can sign up without proving that the email is theirs, which is only fine for made-up people. Set the shortest password to `8`, the code's (*OTP*) expiry to `3600` seconds and its length to `6`. Turn on **Require current password when changing password**, but only once the version of the app that has **Skift adgangskode** is released there, because the version before it can't finish a test sign-up with this on. Press **Save**.
 3. Leave **Phone** as it is. The app sends no text messages.
 4. Open **Authentication**, **Rate Limits**. Check that verifying codes and asking for codes are both at `30` per 5 minutes. Raise nothing.
 
 [Sign-in settings](sign-in-settings.md) explains each value.
 
-**The emailed code doesn't work yet on the test and live versions.** Until the app has its own email service (issue #24), Supabase only sends to the owner's own address, at most two emails an hour, and its email holds a link and not a code. The app can't use that link.
+**Nobody can sign up on live yet.** Until the app has its own email service (issue #24), Supabase only sends to the owner's own address, and its email holds a link and not a code.
 
-To try the rest of the app on the test version until then, make a made-up person yourself. In `svendborgturen-test`, open **Authentication**, **Users**, and press **Add user**, **Create new user**. Write a made-up email that ends in `@example.com` and a password, and leave **Auto Confirm User** on. Then press **Log ind** in the app and use them. The app asks for the name and phone number.
+### Trying the sign-up on the test version
+
+The test version sends no email. It suggests a made-up address, and takes any 6 digits as the code. Press **Start forfra** in the dark bar to sign out and begin again as someone new. You can do it as often as you like.
+
+To sign in again as someone you made earlier, note their email and password. To tidy up, open **Authentication**, **Users** in `svendborgturen-test` and delete people there. Always check the project's name first.
 
 ### 6. Try the way back once
 

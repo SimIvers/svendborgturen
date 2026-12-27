@@ -36,11 +36,14 @@ test('a visitor signs up, stays signed in, signs out and signs in again', async 
 
   await expect(heading(page, 'Hvad er din e-mail?')).toBeVisible()
   await expect(page.getByText('kan dine passagerer se den')).toBeVisible()
+  await expect(page.getByLabel('E-mail')).toHaveValue('')
+  await expect(page.getByRole('button', { name: 'Start forfra' })).toHaveCount(0)
   await expectAccessible(page)
   await page.getByLabel('E-mail').fill(email)
   await press(page, 'Send kode')
 
   await expect(heading(page, 'Skriv koden')).toBeVisible()
+  await expect(page.getByText('tilfældige tal')).toHaveCount(0)
   await expectAccessible(page)
   await page.getByLabel('Kode').fill(await codeFor(email))
   await press(page, 'Fortsæt')

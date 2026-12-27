@@ -5,11 +5,10 @@ import { ProfileIcon, SearchIcon, TripsIcon } from './icons'
 import { ChangePassword, EditProfile, MyProfile } from './MyProfile'
 import { SignIn } from './SignIn'
 import { CodeStep, EmailStep, FinishSignUp } from './SignUp'
+import { isTestVersion, TestVersionMark } from './testVersion'
 import { text } from './text'
 import { useAccount } from './useAccount'
 import { Welcome } from './Welcome'
-
-const isTestVersion = import.meta.env.MODE === 'test'
 
 export function App() {
   const { account, refresh } = useAccount()
@@ -93,14 +92,5 @@ function Screen({ title }: { title: string }) {
       <title>{`${title} · ${text.appName}`}</title>
       <h1>{title}</h1>
     </main>
-  )
-}
-
-function TestVersionMark() {
-  return (
-    <header className="test-version">
-      <meta name="robots" content="noindex" />
-      <strong>{text.testVersion.name}</strong> {text.testVersion.warning}
-    </header>
   )
 }

@@ -1,14 +1,18 @@
+import type { Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import { CodeField, EmailForm, NewCodeButton, tidyCode } from './CodeForms'
 import { problemsWithDetails, refusedDetails } from './details'
-import { CodeField, EmailForm, NewCodeButton, tidyCode } from './EmailedCode'
+import { signInWithCode } from './emailCodes'
 import { Checkbox, Field, Form, PasswordField } from './Form'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
+import { isTestVersion, madeUpEmail } from './testVersion'
 import { text } from './text'
 
 export function EmailStep() {
+  const [suggestion] = useState(() => (isTestVersion ? madeUpEmail() : undefined))
   return (
     <EmailForm
       step={1}
@@ -16,6 +20,7 @@ export function EmailStep() {
       title={text.signUp.email.title}
       intro={text.signUp.email.intro}
       help={text.signUp.email.help}
+      suggestion={suggestion}
       next="/opret-profil/kode"
     />
   )
@@ -37,15 +42,29 @@ export function CodeStep() {
         setAttempt(attempt + 1)
         const token = tidyCode(code)
         if (!token) return { code: 'otp_expired' }
-        // This also signs in someone who already has an account. They go straight to the app.
-        const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
-        if (error) return { code: problemFrom(error) }
+        const problem = await signInWithCode(email, token)
+        if (problem) return { code: problem }
       }}
       extra={<NewCodeButton key={attempt} email={email} />}
     >
+      {isTestVersion && <p className="note">{text.testVersion.code}</p>}
       <CodeField />
     </Form>
   )
+}
+
+/** Only the test version gives people a password before they choose one. See emailCodes.ts. */
+const temporaryPassword = (session: Session | null) =>
+  session?.user.user_metadata.temporary_password as string | undefined
+
+/** Someone who signed in with a password must have chosen one already. Someone who used a code may not have. */
+async function hasChosenPassword() {
+  const { session } = (await supabase.auth.getSession()).data
+  if (!session || temporaryPassword(session)) return false
+  // The sign-in itself says how it was made. Reading it here needs no connection.
+  const content = session.access_token.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/')
+  const { amr = [] } = JSON.parse(atob(content)) as { amr?: { method: string }[] }
+  return amr.some(({ method }) => method === 'password')
 }
 
 /** The steps after the email is confirmed. Someone who stopped halfway starts here when they return. */
@@ -54,10 +73,7 @@ export function FinishSignUp({ onDone }: { onDone: () => Promise<void> }) {
   const [hasPassword, setHasPassword] = useState<boolean>()
 
   useEffect(() => {
-    // Someone who signed in with a password has already chosen one.
-    supabase.auth.getClaims().then(({ data }) => {
-      setHasPassword(!!data?.claims.amr?.some((way) => (typeof way === 'string' ? way : way.method) === 'password'))
-    })
+    hasChosenPassword().then(setHasPassword)
   }, [])
 
   if (hasPassword === undefined) return
@@ -91,7 +107,11 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
       onSubmit={async ({ password = '' }) => {
         const problem = await problemWithPassword(password)
         if (problem) return { password: problem }
-        const { error } = await supabase.auth.updateUser({ password })
+        const temporary = temporaryPassword((await supabase.auth.getSession()).data.session)
+        const { error } = await supabase.auth.updateUser({
+          password,
+          ...(temporary && { current_password: temporary, data: { temporary_password: null } }),
+        })
         // Someone who stopped after this step may choose the same password again.
         if (error && error.code !== 'same_password') return { password: problemFrom(error) }
         onDone()

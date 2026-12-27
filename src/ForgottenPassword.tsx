@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { CodeField, EmailForm, NewCodeButton, tidyCode } from './EmailedCode'
+import { CodeField, EmailForm, NewCodeButton, tidyCode } from './CodeForms'
+import { signInWithCode } from './emailCodes'
 import { Form, PasswordField } from './Form'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
 import { createTemporaryClient, supabase } from './supabase'
+import { isTestVersion } from './testVersion'
 import { text } from './text'
 
 export function ForgottenPassword() {
@@ -34,6 +36,7 @@ export function ResetPassword() {
       extra={<NewCodeButton key={attempt} email={email} />}
       onSubmit={async ({ code, password = '' }) => {
         setAttempt(attempt + 1)
+        if (isTestVersion) return { form: 'test_no_reset' }
         // The password comes first, so that one we refuse doesn't use up the code.
         const problem = await problemWithPassword(password)
         const token = tidyCode(code)
@@ -42,18 +45,24 @@ export function ResetPassword() {
         if (!confirmed.current) {
           // Kept apart from the app's own sign-in, so that the app doesn't open before the password is saved.
           const temporary = createTemporaryClient()
-          const { error } = await temporary.auth.verifyOtp({ email, token, type: 'email' })
-          if (error) return { code: problemFrom(error) }
+          const refused = await signInWithCode(email, token, temporary)
+          if (refused) return { code: refused }
           confirmed.current = temporary
         }
         const saved = await confirmed.current.auth.updateUser({ password })
         // Someone who remembered their password after all is let in too.
-        if (saved.error && saved.error.code !== 'same_password') return { form: problemFrom(saved.error) }
+        if (saved.error && saved.error.code !== 'same_password') {
+          const reason = problemFrom(saved.error)
+          // Without a connection they can press again. Otherwise that sign-in is no use, and they need a new code.
+          if (reason !== 'no_connection') confirmed.current = undefined
+          return { form: reason }
+        }
 
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) return { form: problemFrom(error) }
       }}
     >
+      {isTestVersion && <p className="note">{text.testVersion.noReset}</p>}
       <CodeField />
       <PasswordField
         name="password"

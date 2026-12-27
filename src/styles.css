@@ -69,11 +69,35 @@ input {
   position: sticky;
   top: 0;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: calc(10px + env(safe-area-inset-top)) 20px 10px;
   background: var(--ink);
   color: var(--surface);
   font-size: 0.875rem;
   line-height: 1.4;
+}
+
+.test-version p {
+  line-height: inherit;
+}
+
+.test-version button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.test-version button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: 2px;
 }
 
 .test-version strong {
@@ -314,7 +338,8 @@ dd {
   margin-top: 12px;
 }
 
-.rows > * {
+.rows > .row,
+.rows > .detail {
   border-top: 1px solid var(--line);
 }
 
@@ -425,6 +450,14 @@ form {
 .help {
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+.note {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.9375rem;
 }
 
 .problem {

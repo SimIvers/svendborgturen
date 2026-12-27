@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { problemsWithDetails, refusedDetails } from './details'
-import { Field, Form, PasswordField, ProblemText } from './Form'
+import { BackButton, Field, Form, PasswordField, ProblemText } from './Form'
 import { ForwardIcon } from './icons'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
@@ -105,7 +105,12 @@ export function EditProfile() {
 
   if (!profile) {
     return (
-      <main className="screen" aria-busy={!problem}>
+      <main className="screen form-screen" aria-busy={!problem}>
+        <title>{`${text.editProfile.title} · ${text.appName}`}</title>
+        <div className="form-top">
+          <BackButton to={page} />
+        </div>
+        <h1>{text.editProfile.title}</h1>
         {problem && <LoadProblem problem={problem} onRetry={load} />}
       </main>
     )
@@ -138,6 +143,9 @@ export function EditProfile() {
 
 export function ChangePassword() {
   const navigate = useNavigate()
+  const done = () => navigate(page, { state: { saved: text.changePassword.saved } })
+  // The password we tried to save when the connection was lost. It may have been saved.
+  const uncertain = useRef<string>(undefined)
   return (
     <Form
       back={page}
@@ -151,18 +159,26 @@ export function ChangePassword() {
         }
 
         const { data } = await supabase.auth.getSession()
+        const email = data.session?.user.email ?? ''
         // Someone who signed in with an emailed code could change the password without the current one.
         // Signing in with it first makes sure that it is always asked for.
-        const signedIn = await supabase.auth.signInWithPassword({
-          email: data.session?.user.email ?? '',
-          password: current,
-        })
-        if (signedIn.error?.code === 'invalid_credentials') return { current: 'current_password_invalid' }
+        const signedIn = await supabase.auth.signInWithPassword({ email, password: current })
+        if (signedIn.error?.code === 'invalid_credentials') {
+          if (uncertain.current === password) {
+            const { error } = await supabase.auth.signInWithPassword({ email, password })
+            if (!error) return done()
+          }
+          return { current: 'current_password_invalid' }
+        }
         if (signedIn.error) return { form: problemFrom(signedIn.error) }
 
         const { error } = await supabase.auth.updateUser({ password, current_password: current })
-        if (error) return { [error.code === 'same_password' ? 'password' : 'form']: problemFrom(error) }
-        navigate(page, { state: { saved: text.changePassword.saved } })
+        if (error) {
+          const reason = problemFrom(error)
+          if (reason === 'no_connection') uncertain.current = password
+          return { [reason === 'same_password' ? 'password' : 'form']: reason }
+        }
+        done()
       }}
     >
       <PasswordField name="current" label={text.changePassword.current} autoComplete="current-password" />
