@@ -126,7 +126,7 @@ To sign in again as someone you made earlier, note their email and password. To 
 
 ### 6. Set up the warnings
 
-[Warnings by email](warnings.md) explains how to get an email when something breaks. The app works without it.
+[Warnings by email](warnings.md) explains how to get an email when something breaks. The app works without it. [Backups](backups.md#setting-it-up) explains how to save the live data every night, which must be in place before real members join.
 
 ### 7. Try the way back once
 

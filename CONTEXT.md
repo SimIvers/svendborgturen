@@ -44,6 +44,10 @@ _Avoid_: Delete, ban, block
 An account that nobody has used for two years. It is deleted 30 days after a warning by email.
 _Avoid_: Inactive, expired
 
+**Closed account** (lukket konto):
+An account that is gone, whether the member deleted it, the owner removed the member, or nobody used it.
+_Avoid_: Using it for only one of the three
+
 **Contact details** (kontaktoplysninger):
 A member's phone number. Members never see each other's emails.
 _Avoid_: Profile

@@ -48,6 +48,9 @@ jobs:
       # and then the database can't start. This keeps those ports free.
       - &ports
         run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      # Locks the backups, see docs/backups.md.
+      - &age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
       - run: npm run db:start
       - run: npm run test:members
 
@@ -61,6 +64,7 @@ jobs:
       - *install
       - run: npx playwright install --with-deps chromium
       - *ports
+      - *age
       - run: npm run db:start
       - run: npm run test:browser
 

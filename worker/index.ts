@@ -57,6 +57,7 @@ async function cleanUp({ SENDER_KEY: sender_key, ...settings }: Settings) {
   if (!sender_key) return
   await callDatabase(settings, 'clean_up_trips', { sender_key })
   await callDatabase(settings, 'delete_unused_accounts', { sender_key })
+  await callDatabase(settings, 'forget_closed_accounts', { sender_key })
   await callDatabase(settings, 'job_finished', { sender_key, job: 'clean_up' })
 }
 

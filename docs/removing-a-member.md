@@ -72,7 +72,7 @@ delete from removed_emails where scrambled_email = scrambled_email('asta@example
 
 ## What is kept
 
-Only a scrambled form of the email: 64 letters and numbers that can't be turned back into the email. It is made with a secret key, so nobody else can test whether an email is on the list. We don't keep who it was, when or why.
+Only a scrambled form of the email: 64 letters and numbers that can't be turned back into the email. It is made with a secret key, so nobody else can test whether an email is on the list. We don't keep who it was or why. For 35 days, the account's id (a random code) and when it was closed are also kept, so that a restored [backup](backups.md) doesn't bring the account back.
 
 The database made the key itself, and nobody has seen it. It is in Supabase's [Vault](https://supabase.com/docs/guides/database/vault), which locks it with another key that is kept outside the database.
 
@@ -89,4 +89,4 @@ Keep the member's details in the conversation with the owner: not in the reposit
 ## For whoever changes the code
 
 - `remove_member` saves the scrambled email and then calls `close_account`, in one step. `complete_sign_up` refuses the email. Every new way of signing up must do the same.
-- **Backups:** the list is useless without its key. A copy of the database restored into a new project can't open the Vault. Signing up is then refused for everyone, so that nobody who was removed gets back in unnoticed. The backup must keep the key itself, apart from the list, and put it back under the name `removed_emails_key`.
+- **Backups:** the list is useless without its key. A copy of the database restored into a new project can't open the Vault. Signing up is then refused for everyone, so that nobody who was removed gets back in unnoticed. The [backup](backups.md) therefore keeps the key too, in a file of its own, and a restore puts it back.
