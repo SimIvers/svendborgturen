@@ -5,16 +5,19 @@ import { addressText } from './addresses'
 import { pickedAddress, problemsWithDetails, refusedDetails } from './details'
 import { Field, Form, FormLoading, LoadProblem, PasswordField } from './Form'
 import { ForwardIcon } from './icons'
+import { NotificationSettings } from './NotificationParts'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
 import { text } from './text'
+import { useNotifications } from './useNotifications'
 import { useProfile } from './useProfile'
 
 const page = '/min-profil'
 
 export function MyProfile() {
   const { profile, problem, load } = useProfile()
+  const notifications = useNotifications()
   const { saved } = (useLocation().state ?? {}) as { saved?: string }
   return (
     <main className="screen profile" aria-busy={!profile && !problem}>
@@ -40,6 +43,14 @@ export function MyProfile() {
             </Detail>
           </dl>
         )}
+      </section>
+      <section className="notification-section">
+        <h2>{text.notifications.heading}</h2>
+        <NotificationSettings notifications={notifications} />
+        <Link to="/notifikationer" className="row">
+          {text.notifications.guide}
+          <ForwardIcon />
+        </Link>
       </section>
       <section>
         <h2>{text.myProfile.account}</h2>

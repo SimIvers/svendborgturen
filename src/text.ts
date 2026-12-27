@@ -72,6 +72,7 @@ export const text = {
     allDays: 'Alle dage',
     none: 'Ingen ture endnu',
     noneThatDay: 'Ingen ture den dag',
+    gone: 'Turen er ikke på listen længere. Den er kørt eller taget af.',
     noneHelp: 'Kører du selv? Så slå din tur op, og tag nogen med.',
   },
   myTrips: {
@@ -114,6 +115,70 @@ export const text = {
     returnTrip: 'Skal du også hjem igen? Slå hjemturen op som en ny tur.',
     saved: 'Din tur er slået op.',
   },
+  newTripAlert: {
+    title: { to_nyborg: 'Ny tur til Nyborg', from_nyborg: 'Ny tur til Svendborg' },
+    when: (day: string, departure: string, arrival: string) => `${day} kl. ${departure}, ankomst ca. ${arrival}`,
+    who: (driver: string, seats: string) => `${driver} kører, ${seats}`,
+  },
+  notifications: {
+    title: 'Få besked på telefonen',
+    intro: 'Alt om turene får du som notifikationer. Vi sender det ikke på e-mail.',
+    heading: 'Notifikationer',
+    guide: 'Guide til iPhone og Android',
+    turnOn: 'Slå notifikationer til',
+    later: 'Ikke nu',
+    alerts: 'Besked om nye ture',
+    alertsHelp: 'Når andre slår en tur op.',
+    /** Whether notifications work on this phone. */
+    states: {
+      on: { name: 'Slået til på denne telefon', help: 'Du kan slå dem fra i telefonens indstillinger.' },
+      off: { name: 'Ikke slået til på denne telefon', help: 'Tryk herunder, og svar ja, når telefonen spørger.' },
+      blocked: {
+        name: 'Blokeret på denne telefon',
+        help: 'Åbn telefonens indstillinger, find Svendborgturen eller din browser under notifikationer, og tillad dem.',
+      },
+      needs_installing: {
+        name: 'Virker ikke i browseren på iPhone',
+        help: 'Læg appen på hjemmeskærmen, og åbn den derfra. Så kan du slå notifikationer til.',
+      },
+      unsupported: {
+        name: 'Virker ikke i denne browser',
+        help: 'Prøv at åbne Svendborgturen i Chrome på Android eller i Safari på iPhone.',
+      },
+      not_ready: { name: 'Ikke klar endnu', help: 'Vi er ved at sætte notifikationer op. Prøv igen senere.' },
+    },
+  },
+  installGuide: {
+    title: 'Læg appen på hjemmeskærmen',
+    choose: 'Vælg din telefon',
+    iphone: {
+      name: 'iPhone',
+      steps: [
+        'Åbn siden i Safari, og tryk på Del. Kan du ikke se Del, så tryk først på menuen ved adressen.',
+        'Rul ned, og vælg Føj til hjemmeskærm. Lad Åbn som webapp være slået til, og tryk på Tilføj.',
+        'Åbn Svendborgturen fra hjemmeskærmen, og log ind. Slå så notifikationer til.',
+      ],
+      help: 'Det kræver iOS 16.4 eller nyere.',
+    },
+    android: {
+      name: 'Android',
+      steps: [
+        'Åbn siden i Chrome, og tryk på de tre prikker ved adressen.',
+        'Vælg Installer og opret genvej, og tryk på Installer. På nogle telefoner hedder det Føj til startskærm.',
+        'Åbn Svendborgturen fra startskærmen.',
+      ],
+      help: 'På Android kan du også få notifikationer uden at lægge appen på startskærmen.',
+    },
+  },
+  alertsOffer: {
+    offer: 'Vil du vide det, når nogen slår en ny tur op?',
+    submit: 'Få besked om nye ture',
+    on: 'Du får besked, når nogen slår en ny tur op.',
+  },
+  lastStep: {
+    explanation: 'Du mangler kun at slå notifikationer til, så du får besked om ture.',
+    submit: 'Gør det nu',
+  },
   save: 'Gem',
   showPassword: 'Vis',
   continue: 'Fortsæt',
@@ -135,7 +200,7 @@ export const text = {
     sentAgain: 'Vi har sendt en ny kode.',
   },
   signUp: {
-    step: (step: number) => `Trin ${step} af 4`,
+    step: (step: number) => `Trin ${step} af 5`,
     otherEmail: 'Brug en anden e-mail',
     email: {
       title: 'Hvad er din e-mail?',
@@ -214,6 +279,7 @@ export const text = {
     trip_not_found: 'Turen findes ikke længere. Find en anden tur.',
     own_trip: 'Du kører selv turen, så du kan ikke booke den.',
     already_booked: 'Du har allerede en plads på turen. Se den under Mine ture.',
+    phone_not_connected: 'Telefonen kunne ikke slå notifikationer til. Tjek dit internet, og prøv igen.',
     booking_overlaps: 'Du er allerede med på en tur på det tidspunkt. Se dine ture under Mine ture.',
     test_email_used: 'E-mailen er brugt i en tidligere test. Gå tilbage, og skriv en ny.',
     test_no_reset: 'Testversionen kan ikke sende koder endnu.',

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
 import { FindTrips } from './FindTrips'
 import { ForgottenPassword, ResetPassword } from './ForgottenPassword'
@@ -6,15 +7,19 @@ import { ProfileIcon, SearchIcon, TripsIcon } from './icons'
 import { ChangePassword, EditProfile, MyProfile } from './MyProfile'
 import { MyTrips } from './MyTrips'
 import { OfferTrip } from './OfferTrip'
+import { disconnectPhone } from './phone'
 import { SignIn } from './SignIn'
 import { CodeStep, EmailStep, FinishSignUp } from './SignUp'
 import { isTestVersion, TestVersionMark } from './testVersion'
 import { text } from './text'
+import { TurnOnNotifications } from './TurnOnNotifications'
 import { useAccount } from './useAccount'
+import { useNotificationTaps } from './useNotificationTaps'
 import { Welcome } from './Welcome'
 
 export function App() {
   const { account, refresh } = useAccount()
+  useNotificationTaps()
   return (
     <div className="app" aria-busy={account === 'loading'}>
       {isTestVersion && <TestVersionMark />}
@@ -27,6 +32,9 @@ export function App() {
 }
 
 function VisitorScreens() {
+  useEffect(() => {
+    disconnectPhone()
+  }, [])
   return (
     <Routes>
       <Route path="/opret-profil" element={<EmailStep />} />
@@ -66,6 +74,7 @@ function MemberScreens() {
         ))}
       </Route>
       <Route path="/tilbyd-tur" element={<OfferTrip />} />
+      <Route path="/notifikationer" element={<TurnOnNotifications />} />
       <Route path="/min-profil/rediger" element={<EditProfile />} />
       <Route path="/min-profil/adgangskode" element={<ChangePassword />} />
       <Route path="*" element={<Navigate to="/find-ture" replace />} />

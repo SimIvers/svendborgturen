@@ -1,13 +1,15 @@
-import { useId, useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { BookTrip } from './BookTrip'
 import { Calendar } from './Calendar'
 import { LoadProblem } from './Form'
 import { CalendarIcon, CheckIcon, WheelIcon } from './icons'
+import { AlertsOffer, LastStep } from './NotificationParts'
 import { text } from './text'
 import { dayName, dayOf, dayTitle } from './time'
 import { DirectionChoice, Driver, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
 import { useTrips, type Direction, type UpcomingTrip } from './trips'
+import { useNotifications } from './useNotifications'
 
 export function FindTrips() {
   const { trips, problem, load } = useTrips('upcoming_trips')
@@ -17,6 +19,13 @@ export function FindTrips() {
   const [isChoosing, setIsChoosing] = useState(false)
   /** The trip the member is about to book. */
   const [booking, setBooking] = useState<UpcomingTrip>()
+
+  const notifications = useNotifications()
+  const { target, isGone } = useTargetTrip(trips, load, (trip) => {
+    setDirection(trip.direction)
+    setChosenDay(undefined)
+    setBooking(undefined)
+  })
 
   const byDay = new Map<string, UpcomingTrip[]>()
   for (const trip of trips ?? []) {
@@ -50,40 +59,89 @@ export function FindTrips() {
         />
       )}
       {booking && <BookTrip trip={booking} onRefused={load} onClose={() => setBooking(undefined)} />}
+      {isGone && (
+        <p role="status" className="note">
+          {text.findTrips.gone}
+        </p>
+      )}
+      <LastStep notifications={notifications} />
       {problem && <LoadProblem problem={problem} onRetry={load} />}
       {shown.map(([day, trips]) => (
-        <Day key={day} title={dayTitle(day)} trips={trips} onBook={setBooking} />
+        <Day key={day} title={dayTitle(day)} trips={trips} target={target} onBook={setBooking} />
       ))}
       {trips && !shown.length && (
-        <NoTrips title={chosenDay ? text.findTrips.noneThatDay : text.findTrips.none}>{text.findTrips.noneHelp}</NoTrips>
+        <NoTrips title={chosenDay ? text.findTrips.noneThatDay : text.findTrips.none} extra={<AlertsOffer notifications={notifications} />}>
+          {text.findTrips.noneHelp}
+        </NoTrips>
       )}
     </main>
   )
 }
 
+/** Finds the trip in the address, where a notification leads: /find-ture?tur=... */
+function useTargetTrip(trips: UpcomingTrip[] | undefined, load: () => Promise<void>, onFound: (trip: UpcomingTrip) => void) {
+  const { search, key } = useLocation()
+  const wanted = new URLSearchParams(search).get('tur')
+  /** The visits to this screen (keys) that we are done with. */
+  const [found, setFound] = useState<string>()
+  const [fetchedFor, setFetchedFor] = useState<string>()
+
+  // The list may be older than the trip, if the app was already open.
+  useEffect(() => {
+    if (wanted) load().then(() => setFetchedFor(key))
+  }, [wanted, key, load])
+
+  const trip = trips?.find(({ id }) => id === wanted)
+  useEffect(() => {
+    if (!trip || found === key) return
+    onFound(trip)
+    setFound(key)
+  })
+
+  return {
+    target: found === key ? wanted ?? undefined : undefined,
+    isGone: !!wanted && !!trips && !trip && fetchedFor === key && found !== key,
+  }
+}
+
 interface DayProps {
   title: string
   trips: UpcomingTrip[]
+  target?: string
   onBook: (trip: UpcomingTrip) => void
 }
 
-function Day({ title, trips, onBook }: DayProps) {
+function Day({ title, trips, target, onBook }: DayProps) {
   const id = useId()
   return (
     <section className="trip-list" aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
       {trips.map((trip) => (
-        <TripCard key={trip.id} trip={trip} onBook={() => onBook(trip)} />
+        <TripCard key={trip.id} trip={trip} isTarget={trip.id === target} onBook={() => onBook(trip)} />
       ))}
     </section>
   )
 }
 
-function TripCard({ trip, onBook }: { trip: UpcomingTrip; onBook: () => void }) {
+interface TripCardProps {
+  trip: UpcomingTrip
+  /** Whether a notification led to this trip. */
+  isTarget: boolean
+  onBook: () => void
+}
+
+function TripCard({ trip, isTarget, onBook }: TripCardProps) {
+  const card = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!isTarget) return
+    card.current?.scrollIntoView({ block: 'center' })
+    card.current?.focus({ preventScroll: true })
+  }, [isTarget])
+
   const isOn = trip.is_mine || trip.is_booked
   const isFull = !isOn && trip.seats_left === 0
   return (
-    <article className={isFull ? 'trip full' : 'trip'}>
+    <article ref={card} tabIndex={-1} className={`trip${isFull ? ' full' : ''}${isTarget ? ' target' : ''}`}>
       <Stops trip={trip} place={`${trip.street}, ${trip.town}`} />
       <Driver name={trip.driver_name} />
       <div className="trip-bottom">
