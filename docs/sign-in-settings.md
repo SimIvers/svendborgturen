@@ -17,6 +17,8 @@ Supabase handles codes and passwords. Its settings for a developer's computer ar
 | Send Email hook | On, with our program's address | Our program sends the codes, see [Emails](emails.md). The email is the same for everyone, so it doesn't tell whether an account exists |
 | Emails per hour | 100 | Supabase starts at 2, for everyone together |
 
+Each release checks the first two, and that nobody can sign in without an email. Live isn't released if they are wrong. The rest must be checked by hand.
+
 The three limits per internet address are Supabase's defaults (read 26 December 2026 in [its documentation](https://supabase.com/docs/guides/auth/rate-limits)). **The copy on your computer doesn't apply them**, so no test covers them. Check them by hand on the test version: the 31st wrong code within five minutes must be refused with "too many requests" (429). No test covers that a code expires after an hour either, so try an old code there too.
 
 ## The codes are emailed by our own program

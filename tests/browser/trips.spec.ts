@@ -214,7 +214,7 @@ test('a town is never split in the middle of a word, on a very small phone or wi
   await page.setViewportSize({ width: 320, height: 568 })
   expect(await lines()).toBe(1)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.addStyleTag({ content: 'html { font-size: 150% }' })
+  await page.evaluate(() => (document.documentElement.style.fontSize = '150%'))
   expect(await lines()).toBe(1)
 })
 

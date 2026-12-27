@@ -27,6 +27,19 @@ if [[ $SUPABASE_PUBLISHABLE_KEY != sb_publishable_* ]]; then
   exit 1
 fi
 
+# The owner sets these by hand at Supabase, so make sure that nobody can sign up with an email that isn't theirs.
+echo "Checking the sign-in settings"
+sign_in=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 \
+  --header "apikey: $SUPABASE_PUBLISHABLE_KEY" "$supabase_url/auth/v1/settings")
+if ! jq -e '.mailer_autoconfirm == false and .phone_autoconfirm == false and .external.anonymous_users == false' <<<"$sign_in" >/dev/null; then
+  problem="At Supabase, 'Confirm email' and 'Confirm phone' must be on for $version, and anonymous sign-ins off. See docs/sign-in-settings.md."
+  if [ "$version" = live ]; then
+    echo "::error::$problem"
+    exit 1
+  fi
+  echo "::warning::$problem"
+fi
+
 echo "Updating the $version database"
 npx supabase db push --remote="$database" --yes
 npx supabase db query --remote="$database" --file scripts/test-clock-is-absent.sql --yes

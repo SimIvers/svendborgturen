@@ -1,7 +1,7 @@
 import { createDecipheriv, createECDH, hkdfSync, randomBytes, randomUUID } from 'node:crypto'
 
-/** Made-up phones. No request is ever sent to example.com. */
-const pushService = 'https://push.example.com'
+/** Made-up phones. The name looks like one of Apple's, or the database would refuse it, but nothing is ever sent there. */
+const pushService = 'https://made-up.push.apple.com'
 
 /** A phone as its notification service sees it, which can read the messages sent to it. */
 export function makePhone() {
