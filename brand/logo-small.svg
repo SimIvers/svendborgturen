@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Svendborgturen</title>
+  <!-- The same bridge with fewer and thicker parts, for the browser tab and the notification bar. -->
+  <g id="bridge" fill="#17494D">
+    <path d="M-30 53L0 50C32 46 66 34 100 12L130 -7V27L100 32Q86 34 80 45L62 50C42 55 20 57 0 58L-30 59Z" />
+    <path d="M24.500 52H31.500V74H24.500ZM37.500 50H44.500V74H37.500ZM59.500 45H68.500V88H59.500ZM75.500 40H84.500V88H75.500Z" />
+  </g>
+</svg>

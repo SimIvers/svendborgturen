@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 100 76">
+  <title>Svendborgturen</title>
+  <!-- Svendborgsundbroen seen from the shore. The road goes on outside the picture, for icons that are cut to a circle. -->
+  <g id="bridge" fill="#17494D">
+    <path d="M-30 55.500Q-15 55 0 53C32 49 66 38 100 18L130 -1V25L100 31.500Q88 34 80 42.500L64 47.500C42 53 20 56 0 57.500Q-15 58.500 -30 58.500Z" />
+    <path d="M21.150 52H23.850V68H25.850V52H28.550V68L30 71.500H19.500L20.500 68H21.150Z" />
+    <path d="M39.400 49H43.200V72.500H46.300V49H50.100V72.500H51L52.500 77.500H37L38.500 72.500H39.400Z" />
+    <path d="M64.500 45H70.100V79H74.900V42H80.500V79H81.500L83.500 86H61.500L63.500 79H64.500Z" />
+  </g>
+</svg>

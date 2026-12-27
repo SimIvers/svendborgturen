@@ -212,6 +212,12 @@ label {
   letter-spacing: -0.02em;
 }
 
+.welcome .name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 /* The two stops of the trip, joined by a line. */
 .route {
   position: relative;

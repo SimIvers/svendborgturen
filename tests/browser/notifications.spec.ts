@@ -272,7 +272,10 @@ test('the app can be put on the home screen', async ({ page, request }) => {
   const manifest = await (await request.get(address!)).json()
 
   expect(manifest).toMatchObject({ name: 'Svendborgturen', display: 'standalone', start_url: '/' })
-  for (const { src } of [...manifest.icons, { src: '/apple-touch-icon.png' }, { src: '/badge.png' }]) {
+  const icons = manifest.icons.map(({ src }: { src: string }) => src)
+  // An iPhone ignores the list and looks here.
+  icons.push(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'))
+  for (const src of [...icons, '/badge.png']) {
     expect((await request.get(src)).headers()['content-type']).toBe('image/png')
   }
 })

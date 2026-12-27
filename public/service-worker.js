@@ -11,7 +11,7 @@ self.addEventListener('push', (event) => {
       body,
       tag,
       lang: 'da',
-      icon: '/icon-192.png',
+      icon: '/icon-live-192.png',
       badge: '/badge.png',
       data: { open },
     }),
