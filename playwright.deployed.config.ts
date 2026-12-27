@@ -1,12 +1,10 @@
 import { defineConfig } from '@playwright/test'
-import shared from './playwright.config'
+import { android, danish, iphone } from './tests/phones'
 
 // For the real test and live versions, after each release and once a day. Only looks: it changes nothing there.
 //   APP_ADDRESS=https://... npx playwright test --config playwright.deployed.config.ts
 const { APP_ADDRESS: baseURL } = process.env
 if (!baseURL) throw new Error('Set APP_ADDRESS to the version to try.')
-
-const phones = shared.projects!.filter(({ name }) => name === 'android' || name === 'iphone')
 
 export default defineConfig({
   testDir: 'tests/deployed',
@@ -16,6 +14,9 @@ export default defineConfig({
   // The internet sometimes hiccups. Something that is really broken fails three times.
   retries: 2,
   reporter: 'list',
-  use: { ...shared.use, trace: 'off' },
-  projects: phones.map(({ name, use }) => ({ name, use: { ...use, baseURL } })),
+  use: { ...danish, baseURL },
+  projects: [
+    { name: 'android', use: android },
+    { name: 'iphone', use: iphone },
+  ],
 })
