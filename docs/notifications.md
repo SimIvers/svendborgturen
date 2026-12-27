@@ -9,6 +9,14 @@
 
 Signing out, or changing the password on another phone, stops notifications on that phone.
 
+## Members without notifications
+
+A member has notifications if at least one phone is connected and still signed in. Everyone else still gets the messages about their own trips saved (step 2), and the app helps in three ways:
+
+- **They are told what they risk**, in **Mine ture** when they have trips, and in **Min profil**.
+- **They see what they missed.** The view `my_trip_news` in the database holds what has happened on their own trips, until midnight after the day of the trip. The app shows what is new in **Find ture** and **Mine ture**, with a number on the **Mine ture** tab until they have opened it. Members with notifications see it too, because a notification can fail or be swiped away. The phone itself remembers what has been shown. The database never knows, so on a new phone it shows up as new again.
+- **The others are told to call or text.** After a change or cancellation the driver sees the passengers without notifications, and after booking or leaving a passenger sees the driver if they have none.
+
 ## Things to know
 
 - **On iPhone** it only works when the app is on the home screen, with iOS 16.4 or newer. Apple decides this.

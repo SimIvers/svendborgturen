@@ -36,7 +36,7 @@ export function BookTrip({ trip, onRefused, onClose }: BookTripProps) {
     const firstTryWorked = error?.message === 'already_booked' && isUnanswered(problem)
     if (!error || firstTryWorked) {
       const saved = mustContactDriver ? text.bookTrip.savedContactDriver : text.bookTrip.saved
-      return navigate('/mine-ture', { state: { saved } })
+      return navigate('/mine-ture', { state: { saved, tellAbout: trip.id } })
     }
     if (error.message === 'contact_needed') {
       setProblem(undefined)

@@ -5,9 +5,9 @@ import { InstallGuide, NotificationSettings } from './NotificationParts'
 import { text } from './text'
 import { useNotifications } from './useNotifications'
 
-/** The last step of signing up. Members can also open it later, from My profile and from Find trips. */
+/** The last step of signing up. Members can also open it later, from the three tabs. */
 export function TurnOnNotifications() {
-  const { isSigningUp } = (useLocation().state ?? {}) as { isSigningUp?: boolean }
+  const { isSigningUp, from = '/min-profil' } = (useLocation().state ?? {}) as { isSigningUp?: boolean; from?: string }
   const notifications = useNotifications()
   const heading = useRef<HTMLHeadingElement>(null)
   // Tells people who use a screen reader that this is a new screen.
@@ -19,7 +19,7 @@ export function TurnOnNotifications() {
     <main className="screen form-screen" aria-busy={isLoading}>
       <title>{`${text.notifications.title} · ${text.appName}`}</title>
       <div className="form-top">
-        {isSigningUp ? <p className="step">{text.signUp.step(5)}</p> : <BackButton to="/min-profil" />}
+        {isSigningUp ? <p className="step">{text.signUp.step(5)}</p> : <BackButton to={from} />}
       </div>
       <div className="intro">
         <h1 ref={heading} tabIndex={-1}>

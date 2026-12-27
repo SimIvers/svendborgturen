@@ -47,7 +47,11 @@ function ChangeForm({ trip: newest }: { trip: TripIDrive }) {
         const { data: passengers, error, status } = await supabase.rpc('change_trip', { trip_id: trip.id, ...details })
         if (error) return refusedTrip({ ...error, status })
         const mustTell = passengers > 0 && isMoved(trip, details)
-        navigate(back, { state: { saved: mustTell ? text.changeTrip.savedTellPassengers : text.changeTrip.saved } })
+        navigate(back, {
+          state: mustTell
+            ? { saved: text.changeTrip.savedTellPassengers, tellAbout: trip.id }
+            : { saved: text.changeTrip.saved },
+        })
       }}
     >
       <Departure toNyborg={toNyborg} departsAt={trip.departs_at} isDayLocked={booked > 0} />

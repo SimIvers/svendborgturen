@@ -52,9 +52,17 @@ export async function postTrips(name: string, time: string, trips: Trip[]) {
   return login
 }
 
+interface Passenger {
+  hasPhone?: boolean
+}
+
 /** A new made-up member books the first trip by this driver, without using the app. Returns their login. */
-export async function bookTrip(driverName: string, time: string, name?: string) {
+export async function bookTrip(driverName: string, time: string, name?: string, { hasPhone }: Passenger = {}) {
   const { member, login } = await memberAt(time, name)
+  if (hasPhone) {
+    const connected = await member.rpc('connect_phone', makePhone().connection)
+    if (connected.error) throw connected.error
+  }
   const found = await member.from('upcoming_trips').select().eq('driver_name', driverName).order('departs_at').limit(1)
   if (found.error) throw found.error
   const { error } = await member.rpc('book_seat', { trip_id: found.data[0].id, will_contact_driver: true })
@@ -69,6 +77,17 @@ export async function cancelTrip(login: { email: string; password: string }, tim
   if (found.error) throw found.error
   const { error } = await driver.rpc('cancel_trip', { trip_id: found.data[0].id, message })
   if (error) throw error
+}
+
+/** The driver moves their first trip to another time, without using the app. */
+export async function moveTrip(login: { email: string; password: string }, time: string, departure: string) {
+  const driver = await signedInAt(time, login)
+  const { data, error } = await driver.from('trips_i_drive').select().order('departs_at').limit(1)
+  if (error) throw error
+  const { id, departs_at, street, house_number, town, seats } = data[0]
+  const day = departs_at.slice(0, 10)
+  const changed = await driver.rpc('change_trip', { trip_id: id, day, departure, street, house_number, town, seats })
+  if (changed.error) throw changed.error
 }
 
 /** Signs in a new made-up member through the sign-in screen. */
