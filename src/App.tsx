@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { ChangeTrip } from './ChangeTrip'
 import { CatchCrash } from './CrashMessage'
@@ -10,6 +10,7 @@ import { ProfileIcon, SearchIcon, TripsIcon } from './icons'
 import { Opening } from './Logo'
 import { ChangePassword, EditProfile, MyProfile } from './MyProfile'
 import { MyTrips } from './MyTrips'
+import { forgetClosedReminder, NotificationReminder, useNotificationReminder, type TabContext } from './NotificationReminder'
 import { OfferTrip } from './OfferTrip'
 import { disconnectPhone } from './phone'
 import { Privacy, privacyPage } from './Privacy'
@@ -20,6 +21,7 @@ import { text } from './text'
 import { TripNewsProvider, useNews } from './TripNews'
 import { TurnOnNotifications } from './TurnOnNotifications'
 import { useAccount } from './useAccount'
+import { useNotifications } from './useNotifications'
 import { useNotificationTaps } from './useNotificationTaps'
 import { Welcome } from './Welcome'
 
@@ -56,6 +58,7 @@ function AccountScreens({ account, refresh }: ReturnType<typeof useAccount>) {
 function VisitorScreens() {
   useEffect(() => {
     disconnectPhone()
+    forgetClosedReminder()
   }, [])
   return (
     <Routes>
@@ -116,28 +119,43 @@ function MemberScreens() {
 function Tabs() {
   const { unseen } = useNews()
   const { pathname } = useLocation()
+  const notifications = useNotifications(pathname)
+  const reminder = useNotificationReminder(notifications)
+  const nav = useRef<HTMLElement>(null)
   return (
     <>
       {/* Each tab has its own, so the others still work when one crashes. */}
       <CatchCrash key={pathname}>
-        <Outlet />
+        <Outlet context={{ notifications, isReminded: reminder.isShown } satisfies TabContext} />
       </CatchCrash>
-      <nav className="tabs" aria-label={text.tabs.label}>
-        {tabs.map(({ path, label, Icon }) => (
-          <NavLink key={path} to={path} className="tab">
-            <Icon />
-            {label}
-            {path === '/mine-ture' && unseen.length > 0 && (
-              <>
-                <span className="tab-mark" aria-hidden="true">
-                  {unseen.length}
-                </span>
-                <span className="visually-hidden"> {text.news.count(unseen.length)}</span>
-              </>
-            )}
-          </NavLink>
-        ))}
-      </nav>
+      <div className="bottom">
+        {reminder.isShown && (
+          <NotificationReminder
+            notifications={notifications}
+            onClose={() => {
+              reminder.close()
+              // The button that had the focus goes away.
+              nav.current?.focus()
+            }}
+          />
+        )}
+        <nav ref={nav} tabIndex={-1} className="tabs" aria-label={text.tabs.label}>
+          {tabs.map(({ path, label, Icon }) => (
+            <NavLink key={path} to={path} className="tab">
+              <Icon />
+              {label}
+              {path === '/mine-ture' && unseen.length > 0 && (
+                <>
+                  <span className="tab-mark" aria-hidden="true">
+                    {unseen.length}
+                  </span>
+                  <span className="visually-hidden"> {text.news.count(unseen.length)}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+      </div>
     </>
   )
 }

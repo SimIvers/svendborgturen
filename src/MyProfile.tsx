@@ -7,19 +7,19 @@ import { Field, Form, FormLoading, LoadProblem, PasswordField } from './Form'
 import { ForwardIcon } from './icons'
 import { Logo } from './Logo'
 import { NotificationSettings } from './NotificationParts'
+import { useTabContext } from './NotificationReminder'
 import { problemWithPassword } from './passwords'
 import { privacyPage } from './Privacy'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
 import { text } from './text'
-import { useNotifications } from './useNotifications'
 import { useProfile } from './useProfile'
 
 const page = '/min-profil'
 
 export function MyProfile() {
   const { profile, problem, load } = useProfile()
-  const notifications = useNotifications()
+  const { notifications } = useTabContext()
   const { saved } = (useLocation().state ?? {}) as { saved?: string }
   return (
     <main className="screen profile" aria-busy={!profile && !problem}>

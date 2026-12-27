@@ -4,13 +4,13 @@ import { BookTrip } from './BookTrip'
 import { Calendar } from './Calendar'
 import { LoadProblem } from './Form'
 import { CalendarIcon, CheckIcon, WheelIcon } from './icons'
-import { AlertsOffer, LastStep } from './NotificationParts'
+import { AlertsOffer } from './NotificationParts'
+import { useTabContext } from './NotificationReminder'
 import { text } from './text'
 import { dayName, dayOf, dayTitle } from './time'
 import { NewsList, useNews } from './TripNews'
 import { DirectionChoice, Driver, LoadingTrips, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
 import { useTrips, type Direction, type UpcomingTrip } from './trips'
-import { useNotifications } from './useNotifications'
 
 export function FindTrips() {
   const { trips, problem, load } = useTrips('upcoming_trips')
@@ -21,7 +21,7 @@ export function FindTrips() {
   /** The trip the member is about to book. */
   const [booking, setBooking] = useState<UpcomingTrip>()
 
-  const notifications = useNotifications()
+  const { notifications } = useTabContext()
   const { unseen } = useNews()
   const { target, isGone } = useTargetTrip(trips, load, (trip) => {
     setDirection(trip.direction)
@@ -67,7 +67,6 @@ export function FindTrips() {
           {text.findTrips.gone}
         </p>
       )}
-      <LastStep notifications={notifications} />
       {problem && <LoadProblem problem={problem} onRetry={load} />}
       {!trips && !problem && <LoadingTrips />}
       {shown.map(([day, trips]) => (

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { LoadProblem, ProblemText } from './Form'
 import { AddToScreenIcon, BellIcon, CheckIcon, MenuIcon, ShareIcon, TripsIcon } from './icons'
-import { brand, isInstalled, type Brand } from './phone'
+import { brand, type Brand } from './phone'
 import { text } from './text'
 import type { Notifications } from './useNotifications'
 
@@ -64,8 +64,14 @@ export function NotificationSettings({ notifications }: { notifications: Notific
   )
 }
 
+interface NotificationRiskProps {
+  notifications: Notifications
+  /** Whether the reminder is on the screen too. One button is enough. */
+  isReminded: boolean
+}
+
 /** Tells members with trips what they risk without notifications on this phone. */
-export function NotificationRisk({ notifications: { phone } }: { notifications: Notifications }) {
+export function NotificationRisk({ notifications: { phone }, isReminded }: NotificationRiskProps) {
   if (!phone || phone === 'on') return
   return (
     <div className="phone-state">
@@ -73,9 +79,11 @@ export function NotificationRisk({ notifications: { phone } }: { notifications: 
       <div>
         <p className="phone-state-name">{text.notifications.risk.name}</p>
         <p>{text.notifications.risk.explanation}</p>
-        <Link to="/notifikationer" state={{ from: '/mine-ture' }} className="text-button">
-          {phone === 'failing' ? text.notifications.seeMore : text.notifications.turnOn}
-        </Link>
+        {!isReminded && (
+          <Link to="/notifikationer" state={{ from: '/mine-ture' }} className="text-button">
+            {phone === 'failing' ? text.notifications.seeMore : text.notifications.turnOn}
+          </Link>
+        )}
       </div>
     </div>
   )
@@ -143,22 +151,5 @@ export function AlertsOffer({ notifications }: { notifications: Notifications })
         {text.alertsOffer.submit}
       </button>
     </>
-  )
-}
-
-/**
- * On an iPhone, the app starts from the beginning once it is on the home screen. This leads the member on to the last
- * step. It isn't shown in a browser, where they may have chosen to do without.
- */
-export function LastStep({ notifications }: { notifications: Notifications }) {
-  const navigate = useNavigate()
-  if (notifications.phone !== 'off' || !isInstalled()) return
-  return (
-    <div className="note last-step">
-      <p>{text.lastStep.explanation}</p>
-      <button type="button" className="button small" onClick={() => navigate('/notifikationer')}>
-        {text.lastStep.submit}
-      </button>
-    </div>
   )
 }

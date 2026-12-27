@@ -15,9 +15,10 @@ When a member deletes their account, the passengers on their upcoming trips are 
 
 ## Members without notifications
 
-A member has notifications if at least one phone is connected, still signed in, and not refusing messages. Everyone else still gets the messages about their own trips saved (step 2), and the app helps in three ways:
+A member has notifications if at least one phone is connected, still signed in, and not refusing messages. Everyone else still gets the messages about their own trips saved (step 2), and the app helps in four ways:
 
 - **They are told what they risk**, in **Mine ture** when they have trips, and in **Min profil**.
+- **They are reminded to turn notifications on**, in the app on the home screen. Permission belongs to each phone, and on an iPhone the app on the home screen is separate from the browser. So it starts without permission there, even if the member said yes in the browser. **Besked om nye ture** is saved with the member, so it can be on while the phone is not ready. The reminder stays above the tabs in **Find ture** and **Mine ture** until notifications are on or the member closes it. The phone remembers that it was closed until the member signs out.
 - **They see what they missed.** The view `my_trip_news` in the database holds what has happened on their own trips, until midnight after the day of the trip. The app shows what is new in **Find ture** and **Mine ture**, with a number on the **Mine ture** tab until they have opened it. Members with notifications see it too, because a notification can fail or be swiped away. The phone itself remembers what has been shown. The database never knows, so on a new phone it shows up as new again.
 - **The others are told to call or text.** After a change or cancellation the driver sees the passengers without notifications, and after booking or leaving a passenger sees the driver if they have none.
 
