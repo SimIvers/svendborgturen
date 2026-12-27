@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -45,8 +46,9 @@ export function Form({ title, intro, step, back, submitLabel, danger, onSubmit, 
   const heading = useRef<HTMLHeadingElement>(null)
   const form = useRef<HTMLFormElement>(null)
 
-  // Tells people who use a screen reader that this is a new screen.
-  useEffect(() => heading.current?.focus(), [])
+  // Tells people who use a screen reader that this is a new screen. Done before the screen can be used, so that it
+  // never takes the focus from a field that someone has begun to write in.
+  useLayoutEffect(() => heading.current?.focus(), [])
 
   useEffect(() => {
     form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')?.focus()

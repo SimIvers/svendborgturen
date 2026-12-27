@@ -329,3 +329,20 @@ test('someone who can not find the code is told to look in their spam folder, al
     await expect(page.getByLabel('Kode', { exact: true })).toHaveAccessibleDescription(/Kan du ikke finde den, så kig i spam/)
   }
 })
+
+test('a new screen never takes the focus from a field that someone has begun to use', async ({ page }) => {
+  // Someone who is faster than any person: in the field at the moment it is there.
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      const field = document.querySelector<HTMLInputElement>('input[type="email"]')
+      if (!field) return
+      observer.disconnect()
+      field.focus()
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto('/log-ind')
+  await expect(heading(page, 'Log ind')).toBeVisible()
+  await page.waitForTimeout(300)
+
+  await expect(page.getByLabel('E-mail')).toBeFocused()
+})
