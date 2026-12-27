@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
 import type { Problem } from './text'
@@ -87,18 +87,29 @@ interface Views {
   my_trip_news: TripNews
 }
 
-const minute = 60_000
+/**
+ * How often the lists are fetched again while the app is on the screen, in milliseconds. Often enough that a booking
+ * seems to show up by itself, and seldom enough for what the free database plan may send in a month.
+ */
+const updateEvery = 10_000
 
 /**
- * The trips in one of the database's views, soonest first. The list is fetched again every minute and when the member
- * returns to the app, so that departed trips disappear and new ones show up.
+ * The trips in one of the database's views, soonest first. The list is fetched again every few seconds and when the
+ * member returns to the app, so that it shows what others have booked, changed and cancelled.
  */
 export function useTrips<View extends keyof Views>(view: View) {
   const [trips, setTrips] = useState<Views[View][]>()
   const [problem, setProblem] = useState<Problem>()
 
+  // Answers can arrive in another order than they were asked for. An older one must not replace a newer one.
+  const lastAsked = useRef(0)
+  const lastShown = useRef(0)
+
   const load = useCallback(async () => {
+    const asked = ++lastAsked.current
     const { data, error, status } = await supabase.from(view).select().order('departs_at').retry(false)
+    if (asked < lastShown.current) return
+    lastShown.current = asked
     if (error) return setProblem(problemFrom({ ...error, status }))
     setProblem(undefined)
     setTrips(data)
@@ -109,7 +120,7 @@ export function useTrips<View extends keyof Views>(view: View) {
     const refresh = () => {
       if (!document.hidden) load()
     }
-    const timer = setInterval(refresh, minute)
+    const timer = setInterval(refresh, updateEvery)
     document.addEventListener('visibilitychange', refresh)
     return () => {
       clearInterval(timer)
