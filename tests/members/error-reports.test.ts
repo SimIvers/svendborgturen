@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { reportCrash } from '../../src/errorReports'
 
 // What a report says about a crash, for the ways that iPhones and Android phones describe one.
-// The browser tests only run in Chromium, and there a crash can't be given a chosen text.
+// In the browser tests, a crash can't be given a chosen text.
 
 const reporter = { dsn: 'https://made-up-key@reports.example.com/42', version: 'test', part: 'app' } as const
 let sent: string[]

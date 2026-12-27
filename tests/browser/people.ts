@@ -2,7 +2,6 @@ import type { Page } from '@playwright/test'
 import { createHash } from 'node:crypto'
 import type { Connection } from '../../supabase/local/connection'
 import { emailedCode } from '../emails'
-import { makeSenderKeys } from '../../scripts/make-sender-keys'
 import { address, connect, createMember, madeUpName } from '../made-up-people'
 import { makePhone } from '../push'
 
@@ -181,9 +180,15 @@ export async function addressSearch(page: Page) {
  * these tests doesn't have. Call it before the app is opened. Returns the phone's address and keys.
  */
 export async function phoneThatAnswers(page: Page, answer: NotificationPermission, connection = makePhone().connection) {
-  await makeSenderOnce()
   await page.addInitScript(
     ({ answer, connection }) => {
+      // Playwright's version of Safari's engine has none of this. A real iPhone does, in an app on the home screen.
+      if (!('PushManager' in window)) {
+        class MadeUpPushManager {}
+        const manager = new MadeUpPushManager()
+        Object.assign(window, { PushManager: MadeUpPushManager, Notification: class {} })
+        Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { get: () => manager })
+      }
       const saved = () => (localStorage.getItem('made-up-permission') ?? 'default') as NotificationPermission
       Object.defineProperty(Notification, 'permission', { get: saved })
       Notification.requestPermission = async () => {
@@ -218,14 +223,6 @@ export async function phoneThatAnswers(page: Page, answer: NotificationPermissio
     { answer, connection },
   )
   return connection
-}
-
-/** What a release does once, so that phones can be connected. */
-async function makeSenderOnce() {
-  const { row } = await makeSenderKeys()
-  const owner = connect(database(), database().secretKey)
-  const { error } = await owner.from('sender').upsert({ only_row: true, ...row }, { ignoreDuplicates: true })
-  if (error) throw error
 }
 
 /** Whether this phone is connected to a member. The app itself can't ask. */

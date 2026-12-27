@@ -10,9 +10,6 @@ interface Background {
 declare const PushEvent: new (type: 'push', init: { data: string }) => Event
 declare const NotificationEvent: new (type: 'notificationclick', init: { notification: Notification }) => Event
 
-// The whole browser without its window. The smaller one that Playwright normally uses can't show notifications.
-test.use({ channel: 'chromium' })
-
 const now = '2026-03-02T06:00:00+01:00'
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
@@ -95,13 +92,14 @@ test('new-trip alerts are turned off and on in My profile, and a failed change i
   await expect(alerts(page)).not.toBeChecked()
 })
 
-test('the guide has steps for iPhone and Android, and opens on the right one', async ({ page }) => {
+test('the guide has steps for iPhone and Android, and opens on the right one', async ({ page, browserName }) => {
   await signInNewMember(page)
   await page.getByRole('link', { name: 'Min profil' }).click()
   await page.getByRole('link', { name: 'Guide til iPhone og Android' }).click()
 
   await expect(heading(page, 'Få besked på telefonen')).toBeFocused()
-  await expect(page.getByRole('radio', { name: 'Android' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: browserName === 'webkit' ? 'iPhone' : 'Android' })).toBeChecked()
+  await page.getByRole('radio', { name: 'Android' }).check()
   await expect(page.getByText('Vælg Installer og opret genvej')).toBeVisible()
   await page.getByRole('radio', { name: 'iPhone' }).check()
   await expect(page.getByText('vælg Føj til hjemmeskærm')).toBeVisible()
@@ -254,10 +252,7 @@ test('an empty Find trips offers new-trip alerts', async ({ page }) => {
 })
 
 test.describe('a notification', () => {
-  test.beforeEach(async ({ page, context }) => {
-    await context.grantPermissions(['notifications'])
-    await setClock(page, now)
-  })
+  test.beforeEach(({ page }) => setClock(page, now))
 
   /** Hands a message to the app's background program, as the phone does when one arrives. */
   async function receive(page: Page, message: object) {
@@ -270,7 +265,9 @@ test.describe('a notification', () => {
     return worker
   }
 
-  test('is shown, and a tap opens the trip’s card in the app', async ({ page }) => {
+  test('is shown, and a tap opens the trip’s card in the app', async ({ page, context, browserName }) => {
+    test.skip(browserName === 'webkit', 'Playwright can only reach the background program in Chromium')
+    await context.grantPermissions(['notifications'])
     const name = madeUpName()
     await phoneThatAnswers(page, 'granted')
     await signInNewMember(page)

@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test'
 import { expectAccessible } from './accessibility'
 
 // The owner opens this page from a file on their own computer. It is not part of the app.
+test.skip(({ browserName }) => browserName === 'webkit', 'The owner uses this page on a computer')
+
 const file = pathToFileURL('backup/make-key.html').href
 
 test('the owner makes keys that lock and open a backup', async ({ page }) => {

@@ -7,7 +7,7 @@ The owner gets an email when something breaks. The app and the small program at 
 | A technical name, such as **TypeError** | The app or the program has crashed: there is a mistake in the code | At once from the app. Within half an hour from the program |
 | **Notifications are not reaching members** | At least one notification has failed five times, or has waited half an hour without a try | 15 to 60 minutes after the first failure |
 | **Emails can not be sent** | Someone asked for a code, and it could not be emailed. Or the email service refused our key or a warning about an unused account during the night. See [Emails](emails.md) | At once |
-| **A regular job has not run on time** | The job named in the email didn't finish when it should | Depends on the job. For `use_the_database`, 13 hours after it last ran. For `clean_up`, 49 hours. For `backup`, 30 hours, and for `closed_accounts`, 7 hours (see [Backups](backups.md)) |
+| **A regular job has not run on time** | The job named in the email didn't finish when it should | Depends on the job. For `use_the_database`, 13 hours after it last ran. For `clean_up`, 49 hours. For `backup`, 30 hours, and for `closed_accounts`, 7 hours (see [Backups](backups.md)). `daily_check` means that the [daily check](testing.md#4-every-morning) found something wrong: open its newest run at GitHub to see what |
 | Something about the monitor **program-at-cloudflare** | The program has stopped, so no notifications are sent | After about an hour |
 
 Each email says whether it is from `test` or `live`. Sentry may put several problems that come close together in one email, up to half an hour later.

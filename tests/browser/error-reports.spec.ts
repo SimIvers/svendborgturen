@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { postTrips, setClock, signInNewMember } from './people'
+import { postTrips, signInNewMember } from './people'
 
 /** Stands in for Sentry. Returns the problems it is told about, and the texts they arrived in. */
 async function sentry(page: Page) {
@@ -11,17 +11,16 @@ async function sentry(page: Page) {
   return { sent, problems: () => sent.map((text) => JSON.parse(text.split('\n')[2]!)) }
 }
 
-test('a crash is reported once, with where in the code it happened and nothing about anyone', async ({ page }) => {
+test('a crash is reported once, with where in the code it happened and nothing about anyone', async ({ page, browserName }) => {
   const { sent, problems } = await sentry(page)
   const now = '2026-12-01T06:00:00+01:00'
-  await setClock(page, now)
   await postTrips('Asta Prøvesen', now, [{ day: '2026-12-02', departure: '07:30' }])
   await signInNewMember(page)
   await expect(page.getByRole('heading', { name: 'Find ture' })).toBeVisible()
 
   // A mistake that the app is not ready for: a trip without a real time.
   await page.route('**/rest/v1/upcoming_trips*', async (route) => {
-    // This replaces what setClock does for the database, so the time is needed here too.
+    // Not setClock, because Safari's engine hides the details of a crash while Playwright's clock is running.
     const answer = await route.fetch({ headers: { ...route.request().headers(), 'x-test-clock': now } })
     const trips = await answer.json()
     await route.fulfill({ json: trips.map((trip: object) => ({ ...trip, departs_at: 'Asta Prøvesen', arrives_at: 'x' })) })
@@ -31,7 +30,7 @@ test('a crash is reported once, with where in the code it happened and nothing a
   await expect.poll(problems).toMatchObject([
     {
       environment: 'live',
-      tags: { part: 'app', phone: 'Android' },
+      tags: { part: 'app', phone: browserName === 'webkit' ? 'iPhone' : 'Android' },
       sdk: { settings: { infer_ip: 'never' } },
       exception: { values: [{ type: 'RangeError' }] },
     },

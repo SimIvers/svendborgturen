@@ -37,6 +37,8 @@
     "db:reset": "supabase db reset",
     "test:members": "vitest run",
     "test:browser": "playwright test",
+    "test:outside": "vitest run --config vitest.outside.config.ts",
+    "test:deployed": "playwright test --config playwright.deployed.config.ts",
     "test": "npm run test:members && npm run test:browser"
   }
 }

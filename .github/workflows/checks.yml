@@ -54,8 +54,8 @@ jobs:
       - run: npm run db:start
       - run: npm run test:members
 
-  browser:
-    name: Browser tests
+  android:
+    name: Android
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -66,7 +66,59 @@ jobs:
       - *ports
       - *age
       - run: npm run db:start
-      - run: npm run test:browser
+      - run: npm run test:browser -- --project android --project "test version"
+      # Only made-up people are in these.
+      - &evidence
+        name: Keep pictures and a recording of what failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: what-failed-${{ github.job }}
+          path: test-results
+          retention-days: 7
+
+  iphone:
+    name: iPhone and whole story
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: npx playwright install --with-deps webkit chromium
+      - *ports
+      - run: npm run db:start
+      - run: npm run test:browser -- --project iphone --project "whole story"
+      - *evidence
+
+  previous:
+    name: Previous app with new database
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # Also the commit before, which is what main holds without this change.
+      - *node
+      - *install
+      - run: npx playwright install --with-deps chromium
+      - *ports
+      - *age
+      - run: scripts/check-previous-app.sh
+
+  # One name for the three above, because GitHub's rules for main ask for "Browser tests".
+  browser:
+    name: Browser tests
+    needs: [android, iphone, previous]
+    # Without this, GitHub would skip it when one of them fails, and count that as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULTS" = "success success success"
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
 
   secrets:
     name: Secret scan

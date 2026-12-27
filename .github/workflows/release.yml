@@ -47,6 +47,7 @@ jobs:
     concurrency: release-test
     outputs:
       database: ${{ steps.release.outputs.database }}
+      address: ${{ steps.release.outputs.address }}
     steps:
       - *checkout
       - &newest
@@ -80,15 +81,33 @@ jobs:
           # Not secret. Empty means no error reports, see docs/warnings.md.
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
 
+  # Live can't be approved if this fails. It has no "environment", so it can't read any keys.
+  try-test:
+    name: Try the test version
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - &browsers
+        run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:deployed
+        env:
+          APP_ADDRESS: ${{ needs.test.outputs.address }}
+
   live:
     name: Live version
-    needs: test
+    needs: [test, try-test]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Waits here until the owner approves. The keys for live can't be read before that.
     environment:
       name: live
       url: ${{ steps.release.outputs.address }}
+    outputs:
+      address: ${{ steps.release.outputs.address }}
     steps:
       - *checkout
       - *newest
@@ -110,3 +129,18 @@ jobs:
           # Not secret. Empty means no error reports, see docs/warnings.md.
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
           TEST_DATABASE: ${{ needs.test.outputs.database }}
+
+  # If this fails, live has a problem now. See "Going back to the previous version" in docs/releases.md.
+  try-live:
+    name: Try the live version
+    needs: live
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - *browsers
+      - run: npm run test:deployed
+        env:
+          APP_ADDRESS: ${{ needs.live.outputs.address }}

@@ -1,0 +1,48 @@
+# Every morning: does the live version open, and do the services it depends on still answer as expected?
+# Explained in docs/testing.md. The owner gets an email if not.
+name: Daily check
+
+on:
+  schedule:
+    # 5:23 in winter and 6:23 in summer.
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: 1
+
+jobs:
+  check:
+    name: Daily check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: The services that the app depends on
+        id: services
+        run: npm run test:outside
+      - run: npx playwright install --with-deps chromium webkit
+        if: ${{ !cancelled() }}
+      # Live is only updated when the owner approves, so it can be older than these tests. That is why the ones that
+      # need the newest version are left out.
+      - name: The live version
+        if: ${{ !cancelled() }}
+        run: npm run test:deployed -- --grep-invert @after-release
+        env:
+          # Change this to https://svendborgturen.dk once that address opens the app.
+          APP_ADDRESS: https://svendborgturen.simon-sport.workers.dev
+      - name: Warn the owner
+        if: failure()
+        run: node scripts/warn-daily-check.ts
+        env:
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}

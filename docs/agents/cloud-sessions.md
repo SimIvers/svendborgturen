@@ -13,4 +13,13 @@ export SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io
 export CHROMIUM_PATH=/opt/pw-browsers/chromium
 ```
 
+Safari's engine isn't installed. Playwright's own image has it, and Chromium too, so this runs any browser test:
+
+```bash
+export TEST_DATABASE=$(node -e "import('./supabase/local/connection.ts').then((m) => console.log(JSON.stringify(m.localConnection())))")
+version=$(npx playwright --version | cut -d ' ' -f 2)
+docker run --rm --network host --ipc host -e TEST_DATABASE -v "$PWD:$PWD" -w "$PWD" \
+  "mcr.microsoft.com/playwright:v$version-noble" npx playwright test --project iphone --project "whole story"
+```
+
 After that, the other commands in `README.md` work as written.

@@ -1,0 +1,49 @@
+import { expect, test } from '@playwright/test'
+
+// Runs against the real versions, so it must never change anything there or use a member's account. It doesn't look
+// at the Danish text either, because the live version can be older than this file.
+
+test('the app opens, and its database answers someone who signs in', async ({ page }) => {
+  const crashes: string[] = []
+  page.on('pageerror', ({ message }) => crashes.push(message))
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  await page.goto('/log-ind')
+  await page.locator('input[type="email"]').fill('nobody@example.com')
+  await page.locator('input[type="password"]').fill('not-a-real-password')
+  const answer = page.waitForResponse((response) => response.url().includes('/auth/v1/token') && response.request().method() === 'POST')
+  await page.locator('button[type="submit"]').click()
+
+  // "Wrong email or password" can only come from a sign-in service that works.
+  expect(await (await answer).text()).toContain('invalid_credentials')
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect(crashes).toEqual([])
+})
+
+test('a stranger can not read anything about members', async ({ page, request }) => {
+  // Anyone can find the database's address and public key in the app. This finds them in the same way.
+  await page.goto('/log-ind')
+  await page.locator('input[type="email"]').fill('nobody@example.com')
+  await page.locator('input[type="password"]').fill('not-a-real-password')
+  const asked = page.waitForRequest((request) => request.url().includes('/auth/v1/token') && request.method() === 'POST')
+  await page.locator('button[type="submit"]').click()
+  const signIn = await asked
+  const apikey = (await signIn.headerValue('apikey'))!
+  const ask = (path: string) => request.get(`${new URL(signIn.url()).origin}${path}`, { headers: { apikey } })
+
+  // A sign that the key works, so that the refusals below are not about the key.
+  expect((await ask('/auth/v1/settings')).status()).toBe(200)
+  for (const list of ['members', 'trips', 'bookings', 'phones', 'my_profile', 'upcoming_trips', 'trips_i_drive', 'trips_i_joined']) {
+    const answer = await ask(`/rest/v1/${list}?limit=1`)
+    expect({ list, status: answer.status() }).toEqual({ list, status: 401 })
+  }
+})
+
+test('the program that sends emails and notifications is there', { tag: '@after-release' }, async ({ request }) => {
+  const answer = await request.post('/api/send-email', { data: {} })
+
+  // It refuses, because this doesn't come from Supabase. Before the keys for emails are added, it can't tell: 500.
+  expect([401, 500]).toContain(answer.status())
+})
