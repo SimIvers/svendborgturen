@@ -30,14 +30,17 @@ Open **Actions** in `svendborgturen-backup`, choose the failed run, and give Cla
 
 ## Setting it up
 
-This is for the owner. It takes about 15 minutes. Do it when the release with the backups is on live.
+This is for the owner. It takes about 15 minutes. First approve the release with the backups for live. The private repository [svendborgturen-backup](https://github.com/SimIvers/svendborgturen-backup) is already made, and does nothing until step 3.
 
-1. **Make the keys.** Download [make-key.html](../backup/make-key.html) (the button **Download raw file**), open the file in your browser, and press **Make the keys**. Save the secret key in your password manager, and write it on paper. Keep the page open for the next step. It can't send anything.
-2. **Make the private repository** `svendborgturen-backup` (Claude can do this), choose **Private**, and put the three files from `backup/workflows` in its folder `.github/workflows`. In `nightly.yml` and `closed-accounts.yml`, replace `PUT_THE_COMMIT_HERE` with the long number of the newest change in `main`.
-3. **Add the public key.** In the new repository, open **Settings**, **Secrets and variables**, **Actions**, **Variables**. Press **New repository variable**, name it `BACKUP_PUBLIC_KEY`, and paste the key that starts with `age1`.
-4. **Add the live database.** On the same page under **Secrets**, add `DATABASE_ADDRESS` and `DATABASE_PASSWORD`, with the same values as for `live` in [Test version, live version and releases](releases.md#4-add-the-keys-for-test-then-for-live).
-5. **Try it.** Under **Actions**, run **Nightly backup** and then **Closed accounts**. Both should get a green tick.
-6. **Practise a restore**, as below.
+1. **Make the keys.** Open [make-key.html](../backup/make-key.html), press **Download raw file**, open the file on your computer, and press **Make the keys**. Save the secret key in your password manager, and write it on paper. Keep the page open for step 3. It can't send anything.
+2. **Add the live database.** In `svendborgturen-backup`, open [Actions secrets](https://github.com/SimIvers/svendborgturen-backup/settings/secrets/actions), and press **New repository secret** for each of these:
+   - `DATABASE_ADDRESS`: at Supabase, open `svendborgturen-live`, press **Connect**, choose **Session pooler**, and copy the address. Leave `[YOUR-PASSWORD]` in it as it is.
+   - `DATABASE_PASSWORD`: the database password for live, from your password manager. Don't make a new one, because releases use it too.
+3. **Add the public key.** Open [Actions variables](https://github.com/SimIvers/svendborgturen-backup/settings/variables/actions), press **New repository variable**, name it `BACKUP_PUBLIC_KEY`, and paste the key that starts with `age1`. From now on, backups run by themselves.
+4. **Try it.** Under [Actions](https://github.com/SimIvers/svendborgturen-backup/actions), open **Nightly backup**, press **Run workflow**, and do the same with **Closed accounts**. Both should get a green tick.
+5. **Practise a restore**, as below.
+
+If the repository ever has to be made again: make it **private**, put the three files from `backup/workflows` in its folder `.github/workflows`, and replace `PUT_THE_COMMIT_HERE` in two of them with the long number of the newest change in `main`.
 
 ## Practising a restore
 

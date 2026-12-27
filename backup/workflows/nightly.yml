@@ -14,6 +14,8 @@ permissions:
 jobs:
   backup:
     name: Backup
+    # Skipped until the owner has finished the setup. The key is added last.
+    if: vars.BACKUP_PUBLIC_KEY != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
