@@ -329,3 +329,66 @@ begin
   values (trip.id, auth.uid(), 'left', public.checked_message(leave_trip.message));
 end
 $$;
+
+-- Hands out messages to send, those about the soonest trips first. A message that is not reported as sent
+-- is handed out again after 1, 2, 4... minutes, at most an hour apart, until the trip departs or 12 tries have failed.
+-- What it says about the trip is read now and not when it was saved, so that it is never out of date.
+-- NEVER add the house number: docs/adr/0002-booking-reveals-details.md.
+create or replace function public.claim_deliveries(sender_key text, most int)
+returns table (
+  message_id bigint, phone_id uuid, endpoint text, p256dh text, auth text, kind text, trip_id uuid,
+  direction text, departs_at timestamptz, arrives_at timestamptz, street text, town text,
+  driver_name text, seats_left int, seconds_left int
+)
+language plpgsql security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  perform public.check_sender(sender_key);
+
+  -- Signing out, or changing the password on another phone, ends a sign-in.
+  delete from public.phones
+  where not exists (select from auth.sessions where sessions.id = phones.session_id);
+
+  delete from public.deliveries
+  using public.messages, public.trips, public.members
+  where messages.id = deliveries.message_id and trips.id = messages.trip_id and members.id = messages.member_id
+    and (
+      trips.departs_at <= public.app_now()
+      or (deliveries.attempts >= 12 and deliveries.next_try_at <= public.app_now())
+      or (messages.kind = 'new_trip' and (trips.is_cancelled or not members.new_trip_alerts))
+    );
+
+  return query
+  with due as (
+    select deliveries.message_id, deliveries.phone_id
+    from public.deliveries
+    join public.messages on messages.id = deliveries.message_id
+    join public.trips on trips.id = messages.trip_id
+    where deliveries.next_try_at <= public.app_now()
+    order by trips.departs_at, deliveries.message_id
+    limit claim_deliveries.most
+    for no key update of deliveries skip locked
+  ), claimed as (
+    update public.deliveries
+    set attempts = deliveries.attempts + 1,
+      next_try_at = public.app_now() + least(2 ^ deliveries.attempts, 60) * interval '1 minute'
+    from due
+    where deliveries.message_id = due.message_id and deliveries.phone_id = due.phone_id
+    returning deliveries.message_id, deliveries.phone_id
+  )
+  select
+    messages.id, phones.id, phones.endpoint, phones.p256dh, phones.auth, messages.kind, trips.id,
+    trips.direction, trips.departs_at, public.estimated_arrival(trips.departs_at), trips.street, trips.town,
+    drivers.name,
+    (trips.seats - (select count(*) from public.bookings where bookings.trip_id = trips.id))::int,
+    ceil(extract(epoch from trips.departs_at - public.app_now()))::int
+  from claimed
+  join public.messages on messages.id = claimed.message_id
+  join public.phones on phones.id = claimed.phone_id
+  join public.trips on trips.id = messages.trip_id
+  join public.members as drivers on drivers.id = trips.driver_id
+  order by trips.departs_at, messages.id;
+end
+$$;
