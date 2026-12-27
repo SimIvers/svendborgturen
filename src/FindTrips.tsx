@@ -79,17 +79,19 @@ export function FindTrips() {
 }
 
 /** Finds the trip in the address, where a notification leads: /find-ture?tur=... */
-function useTargetTrip(trips: UpcomingTrip[] | undefined, load: () => Promise<void>, onFound: (trip: UpcomingTrip) => void) {
+function useTargetTrip(trips: UpcomingTrip[] | undefined, load: () => void, onFound: (trip: UpcomingTrip) => void) {
   const { search, key } = useLocation()
   const wanted = new URLSearchParams(search).get('tur')
-  /** The visits to this screen (keys) that we are done with. */
+  /** The visit to this screen (key) where the trip was found. */
   const [found, setFound] = useState<string>()
-  const [fetchedFor, setFetchedFor] = useState<string>()
+  /** The list as it was when the visit began. It may be older than the trip, if the app was already open. */
+  const [before, setBefore] = useState<{ key: string; trips?: UpcomingTrip[] }>()
 
-  // The list may be older than the trip, if the app was already open.
   useEffect(() => {
-    if (wanted) load().then(() => setFetchedFor(key))
-  }, [wanted, key, load])
+    if (!wanted || before?.key === key) return
+    setBefore({ key, trips })
+    load()
+  }, [wanted, key, before, trips, load])
 
   const trip = trips?.find(({ id }) => id === wanted)
   useEffect(() => {
@@ -100,7 +102,8 @@ function useTargetTrip(trips: UpcomingTrip[] | undefined, load: () => Promise<vo
 
   return {
     target: found === key ? wanted ?? undefined : undefined,
-    isGone: !!wanted && !!trips && !trip && fetchedFor === key && found !== key,
+    // Every time the list is fetched, it is a new one. If fetching failed, we don't know.
+    isGone: !!wanted && !trip && found !== key && before?.key === key && trips !== before.trips,
   }
 }
 

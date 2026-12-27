@@ -223,18 +223,34 @@ describe('sending', () => {
     expect(told(phone, second)).toEqual([])
   })
 
-  test('one phone with impossible keys does not stop the others', async () => {
+  test.each([
+    ['keys', { p256dh: 'A'.repeat(87) }],
+    ['address', { endpoint: 'https://999.999.999.999/' }],
+  ])('one phone with an impossible %s does not stop the others', async (_, broken) => {
     const { phone } = await memberWithPhone()
-    const broken = makePhone()
     const member = await signedInMember()
-    await member.rpc('connect_phone', { ...broken.connection, p256dh: 'A'.repeat(87) })
+    expect((await member.rpc('connect_phone', { ...makePhone().connection, ...broken })).error).toBeNull()
     const name = madeUpName()
 
     await postAs(name)
     await runSender()
+    at('2027-01-04T06:30:00+01:00')
+    await runSender()
 
     expect(told(phone, name)).toHaveLength(1)
-    expect(pushes.filter((push) => push.phone === broken.connection.endpoint)).toEqual([])
+    expect(pushes).toHaveLength(1)
+  })
+
+  test('uses the same proof for every phone at one service, because Apple refuses too many new ones', async () => {
+    vi.resetModules()
+    const { default: restarted } = await import('../../worker/index')
+    await Promise.all([memberWithPhone(), memberWithPhone(), memberWithPhone()])
+
+    await postAs(madeUpName())
+    await restarted.scheduled({ cron: '* * * * *' }, settings)
+
+    expect(pushes).toHaveLength(3)
+    expect(new Set(pushes.map(({ headers }) => headers.get('authorization'))).size).toBe(1)
   })
 
   test('proves who we are, and lets the service drop the message when the trip departs', async () => {

@@ -202,6 +202,25 @@ test.describe('a notification', () => {
   })
 })
 
+test('a tapped trip is not called gone when the list could not be fetched', async ({ page }) => {
+  await signInNewMember(page)
+  await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'false')
+  await page.route('**/rest/v1/**', (route) => route.abort())
+
+  // What the background program tells the app when a notification is tapped.
+  await page.evaluate(() =>
+    navigator.serviceWorker.dispatchEvent(
+      new MessageEvent('message', { data: { open: '/find-ture?tur=00000000-0000-4000-8000-000000000000' } }),
+    ),
+  )
+
+  await expect(page.getByRole('alert')).toContainText('Vi kan ikke få forbindelse')
+  await expect(page.getByText('Turen er ikke på listen længere.')).toHaveCount(0)
+  await page.unroute('**/rest/v1/**')
+  await press(page, 'Prøv igen')
+  await expect(page.getByText('Turen er ikke på listen længere.')).toBeVisible()
+})
+
 test('the app can be put on the home screen', async ({ page, request }) => {
   await page.goto('/')
   const address = await page.locator('link[rel="manifest"]').getAttribute('href')

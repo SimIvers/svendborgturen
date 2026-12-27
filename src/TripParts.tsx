@@ -94,6 +94,20 @@ export function Contact({ person, role }: { person: Person; role?: string }) {
   )
 }
 
+/** Close to departure, a message may not be seen in time. This gives the reason, and the people to call. */
+export function CallAsWell({ people, children }: { people: Person[]; children: string }) {
+  return (
+    <>
+      <p role="note" className="note urgent">
+        {children}
+      </p>
+      {people.map((person) => (
+        <Contact key={person.email} person={person} />
+      ))}
+    </>
+  )
+}
+
 const directions: Direction[] = ['to_nyborg', 'from_nyborg']
 
 /** The choice between the two directions. In a form, the value is sent as `direction`. */

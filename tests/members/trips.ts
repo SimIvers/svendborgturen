@@ -27,3 +27,13 @@ export async function postedTrip(changes: object = {}) {
   const [{ id }] = (await drives(driver)).data!
   return { id: id as string, name, driver }
 }
+
+/** A new member with a phone number of their own, and what others may or may not see of them. */
+export async function memberWithContactDetails(phone: string) {
+  const name = madeUpName()
+  const person = await signedInMember(name)
+  const { error } = await person.rpc('update_my_profile', { name, phone })
+  if (error) throw error
+  const { data } = await person.auth.getUser()
+  return { person, name, phone, email: data.user!.email! }
+}

@@ -67,14 +67,15 @@ async function send(delivery: Delivery, settings: Settings): Promise<string> {
   const phone = { endpoint, expirationTime: null, keys: { p256dh, auth } }
 
   let body: Uint8Array
+  let service: URL
   try {
+    service = new URL(endpoint)
     body = await encryptNotification(phone, new TextEncoder().encode(JSON.stringify(notice(delivery))), { pad: false })
   } catch {
-    // The phone's keys are not real keys, so no message can ever reach it.
+    // The address or the keys are not real, so no message can ever reach it.
     return 'gone'
   }
 
-  const { host } = new URL(endpoint)
   try {
     const answer = await fetch(endpoint, {
       method: 'POST',
@@ -93,27 +94,29 @@ async function send(delivery: Delivery, settings: Settings): Promise<string> {
     })
     await answer.body?.cancel()
     if (answer.ok) return 'sent'
-    return answer.status === 404 || answer.status === 410 ? 'gone' : `${answer.status} from ${host}`
+    return answer.status === 404 || answer.status === 410 ? 'gone' : `${answer.status} from ${service.host}`
   } catch {
-    return `no answer from ${host}`
+    return `no answer from ${service.host}`
   }
 }
 
 /** Kept between runs for as long as Cloudflare keeps this program open. Apple asks for at most one new proof an hour. */
-const proofs = new Map<string, { value: string; madeAt: number }>()
+const proofs = new Map<string, { value: Promise<string>; madeAt: number }>()
 
 /** Proves to the phone's notification service that the message comes from us. It is the same for all its phones. */
-async function proofOfSender(phone: Parameters<typeof vapidHeaders>[0], settings: Settings) {
+function proofOfSender(phone: Parameters<typeof vapidHeaders>[0], settings: Settings) {
   const name = `${new URL(phone.endpoint).origin} ${settings.PUSH_PUBLIC_KEY}`
   const known = proofs.get(name)
   if (known && Date.now() - known.madeAt < 60 * 60_000) return known.value
-  const { headers } = await vapidHeaders(phone, {
+  // Saved before it is ready, because many messages to the same service are sent at once.
+  const value = vapidHeaders(phone, {
     subject: 'https://github.com/SimIvers/svendborgturen',
     publicKey: settings.PUSH_PUBLIC_KEY!,
     privateKey: settings.PUSH_PRIVATE_KEY!,
-  })
-  proofs.set(name, { value: headers.authorization, madeAt: Date.now() })
-  return headers.authorization
+  }).then(({ headers }) => headers.authorization)
+  value.catch(() => proofs.delete(name))
+  proofs.set(name, { value, madeAt: Date.now() })
+  return value
 }
 
 /** What public/service-worker.js shows on the phone. */
