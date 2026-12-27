@@ -31,6 +31,9 @@ test('a visitor signs up, stays signed in, signs out and signs in again', async 
 
   await page.goto('/')
   await expect(heading(page, 'Kør sammen til toget')).toBeVisible()
+  const logo = page.locator('.name img')
+  await expect(logo).toBeVisible()
+  expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await expectAccessible(page)
   await page.getByRole('link', { name: 'Opret profil' }).click()
 

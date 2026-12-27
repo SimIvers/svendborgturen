@@ -28,6 +28,28 @@ test('search engines are asked to leave the test version out', async ({ page }) 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
 })
 
+test('the test version has its own icon on the home screen and in the browser tab', async ({ page, request }) => {
+  await page.goto('/')
+  const icon = async (rel: string) => (await page.locator(`link[rel="${rel}"]`).getAttribute('href'))!
+  const manifest = async (address: string) => (await request.get(address)).json()
+  const own = await manifest(await icon('manifest'))
+  const live = await manifest('/app-live.webmanifest')
+  const picture = async (address: string) => {
+    const response = await request.get(address)
+    expect(response.headers()['content-type']).toBe('image/png')
+    return response.body()
+  }
+
+  for (const [index, { src }] of own.icons.entries()) {
+    const same = (await picture(src)).equals(await picture(live.icons[index].src))
+    expect(same, `${src} looks like live`).toBe(false)
+  }
+  expect(await icon('apple-touch-icon')).toBe('/apple-touch-icon-test.png')
+  expect(await icon('icon')).toBe('/tab-icon-test.png')
+  await picture(await icon('apple-touch-icon'))
+  await picture(await icon('icon'))
+})
+
 /**
  * Stands in for the setting that only the test version's database has: a new email needs no code.
  * The local database asks for a code, as live does.
