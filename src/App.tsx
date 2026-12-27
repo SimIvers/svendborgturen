@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
-import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { ChangeTrip } from './ChangeTrip'
+import { CatchCrash } from './CrashMessage'
 import { FindTrips } from './FindTrips'
 import { ForgottenPassword, ResetPassword } from './ForgottenPassword'
 import { ProblemText } from './Form'
@@ -25,10 +26,12 @@ export function App() {
   return (
     <div className="app" aria-busy={account === 'loading'}>
       {isTestVersion && <TestVersionMark />}
-      {account === 'visitor' && <VisitorScreens />}
-      {account === 'unfinished' && <FinishSignUp onDone={refresh} />}
-      {account === 'member' && <MemberScreens />}
-      {account === 'unreachable' && <Unreachable onRetry={refresh} />}
+      <CatchCrash>
+        {account === 'visitor' && <VisitorScreens />}
+        {account === 'unfinished' && <FinishSignUp onDone={refresh} />}
+        {account === 'member' && <MemberScreens />}
+        {account === 'unreachable' && <Unreachable onRetry={refresh} />}
+      </CatchCrash>
     </div>
   )
 }
@@ -94,9 +97,13 @@ function MemberScreens() {
 /** A tab's screen with the tabs below it. Forms have a back arrow instead. */
 function Tabs() {
   const { unseen } = useNews()
+  const { pathname } = useLocation()
   return (
     <>
-      <Outlet />
+      {/* Each tab has its own, so the others still work when one crashes. */}
+      <CatchCrash key={pathname}>
+        <Outlet />
+      </CatchCrash>
       <nav className="tabs" aria-label={text.tabs.label}>
         {tabs.map(({ path, label, Icon }) => (
           <NavLink key={path} to={path} className="tab">
