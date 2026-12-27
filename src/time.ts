@@ -16,6 +16,9 @@ export const dayOf = (moment: Moment) => dayFormat.format(new Date(moment))
 /** For example '07.30'. */
 export const timeOf = (moment: Moment) => timeFormat.format(new Date(moment))
 
+/** Whether a trip departs so soon that the driver must be called or texted about a booking. */
+export const isSoon = (departure: Moment) => new Date(departure).getTime() - Date.now() <= 30 * 60_000
+
 export const today = () => dayOf(Date.now())
 
 // The rest calculates with whole days in UTC, where every day has 24 hours.

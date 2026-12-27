@@ -1,18 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { address, details, madeUpName, noAddress } from '../made-up-people'
 import { setClock, signedInMember, signedInWithoutDetails, visitor } from './people'
-
-type Person = Awaited<ReturnType<typeof signedInMember>>
-
-const trip = { direction: 'to_nyborg', day: '2027-01-04', departure: '07:30', ...address, seats: 3 }
-
-const post = (person: Person, changes: object = {}) => person.rpc('post_trip', { ...trip, ...changes })
-
-/** The trips by one driver that this person finds, soonest first. */
-const find = (person: Person, driver: string) =>
-  person.from('upcoming_trips').select().eq('driver_name', driver).order('departs_at')
-
-const drives = (person: Person) => person.from('trips_i_drive').select().order('departs_at')
+import { drives, find, post, trip } from './trips'
 
 const utc = (time: string) => new Date(time).toISOString()
 
@@ -39,6 +28,7 @@ describe('posting a trip', () => {
         driver_name: name,
         seats_left: 3,
         is_mine: false,
+        is_booked: false,
       },
     ])
   })
@@ -56,6 +46,7 @@ describe('posting a trip', () => {
         arrives_at: '2027-01-04T07:10:00+00:00',
         ...address,
         seats: 3,
+        passengers: [],
       },
     ])
     expect((await drives(other)).data).toEqual([])

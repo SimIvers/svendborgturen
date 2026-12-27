@@ -23,18 +23,36 @@ interface Trip {
   day: string
   departure: string
   direction?: 'to_nyborg' | 'from_nyborg'
+  seats?: number
 }
 
-/** A new made-up member posts these trips, without using the app. */
-export async function postTrips(name: string, time: string, trips: Trip[]) {
+/** A new made-up member who doesn't use the app. */
+async function memberAt(time: string, name?: string) {
   const login = await createMember(database(), name)
-  const driver = connect(database(), database().publicKey, { global: { headers: { 'x-test-clock': time } } })
-  const signedIn = await driver.auth.signInWithPassword(login)
+  const member = connect(database(), database().publicKey, { global: { headers: { 'x-test-clock': time } } })
+  const signedIn = await member.auth.signInWithPassword(login)
   if (signedIn.error) throw signedIn.error
+  return { member, login }
+}
+
+/** A new made-up member posts these trips, without using the app. Returns their login. */
+export async function postTrips(name: string, time: string, trips: Trip[]) {
+  const { member: driver, login } = await memberAt(time, name)
   for (const trip of trips) {
     const { error } = await driver.rpc('post_trip', { direction: 'to_nyborg', ...address, seats: 3, ...trip })
     if (error) throw error
   }
+  return login
+}
+
+/** A new made-up member books the first trip by this driver, without using the app. Returns their login. */
+export async function bookTrip(driverName: string, time: string, name?: string) {
+  const { member, login } = await memberAt(time, name)
+  const found = await member.from('upcoming_trips').select().eq('driver_name', driverName).order('departs_at').limit(1)
+  if (found.error) throw found.error
+  const { error } = await member.rpc('book_seat', { trip_id: found.data[0].id, will_contact_driver: true })
+  if (error) throw error
+  return login
 }
 
 /** Signs in a new made-up member through the sign-in screen. */
