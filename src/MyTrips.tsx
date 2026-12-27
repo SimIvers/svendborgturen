@@ -7,10 +7,10 @@ import { LoadProblem } from './Form'
 import { SeatIcon, WheelIcon } from './icons'
 import { LeaveTrip } from './LeaveTrip'
 import { text } from './text'
-import { dayName, dayOf, dayTitle, hasDeparted, timeOf } from './time'
+import { dayName, dayOf, hasDeparted, timeOf } from './time'
 import { NotificationRisk } from './NotificationParts'
 import { NewsList, useNews, useNewsToRead } from './TripNews'
-import { Contact, MapLink, NoTrips, Seats, Stops, TellYourself, TripsTitle } from './TripParts'
+import { Contact, LoadingTrips, MapLink, NoTrips, Seats, Stops, TellYourself, TripHeading, TripsTitle } from './TripParts'
 import { driverOf, useTrips, type CancelledTrip, type Person, type Trip, type TripIDrive, type TripIJoined } from './trips'
 import { useNotifications } from './useNotifications'
 
@@ -99,6 +99,7 @@ export function MyTrips() {
         />
       )}
       {problem && <LoadProblem problem={problem} onRetry={loadAll} />}
+      {!canShow(driving.trips) && !problem && <LoadingTrips />}
       {driving.trips && canShow(driving.trips) && (
         <Section id="driving" icon={<WheelIcon />} title={text.myTrips.driving} empty={text.myTrips.notDriving}>
           {inOrder([
@@ -110,6 +111,7 @@ export function MyTrips() {
           ])}
         </Section>
       )}
+      {canShow(driving.trips) && !canShow(joined.trips) && !problem && <LoadingTrips />}
       {joined.trips && canShow(joined.trips) && (
         <Section id="joined" icon={<SeatIcon />} title={text.myTrips.joined} empty={text.myTrips.notJoined}>
           {inOrder([
@@ -164,7 +166,7 @@ function DrivingCard({ trip, onCancel }: { trip: TripIDrive; onCancel: () => voi
   return (
     <article className="trip driving">
       <div className="trip-top">
-        <h3>{dayTitle(day)}</h3>
+        <TripHeading trip={trip} />
         {isPlanned && (
           <Link
             to={`/mine-ture/${trip.id}/aendr`}
@@ -208,8 +210,8 @@ function CancelledCard({ trip }: { trip: CancelledTrip }) {
   return (
     <article className="trip cancelled">
       <div className="trip-top">
-        <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
-        <p className="cancelled-mark">{text.cancelledTrip.mark}</p>
+        <TripHeading trip={trip} />
+        <p className="mark">{text.cancelledTrip.mark}</p>
       </div>
       <Stops trip={trip} place={addressText(trip)} />
       {message && (
@@ -243,7 +245,7 @@ function CancelledCard({ trip }: { trip: CancelledTrip }) {
 function JoinedCard({ trip, onLeave }: { trip: TripIJoined; onLeave: () => void }) {
   return (
     <article className="trip">
-      <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
+      <TripHeading trip={trip} />
       <Stops trip={trip} place={addressText(trip)} />
       <Contact person={driverOf(trip)} role={text.trip.driver} />
       <div className="trip-bottom">

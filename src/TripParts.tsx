@@ -1,9 +1,9 @@
 import { useId, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { addressText, mapLink, type Address } from './addresses'
-import { PhoneIcon, PlaceIcon, PlusIcon, SeatIcon, SmsIcon } from './icons'
+import { HouseIcon, PhoneIcon, PlaceIcon, PlusIcon, SeatIcon, SmsIcon, TrainIcon } from './icons'
 import { text } from './text'
-import { timeOf } from './time'
+import { dayOf, dayTitle, timeOf } from './time'
 import type { Direction, Person, Trip } from './trips'
 
 /** The title of a tab with trips, and the way to offer one. */
@@ -21,11 +21,29 @@ export function TripsTitle({ children }: { children: string }) {
   )
 }
 
+/** Which way a trip goes, and the day. The picture tells the two directions apart at a glance. */
+export function TripHeading({ trip }: { trip: Trip }) {
+  return (
+    <h3 className="trip-heading">
+      {trip.direction === 'to_nyborg' ? <TrainIcon /> : <HouseIcon />}
+      <span>
+        <span className="trip-direction">{text.direction[trip.direction]}</span>{' '}
+        <span className="trip-day">{dayTitle(dayOf(trip.departs_at))}</span>
+      </span>
+    </h3>
+  )
+}
+
 /** Departure and arrival, joined by a line. `place` is the end that isn't Nyborg station. */
 export function Stops({ trip, place }: { trip: Trip; place: string }) {
-  // Keeps a postcode and its town on the same line.
-  place = place.replace(/(\d{4}) /, '$1\u00a0')
-  const [from, to] = trip.direction === 'to_nyborg' ? [place, text.station] : [text.station, place]
+  const [street, town] = place.split(/(?=\d{4} )/)
+  const address = (
+    <>
+      {street}
+      {town && <span className="town">{town}</span>}
+    </>
+  )
+  const [from, to] = trip.direction === 'to_nyborg' ? [address, text.station] : [text.station, address]
   return (
     <ol className="stops">
       <li>
@@ -151,6 +169,16 @@ export function DirectionChoice({ value, onChange }: { value: Direction; onChang
         </label>
       ))}
     </fieldset>
+  )
+}
+
+/** Stands where the trips will be. It only shows if fetching them takes a moment. */
+export function LoadingTrips() {
+  return (
+    <div className="loading-trips" aria-hidden="true" data-testid="loading-trips">
+      <div />
+      <div />
+    </div>
   )
 }
 

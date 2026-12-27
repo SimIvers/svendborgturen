@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { madeUpName } from '../made-up-people'
 import { expectAccessible } from './accessibility'
-import { addressSearch, postTrips, setClock, signInNewMember } from './people'
+import { addressSearch, postTrips, setClock, signIn, signInNewMember } from './people'
 
 // A Monday, four weeks before summer time begins on 29 March.
 const now = '2026-03-02T06:00:00+01:00'
@@ -198,6 +198,26 @@ test('the calendar and the lists fit on a very small phone', async ({ page }) =>
   expect(await calendar(page).evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)).toBe(0)
 })
 
+test('a town is never split in the middle of a word, on a very small phone or with large text', async ({ page }) => {
+  const name = madeUpName()
+  await postTrips(name, now, [{ day: '2026-03-04', departure: '06:45' }])
+  await signInNewMember(page)
+  const town = card(page, name).getByText('5700 Svendborg', { exact: true })
+  const lines = () =>
+    town.evaluate((element) => {
+      const range = document.createRange()
+      range.setStart(element.firstChild!, '5700 '.length)
+      range.setEnd(element.firstChild!, '5700 Svendborg'.length)
+      return range.getClientRects().length
+    })
+
+  await page.setViewportSize({ width: 320, height: 568 })
+  expect(await lines()).toBe(1)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addStyleTag({ content: 'html { font-size: 150% }' })
+  expect(await lines()).toBe(1)
+})
+
 test('the calendar opens on this month, starts today and can be closed without choosing', async ({ page }) => {
   await signInNewMember(page)
   await openOffer(page)
@@ -252,6 +272,23 @@ test('Find trips shows one direction by day, soonest first, for all days or one'
   await expect(card(page, name)).toHaveCount(0)
 })
 
+test('My trips says which way each trip goes', async ({ page }) => {
+  await setClock(page, now)
+  const login = await postTrips(madeUpName(), now, [
+    { day: '2026-03-03', departure: '07:30' },
+    { day: '2026-03-03', departure: '17:15', direction: 'from_nyborg' },
+  ])
+  await page.goto('/log-ind')
+  await signIn(page, login)
+  await page.getByRole('link', { name: 'Mine ture' }).click()
+
+  await expect(page.getByRole('article').getByRole('heading')).toHaveText([
+    'Til Nyborg Tirsdag 3. marts (i morgen)',
+    'Til Svendborg Tirsdag 3. marts (i morgen)',
+  ])
+  await expectAccessible(page)
+})
+
 test('Find trips says so when there are none', async ({ page }) => {
   await page.route('**/rest/v1/upcoming_trips*', (route) => route.fulfill({ json: [] }))
   await signInNewMember(page)
@@ -264,6 +301,33 @@ test('Find trips says so when there are none', async ({ page }) => {
   await page.getByRole('link', { name: 'Mine ture' }).click()
   await expect(page.getByText('Du har ikke tilbudt nogen ture.')).toBeVisible()
 })
+
+for (const { tab, view, arrived } of [
+  { tab: 'Find ture', view: 'upcoming_trips', arrived: 'Vælg dato' },
+  // The other list is already there.
+  { tab: 'Mine ture', view: 'trips_i_drive', arrived: 'Du har ikke booket en plads.' },
+]) {
+  test(`${tab} shows that trips are on their way while they are being fetched`, async ({ page }) => {
+    await signInNewMember(page)
+    await page.getByRole('link', { name: 'Min profil' }).click()
+    let answer = () => {}
+    const slow = new Promise<void>((resolve) => (answer = resolve))
+    await page.route(`**/rest/v1/${view}?**`, async (route) => {
+      await slow
+      await route.fallback()
+    })
+    await page.getByRole('link', { name: tab }).click()
+
+    await expect(page.getByText(arrived)).toBeVisible()
+    await expect(page.getByTestId('loading-trips')).toBeVisible()
+    await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'true')
+    await expectAccessible(page)
+
+    answer()
+    await expect(page.getByTestId('loading-trips')).toHaveCount(0)
+    await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'false')
+  })
+}
 
 test('trips that can’t be fetched are explained, and the member can try again', async ({ page }) => {
   await signInNewMember(page)
