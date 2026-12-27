@@ -184,6 +184,8 @@ export const text = {
     heading: 'Notifikationer',
     guide: 'Guide til iPhone og Android',
     turnOn: 'Slå notifikationer til',
+    /** Leads to the explanation, when they are on but don't arrive. */
+    seeMore: 'Se mere',
     later: 'Ikke nu',
     /** For members without notifications on this phone. */
     risk: {
@@ -193,9 +195,15 @@ export const text = {
     },
     alerts: 'Besked om nye ture',
     alertsHelp: 'Når andre slår en tur op. Gælder ikke besked om dine egne ture.',
+    /** The choice is on from the start, also before the phone is ready. */
+    alertsNotYet: 'Kommer først, når notifikationer er slået til på telefonen.',
     /** Whether notifications work on this phone. */
     states: {
       on: { name: 'Slået til på denne telefon', help: 'Du kan slå dem fra i telefonens indstillinger.' },
+      failing: {
+        name: 'Beskeder når ikke frem til denne telefon',
+        help: 'Notifikationer er slået til, men de seneste beskeder kom ikke frem. Vi prøver igen af os selv.',
+      },
       off: { name: 'Ikke slået til på denne telefon', help: 'Tryk herunder, og svar ja, når telefonen spørger.' },
       blocked: {
         name: 'Blokeret på denne telefon',

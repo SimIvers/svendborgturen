@@ -1,7 +1,7 @@
 import { devices, expect, test, type Page } from '@playwright/test'
 import { madeUpName } from '../made-up-people'
 import { expectAccessible } from './accessibility'
-import { bookTrip, cancelTrip, isConnected, phoneThatAnswers, postTrips, setClock, signIn, signInNewMember, tripBy } from './people'
+import { bookTrip, cancelTrip, isConnected, messagesFail, phoneThatAnswers, postTrips, setClock, signIn, signInNewMember, tripBy } from './people'
 
 /** The parts of the background program's world that these tests use. TypeScript only knows the one of a page. */
 interface Background {
@@ -25,12 +25,16 @@ test('a member turns notifications on in My profile, and they stay on until they
   await signInNewMember(page)
   await page.getByRole('link', { name: 'Min profil' }).click()
   await expect(page.getByText('Ikke slået til på denne telefon')).toBeVisible()
+  // The choice of alerts is on from the start, which could look as if everything is ready.
+  const notYet = page.getByText('Kommer først, når notifikationer er slået til på telefonen.')
+  await expect(notYet).toBeVisible()
   await expectAccessible(page)
 
   await press(page, 'Slå notifikationer til')
 
   await expect(page.getByText('Slået til på denne telefon', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Slå notifikationer til' })).toHaveCount(0)
+  await expect(notYet).toHaveCount(0)
   expect(await isConnected(phone)).toBe(true)
   await expectAccessible(page)
   await page.reload()
@@ -39,6 +43,23 @@ test('a member turns notifications on in My profile, and they stay on until they
   await press(page, 'Log ud')
   await expect(heading(page, 'Kør sammen til toget')).toBeVisible()
   await expect.poll(() => page.evaluate(() => localStorage.getItem('made-up-connection'))).toBeNull()
+})
+
+test('a member is told when notifications are on but do not arrive', async ({ page }) => {
+  const phone = await phoneThatAnswers(page, 'granted')
+  await signInNewMember(page)
+  await page.goto('/notifikationer')
+  await press(page, 'Slå notifikationer til')
+  await expect(page.getByText('Slået til på denne telefon', { exact: true })).toBeVisible()
+
+  await messagesFail(phone)
+  await page.getByRole('button', { name: 'Tilbage' }).click()
+
+  await expect(page.getByText('Beskeder når ikke frem til denne telefon')).toBeVisible()
+  await expect(page.getByText('Du kan overse en aflysning')).toBeVisible()
+  await expect(page.getByText('Slået til på denne telefon', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Slå notifikationer til' })).toHaveCount(0)
+  await expectAccessible(page)
 })
 
 test('a member who says no is told how to change it', async ({ page }) => {

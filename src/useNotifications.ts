@@ -12,10 +12,10 @@ export function useNotifications() {
   const [publicKey, setPublicKey] = useState<string | null>(null)
   const [problem, setProblem] = useState<Problem>()
 
-  const connect = useCallback(async (key: string) => {
+  const connect = useCallback(async (key: string, isFailing = false) => {
     try {
       const error = await connectPhone(key)
-      if (!error) return setPhone('on')
+      if (!error) return setPhone(isFailing ? 'failing' : 'on')
       setProblem(problemFrom(error))
     } catch {
       // The phone's own service refused, for example because it has no connection.
@@ -32,7 +32,7 @@ export function useNotifications() {
     setWantsAlerts(data.new_trip_alerts)
     setPublicKey(key)
     const state = phoneState(key)
-    if (state === 'on' && key) await connect(key)
+    if (state === 'on' && key) await connect(key, data.phone_is_failing)
     else setPhone(state)
   }, [connect])
 

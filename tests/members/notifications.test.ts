@@ -735,6 +735,53 @@ describe('a phone', () => {
     expect(told(phone, name)).toEqual([])
   })
 
+  describe('that messages do not reach', () => {
+    const isFailing = async (member: Person) => (await member.from('my_notifications').select().single()).data!.phone_is_failing
+    const refuse = (phone: Phone) => {
+      answer = (url) => new Response(null, { status: url === phone.connection.endpoint ? 400 : 201 })
+    }
+
+    test('is told so after five minutes, until a message gets through', async () => {
+      const { member, phone } = await memberWithPhone()
+      const other = await memberWithPhone()
+      refuse(phone)
+      await postAs(madeUpName())
+
+      await runAt(0, 1, 3)
+      expect(await isFailing(member)).toBe(false)
+      await runAt(7)
+      expect(await isFailing(member)).toBe(true)
+      expect(await isFailing(other.member)).toBe(false)
+      // Opening the app connects the phone again, which doesn't make messages arrive.
+      await member.rpc('connect_phone', phone.connection)
+      expect(await isFailing(member)).toBe(true)
+
+      answer = () => new Response(null, { status: 201 })
+      await runAt(15)
+      expect(await isFailing(member)).toBe(false)
+    })
+
+    test('does not count as notifications for the others on a trip', async () => {
+      const { member, phone } = await memberWithPhone()
+      const name = madeUpName()
+      const driver = await postAs(name)
+      expect((await book(member, (await find(member, name)).data![0].id)).error).toBeNull()
+      const reachable = async () => (await drives(driver)).data![0].passengers[0].gets_notifications
+      expect(await reachable()).toBe(true)
+
+      refuse(phone)
+      await postAs(madeUpName())
+      await runAt(0, 1, 3, 7)
+
+      expect(await reachable()).toBe(false)
+    })
+
+    test('can still be reported by the previous version of the program', async () => {
+      const report = { sender_key: settings.SENDER_KEY, delivered: [], gone: [] }
+      expect((await visitor().rpc('report_deliveries', report)).error).toBeNull()
+    })
+  })
+
   test('is forgotten when the member has connected ten newer ones', async () => {
     const { member, phone } = await memberWithPhone()
     at('2027-01-04T06:01:00+01:00')
@@ -770,9 +817,9 @@ describe('the choices', () => {
     const mine = () => member.from('my_notifications').select()
     const push_public_key = sender.row.push_public_key
 
-    expect((await mine()).data).toEqual([{ new_trip_alerts: true, push_public_key }])
+    expect((await mine()).data).toEqual([{ new_trip_alerts: true, push_public_key, phone_is_failing: false }])
     await setAlerts(member, false)
-    expect((await mine()).data).toEqual([{ new_trip_alerts: false, push_public_key }])
+    expect((await mine()).data).toEqual([{ new_trip_alerts: false, push_public_key, phone_is_failing: false }])
   })
 
   test('are only for members', async () => {

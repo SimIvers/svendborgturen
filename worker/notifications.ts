@@ -58,18 +58,21 @@ export async function sendNotifications(settings: Settings) {
   if (!deliveries.length) return
 
   const results = await Promise.all(deliveries.map(async (delivery) => ({ delivery, result: await send(delivery, settings) })))
+  const failures = results.filter(({ result }) => result !== 'sent' && result !== 'gone')
   await callDatabase(settings, 'report_deliveries', {
     sender_key,
     delivered: results
       .filter(({ result }) => result === 'sent')
       .map(({ delivery: { message_id, phone_id } }) => ({ message_id, phone_id })),
     gone: results.filter(({ result }) => result === 'gone').map(({ delivery }) => delivery.phone_id),
+    // The app tells their members.
+    failed: failures.map(({ delivery }) => delivery.phone_id),
   })
 
   // Shows up as a failed run at Cloudflare. Never add names or whole addresses: they don't belong in a log.
-  const failures = results.map(({ result }) => result).filter((result) => result !== 'sent' && result !== 'gone')
   if (failures.length) {
-    throw new NotDelivered(`${failures.length} of ${results.length} notifications failed: ${[...new Set(failures)].join(', ')}`)
+    const reasons = new Set(failures.map(({ result }) => result))
+    throw new NotDelivered(`${failures.length} of ${results.length} notifications failed: ${[...reasons].join(', ')}`)
   }
 }
 

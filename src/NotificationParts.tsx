@@ -49,6 +49,9 @@ export function NotificationSettings({ notifications }: { notifications: Notific
         <span>
           {text.notifications.alerts}
           <span className="help">{text.notifications.alertsHelp}</span>
+          {wantsAlerts && phone && phone !== 'on' && phone !== 'failing' && (
+            <span className="not-yet">{text.notifications.alertsNotYet}</span>
+          )}
         </span>
         <input
           type="checkbox"
@@ -71,7 +74,7 @@ export function NotificationRisk({ notifications: { phone } }: { notifications: 
         <p className="phone-state-name">{text.notifications.risk.name}</p>
         <p>{text.notifications.risk.explanation}</p>
         <Link to="/notifikationer" state={{ from: '/mine-ture' }} className="text-button">
-          {text.notifications.turnOn}
+          {phone === 'failing' ? text.notifications.seeMore : text.notifications.turnOn}
         </Link>
       </div>
     </div>
