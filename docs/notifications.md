@@ -23,7 +23,7 @@ A member has notifications if at least one phone is connected and still signed i
 
 - **On iPhone** it only works when the app is on the home screen, with iOS 16.4 or newer. Apple decides this.
 - **25 messages are sent a minute** at most, because Cloudflare's free plan limits how much the program may calculate. Messages about people's own trips go first, and then alerts about the soonest trips. If hundreds of members turn alerts on, a new trip takes several minutes to reach everyone, and it is time to look at this again.
-- **Failed sending** shows up at Cloudflare: **Workers & Pages**, choose the app, **Logs**. If they keep failing, the owner [gets an email](warnings.md).
+- **Failed sending** shows up at Cloudflare: **Workers & Pages**, choose the app, **Logs**. The line says why, if Apple or Google gave a reason. If they keep failing, the owner [gets an email](warnings.md).
 - **If the app goes back to a version from before own-trip messages existed**, those messages wait in the database until the newer version is back, or until they are too late. New-trip alerts keep working.
 - **Only a passenger on the trip** gets a house number in a notification, and only when the time or place has changed.
 
