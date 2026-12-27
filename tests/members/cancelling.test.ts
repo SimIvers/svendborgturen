@@ -68,7 +68,7 @@ describe('cancelling a trip', () => {
     const [{ id }] = (await drives(driver.person)).data!
     await book(first.person, id)
     await book(second.person, id)
-    const contact = ({ name, phone, email }: typeof driver) => ({ name, phone, email })
+    const contact = ({ name, phone }: typeof driver) => ({ name, phone })
 
     await cancel(driver.person, id)
 
@@ -80,7 +80,10 @@ describe('cancelling a trip', () => {
       { contacts: [contact(driver)], other_passengers: [second.name] },
     ])
     const seenByFirst = JSON.stringify((await cancelled(first.person)).data)
-    for (const detail of [second.phone, second.email]) expect(seenByFirst).not.toContain(detail)
+    expect(seenByFirst).not.toContain(second.phone)
+    // Nobody sees anyone else's email.
+    const seenByDriver = JSON.stringify((await cancelled(driver.person)).data)
+    for (const { email } of [driver, first, second]) expect(seenByFirst + seenByDriver).not.toContain(email)
 
     setClock('2027-01-04T07:30:00+01:00')
     for (const { person } of [driver, first]) {

@@ -13,7 +13,7 @@ describe('changing the profile', () => {
     const profile = await member.from('my_profile').select('name, phone')
 
     expect(error).toBeNull()
-    expect(profile.data).toEqual([{ name: 'Bo Opdigtet', phone: '+45 87 65 43 21' }])
+    expect(profile.data).toEqual([{ name: 'Bo Opdigtet', phone: '87 65 43 21' }])
   })
 
   test.each([
@@ -22,6 +22,7 @@ describe('changing the profile', () => {
     ['a name of 101 characters', { name: 'a'.repeat(101) }, 'name_too_long'],
     ['no phone number', { phone: null }, 'phone_invalid'],
     ['a phone number with 7 digits', { phone: '12 34 56 7' }, 'phone_invalid'],
+    ['a phone number with 9 digits', { phone: '123456789' }, 'phone_invalid'],
     ['a phone number with letters', { phone: '12345678 hjemme' }, 'phone_invalid'],
   ])('is refused with %s, and nothing is saved', async (_, wrong, reason) => {
     const member = await signedInMember()

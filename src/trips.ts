@@ -26,7 +26,6 @@ export interface UpcomingTrip extends Trip {
 export interface Person {
   name: string
   phone: string
-  email: string
 }
 
 export interface TripIDrive extends Trip {
@@ -39,7 +38,6 @@ export interface TripIJoined extends Trip {
   house_number: string
   driver_name: string
   driver_phone: string
-  driver_email: string
   /** Only their names. Passengers can't see how to reach each other. */
   other_passengers: string[]
 }
@@ -60,7 +58,6 @@ export interface CancelledTrip extends Trip {
 export const driverOf = (trip: TripIJoined): Person => ({
   name: trip.driver_name,
   phone: trip.driver_phone,
-  email: trip.driver_email,
 })
 
 interface Views {
