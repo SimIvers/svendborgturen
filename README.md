@@ -4,7 +4,7 @@ A free community app for sharing car rides between Svendborg and Nyborg station.
 
 Many people in Svendborg drive about 40 minutes to Nyborg to catch the train to Copenhagen. Svendborgturen will let drivers post their trips and let others book a free seat. It is not commercial and never handles money.
 
-**Status:** being built. The app opens and has three empty tabs, but there is nothing to use yet.
+**Status:** being built. You can sign up, sign in and sign out. The three tabs are still empty.
 
 ## Report a bug or suggest an idea
 
@@ -20,20 +20,23 @@ You need two free programs first:
 Then open a terminal (the window where you type commands) in the project's folder:
 
 ```bash
-npm install     # download the components the app is built from
-npm run dev     # start the app
+npm install         # download the components the app is built from
+npm run db:start    # start the database (slow the first time)
+npm run dev         # start the app
 ```
 
 Open the address it shows, usually <http://localhost:5173>. Press Ctrl+C in the terminal to stop.
 
-The tabs don't use the database yet, so you only need Docker for the tests.
+No real emails are sent from your computer. To find your sign-up code, open <http://127.0.0.1:54324>, where the emails end up instead.
+
+The app uses the database on your computer by itself. To build it for another database, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLIC_KEY`. The settings that a database needs for signing in are in [docs/sign-in-settings.md](docs/sign-in-settings.md).
 
 ## Run the tests
 
 There are two kinds, and each has an example to copy:
 
-- **Member tests** sign in as made-up members and check what they can and can't do in a real database. Example: `tests/members/clock.test.ts`.
-- **Browser tests** open the whole app at phone size, in the same server that Cloudflare uses, and press the buttons. They also check that each screen works for people with poor eyesight or a screen reader. Example: `tests/browser/tabs.spec.ts`.
+- **Member tests** sign in as made-up members and check what they can and can't do in a real database. Example: `tests/members/sign-up.test.ts`.
+- **Browser tests** open the whole app at phone size, in the same server that Cloudflare uses, and press the buttons. They also check that each screen works for people with poor eyesight or a screen reader. Example: `tests/browser/sign-up.spec.ts`.
 
 The first time, download the browser that the tests use:
 

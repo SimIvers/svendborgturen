@@ -1,28 +1,15 @@
-import { execSync } from 'node:child_process'
 import type { TestProject } from 'vitest/node'
+import { localConnection, type Connection } from '../../supabase/local/connection'
+import { waitForEmailText } from '../emails'
 
 declare module 'vitest' {
   interface ProvidedContext {
-    database: { url: string; publicKey: string; secretKey: string }
+    database: Connection
   }
 }
 
-/** Finds the database running on this computer, so no address or key is written in the code. */
-export default function setup(project: TestProject) {
-  let status: Record<string, string>
-  try {
-    status = JSON.parse(
-      execSync('npx supabase status --output json', {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }),
-    )
-  } catch {
-    throw new Error('The local database is not running. Start it with: npm run db:start')
-  }
-  project.provide('database', {
-    url: status.API_URL!,
-    publicKey: status.PUBLISHABLE_KEY!,
-    secretKey: status.SECRET_KEY!,
-  })
+export default async function setup(project: TestProject) {
+  const database = localConnection()
+  await waitForEmailText(database)
+  project.provide('database', database)
 }

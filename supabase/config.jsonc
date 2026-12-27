@@ -11,8 +11,25 @@
   },
 
   "auth": {
-    // Tests sign in many made-up members in a short time. This limit is for this computer only.
-    "rate_limit": { "sign_in_sign_ups": 10000 }
+    // The test and live versions have their own settings. docs/sign-in-settings.md lists them.
+    "minimum_password_length": 8,
+    "email": {
+      // Without this, someone could make an account with an email that isn't theirs.
+      "enable_confirmations": true,
+      "otp_length": 6,
+      "otp_expiry": 3600,
+      // This computer only, so tests don't wait. The real versions keep 60 seconds.
+      "max_frequency": "2s",
+      // Supabase uses one text for a new email and another for an email that has an account.
+      // Ours are the same, so the email doesn't tell which it is.
+      "template": {
+        "confirmation": { "subject": "Din kode til Svendborgturen", "content_path": "./supabase/templates/code.html" },
+        "magic_link": { "subject": "Din kode til Svendborgturen", "content_path": "./supabase/templates/code.html" }
+      }
+    },
+    // The app doesn't use text messages. But with this off, signing up with a password
+    // tells a stranger whether an email already has an account.
+    "sms": { "enable_confirmations": true }
   },
 
   // Parts of Supabase that the app doesn't use.

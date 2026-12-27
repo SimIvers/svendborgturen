@@ -92,7 +92,22 @@ A *secret* is a value that GitHub stores and never shows again. Do this whole pa
 
 Each environment now has four secrets.
 
-### 5. Try the way back once
+### 5. Check the sign-in settings
+
+Do this for `svendborgturen-test` and then for `svendborgturen-live` at [Supabase](https://supabase.com/dashboard).
+
+1. Open **Authentication**, **Sign In / Providers**, and open **Email**.
+2. Check that **Confirm email** is on. Set the shortest password to `8`, the code's (*OTP*) expiry to `3600` seconds and its length to `6`. Press **Save**.
+3. Leave **Phone** as it is. The app sends no text messages.
+4. Open **Authentication**, **Rate Limits**. Check that verifying codes and asking for codes are both at `30` per 5 minutes. Raise nothing.
+
+[Sign-in settings](sign-in-settings.md) explains each value.
+
+**The emailed code doesn't work yet on the test and live versions.** Until the app has its own email service (issue #24), Supabase only sends to the owner's own address, at most two emails an hour, and its email holds a link and not a code. The app can't use that link.
+
+To try the rest of the app on the test version until then, make a made-up person yourself. In `svendborgturen-test`, open **Authentication**, **Users**, and press **Add user**, **Create new user**. Write a made-up email that ends in `@example.com` and a password, and leave **Auto Confirm User** on. Then press **Log ind** in the app and use them. The app asks for a password once more, and then for the name and phone number.
+
+### 6. Try the way back once
 
 After the first release, use **Go back to the previous version** on **test**. There is no older Svendborgturen yet, so the test address should show Cloudflare's "Hello World". Press it once more to get the app back.
 

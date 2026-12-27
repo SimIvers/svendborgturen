@@ -1,4 +1,19 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
+import { localConnection } from './supabase/local/connection.ts'
 
-export default defineConfig({ plugins: [react()] })
+export default defineConfig(({ command, mode, isPreview }) => {
+  const env = loadEnv(mode, process.cwd())
+  const isSet = env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLIC_KEY
+
+  if (!isSet && command === 'build') {
+    throw new Error('Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLIC_KEY to the database this build should use.')
+  }
+  // `npm run dev` uses the database on this computer unless told otherwise.
+  if (!isSet && !isPreview) {
+    const { url, publicKey } = localConnection()
+    process.env.VITE_SUPABASE_URL = url
+    process.env.VITE_SUPABASE_PUBLIC_KEY = publicKey
+  }
+  return { plugins: [react()] }
+})
