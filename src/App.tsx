@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import { ChangeTrip } from './ChangeTrip'
 import { FindTrips } from './FindTrips'
 import { ForgottenPassword, ResetPassword } from './ForgottenPassword'
 import { ProblemText } from './Form'
@@ -75,6 +76,7 @@ function MemberScreens() {
       </Route>
       <Route path="/tilbyd-tur" element={<OfferTrip />} />
       <Route path="/notifikationer" element={<TurnOnNotifications />} />
+      <Route path="/mine-ture/:id/aendr" element={<ChangeTrip />} />
       <Route path="/min-profil/rediger" element={<EditProfile />} />
       <Route path="/min-profil/adgangskode" element={<ChangePassword />} />
       <Route path="*" element={<Navigate to="/find-ture" replace />} />

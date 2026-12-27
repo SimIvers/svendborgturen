@@ -43,3 +43,11 @@ _Avoid_: Delete, ban, block
 **Contact details** (kontaktoplysninger):
 A member's phone number and email.
 _Avoid_: Profile
+
+**Notification** (notifikation):
+A message about a trip that shows up on a member's phone, also while the app is closed.
+_Avoid_: Push, email
+
+**New-trip alert** (besked om nye ture):
+A notification to members who want to hear about every trip that others post. Notifications about a member's own trips are not alerts.
+_Avoid_: Subscription
