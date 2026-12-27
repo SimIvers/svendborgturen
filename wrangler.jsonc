@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // How Cloudflare hosts the app. "test" and "live" are two separate copies.
+  // The release fills in each copy's own database address and key, see scripts/release.sh.
+  // This first name is never used. It is different so that nobody can release to live by accident.
+  "name": "svendborgturen-unused",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  // Four times a day (UTC): use the database, so that Supabase doesn't pause it.
+  "triggers": { "crons": ["17 1,7,13,19 * * *"] },
+
+  "env": {
+    "test": {
+      "name": "svendborgturen-test",
+      "assets": {
+        "directory": "dist/test",
+        // The app chooses the screen itself, so every address opens the same page.
+        "not_found_handling": "single-page-application"
+      }
+    },
+    "live": {
+      "name": "svendborgturen",
+      "assets": {
+        "directory": "dist/live",
+        // The app chooses the screen itself, so every address opens the same page.
+        "not_found_handling": "single-page-application"
+      }
+    }
+  }
+}

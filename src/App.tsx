@@ -8,9 +8,12 @@ const tabs = [
   { path: '/min-profil', label: text.tabs.myProfile, Icon: ProfileIcon },
 ]
 
+const isTestVersion = import.meta.env.MODE === 'test'
+
 export function App() {
   return (
     <div className="app">
+      {isTestVersion && <TestVersionMark />}
       <Routes>
         {tabs.map(({ path, label }) => (
           <Route key={path} path={path} element={<Screen title={label} />} />
@@ -35,5 +38,14 @@ function Screen({ title }: { title: string }) {
       <title>{`${title} · ${text.appName}`}</title>
       <h1>{title}</h1>
     </main>
+  )
+}
+
+function TestVersionMark() {
+  return (
+    <header className="test-version">
+      <meta name="robots" content="noindex" />
+      <strong>{text.testVersion.name}</strong> {text.testVersion.warning}
+    </header>
   )
 }

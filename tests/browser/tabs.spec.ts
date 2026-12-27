@@ -31,3 +31,16 @@ test("the phone's back button returns to the previous tab", async ({ page }) => 
 
   await expect(page.getByRole('heading', { level: 1, name: 'Find ture' })).toBeVisible()
 })
+
+test("a tab's own address can be opened directly", async ({ page }) => {
+  await page.goto('/mine-ture')
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Mine ture' })).toBeVisible()
+})
+
+test('the live version is not marked as a test', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByText('Testversion')).toHaveCount(0)
+})

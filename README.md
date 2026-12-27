@@ -33,7 +33,7 @@ The tabs don't use the database yet, so you only need Docker for the tests.
 There are two kinds, and each has an example to copy:
 
 - **Member tests** sign in as made-up members and check what they can and can't do in a real database. Example: `tests/members/clock.test.ts`.
-- **Browser tests** open the whole app at phone size and press the buttons. They also check that each screen works for people with poor eyesight or a screen reader. Example: `tests/browser/tabs.spec.ts`.
+- **Browser tests** open the whole app at phone size, in the same server that Cloudflare uses, and press the buttons. They also check that each screen works for people with poor eyesight or a screen reader. Example: `tests/browser/tabs.spec.ts`.
 
 The first time, download the browser that the tests use:
 
@@ -63,7 +63,7 @@ The database only accepts a chosen time on your computer and in the automatic ch
 
 ## Automatic checks
 
-GitHub runs these on every pull request, and shows a red cross if one fails:
+GitHub runs these on every pull request and before every release, and shows a red cross if one fails:
 
 | Check | What it looks for |
 |---|---|
@@ -80,6 +80,9 @@ Once a week, Dependabot (GitHub's update helper) opens pull requests with newer 
 1. Every bug or idea starts as an issue.
 2. The change is made on its own branch, starting with a test.
 3. A pull request shows the change, and it is reviewed before it is merged into `main`.
+4. Merging updates the test version. The owner tries it there, and approves it before it goes to the live version.
+
+[Test version, live version and releases](docs/releases.md) explains how to release and how to go back.
 
 ## Licence
 
