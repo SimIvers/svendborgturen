@@ -770,6 +770,20 @@ h3 {
   line-height: 1.4;
 }
 
+/* The day, and the link to change the trip. The link is tall enough to tap without making the card taller. */
+.trip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trip-top .text-button {
+  flex: none;
+  margin: -11px -8px;
+  color: inherit;
+}
+
 /* The time, the line with its two stops, and the place. */
 .stops {
   margin: 0;
@@ -1020,6 +1034,10 @@ h3 {
   align-items: center;
   justify-content: space-between;
   text-align: left;
+}
+
+.locked-value {
+  font-size: 1.0625rem;
 }
 
 .choice[data-invalid='true'],

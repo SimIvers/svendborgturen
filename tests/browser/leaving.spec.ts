@@ -88,7 +88,7 @@ test('a trip that has departed stays in My trips, but can’t be left', async ({
     route.continue({ headers: { ...route.request().headers(), 'x-test-clock': '2026-03-02T06:30:00+01:00' } }),
   )
   await confirm(page)
-  await expect(sheet(page).getByRole('alert')).toHaveText('Turen er kørt, så du kan ikke afmelde dig længere.')
+  await expect(sheet(page).getByRole('alert')).toHaveText('Turen er kørt, så det er for sent.')
   await expect(sheet(page).getByRole('button', { name: 'Afmeld plads' })).toHaveCount(0)
   await sheet(page).getByRole('button', { name: 'Luk' }).click()
 

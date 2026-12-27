@@ -1,12 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { addressText } from './addresses'
 import { LoadProblem } from './Form'
 import { SeatIcon, WheelIcon } from './icons'
 import { LeaveTrip } from './LeaveTrip'
 import { text } from './text'
-import { dayOf, dayTitle, hasDeparted } from './time'
+import { dayName, dayOf, dayTitle, hasDeparted, timeOf } from './time'
 import { Contact, MapLink, NoTrips, Seats, Stops, TripsTitle } from './TripParts'
 import { driverOf, useTrips, type TripIDrive, type TripIJoined } from './trips'
 
@@ -87,9 +87,21 @@ function Section({ id, icon, title, empty, children }: SectionProps) {
 }
 
 function DrivingCard({ trip }: { trip: TripIDrive }) {
+  const day = dayOf(trip.departs_at)
   return (
     <article className="trip driving">
-      <h3>{dayTitle(dayOf(trip.departs_at))}</h3>
+      <div className="trip-top">
+        <h3>{dayTitle(day)}</h3>
+        {!hasDeparted(trip.departs_at) && (
+          <Link
+            to={`/mine-ture/${trip.id}/aendr`}
+            className="text-button"
+            aria-label={text.changeTrip.linkTo(dayName(day), timeOf(trip.departs_at))}
+          >
+            {text.changeTrip.link}
+          </Link>
+        )}
+      </div>
       <Stops trip={trip} place={addressText(trip)} />
       <div className="trip-bottom">
         <Seats count={trip.seats - trip.passengers.length} />

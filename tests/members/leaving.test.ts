@@ -99,7 +99,7 @@ describe('leaving a trip', () => {
     expect((await leave(first.passenger, first.id)).error).toBeNull()
 
     setClock('2027-01-04T07:30:00+01:00')
-    expect((await leave(second.passenger, second.id)).error?.message).toBe('too_late_to_leave')
+    expect((await leave(second.passenger, second.id)).error?.message).toBe('trip_departed')
     expect((await joined(second.passenger)).data).toHaveLength(1)
     expect(await savedNews(second.id)).toEqual([])
   })

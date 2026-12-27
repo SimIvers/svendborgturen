@@ -55,7 +55,7 @@ begin
     raise exception 'not_booked';
   end if;
   if trip.departs_at <= public.app_now() then
-    raise exception 'too_late_to_leave';
+    raise exception 'trip_departed';
   end if;
 
   insert into public.trip_news (trip_id, member_id, kind, message)
