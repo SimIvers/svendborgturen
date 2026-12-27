@@ -13,14 +13,17 @@ async function sentry(page: Page) {
 
 test('a crash is reported once, with where in the code it happened and nothing about anyone', async ({ page }) => {
   const { sent, problems } = await sentry(page)
-  await setClock(page, '2026-12-01T06:00:00+01:00')
-  await postTrips('Asta Prøvesen', '2026-12-01T06:00:00+01:00', [{ day: '2026-12-02', departure: '07:30' }])
+  const now = '2026-12-01T06:00:00+01:00'
+  await setClock(page, now)
+  await postTrips('Asta Prøvesen', now, [{ day: '2026-12-02', departure: '07:30' }])
   await signInNewMember(page)
   await expect(page.getByRole('heading', { name: 'Find ture' })).toBeVisible()
 
   // A mistake that the app is not ready for: a trip without a real time.
   await page.route('**/rest/v1/upcoming_trips*', async (route) => {
-    const trips = await (await route.fetch()).json()
+    // This replaces what setClock does for the database, so the time is needed here too.
+    const answer = await route.fetch({ headers: { ...route.request().headers(), 'x-test-clock': now } })
+    const trips = await answer.json()
     await route.fulfill({ json: trips.map((trip: object) => ({ ...trip, departs_at: 'Asta Prøvesen', arrives_at: 'x' })) })
   })
   await page.goto('/find-ture?tur=made-up-trip')
