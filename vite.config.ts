@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import { securityHeaders } from './scripts/security-headers.ts'
 import { localConnection } from './supabase/local/connection.ts'
 
 export default defineConfig(({ command, mode, isPreview }) => {
@@ -16,7 +17,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
     process.env.VITE_SUPABASE_PUBLIC_KEY = publicKey
   }
   return {
-    plugins: [react()],
+    plugins: [react(), securityHeaders(env)],
     // Publishes the readable code next to the app, so that error reports can point to it. The code is public anyway.
     build: { sourcemap: true },
   }

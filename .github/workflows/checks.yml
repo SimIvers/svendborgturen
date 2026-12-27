@@ -41,13 +41,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # GitHub's computer sometimes gives one of the database's network ports to another program first,
+      # and then the database can't start. This keeps those ports free.
+      # It comes first, because it doesn't help with a port that is already taken.
+      - &ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - *checkout
       - *node
       - *install
-      # GitHub's computer sometimes gives one of the database's network ports to another program first,
-      # and then the database can't start. This keeps those ports free.
-      - &ports
-        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       # Locks the backups, see docs/backups.md.
       - &age
         run: sudo apt-get update -qq && sudo apt-get install -y -qq age
@@ -59,11 +60,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - *ports
       - *checkout
       - *node
       - *install
       - run: npx playwright install --with-deps chromium
-      - *ports
       - *age
       - run: npm run db:start
       - run: npm run test:browser -- --project android --project "test version"
