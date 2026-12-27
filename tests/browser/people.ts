@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { createHash } from 'node:crypto'
 import type { Connection } from '../../supabase/local/connection'
 import { emailedCode } from '../emails'
@@ -111,6 +111,9 @@ export async function signInNewMember(page: Page, name?: string) {
 }
 
 export async function signIn(page: Page, { email, password }: { email: string; password: string }) {
+  // The app moves the focus to the heading when the screen opens. A robot is fast enough to be typing by then,
+  // and in Safari's engine its text would be lost.
+  await expect(page.getByRole('heading', { level: 1, name: 'Log ind' })).toBeFocused()
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Adgangskode').fill(password)
   await page.getByRole('button', { name: 'Log ind' }).click()

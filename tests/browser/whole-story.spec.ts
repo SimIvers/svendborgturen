@@ -19,7 +19,7 @@ const card = (page: Page, text: string) => page.getByRole('article').filter({ ha
 /** Someone with a new phone signs up, and says yes to notifications. */
 async function newMember(browser: Browser, phone: Phone) {
   const isAndroid = browser.browserType().name() === 'chromium'
-  const page = await (await browser.newContext(isAndroid ? devices['Pixel 7'] : {})).newPage()
+  const page = await (await browser.newContext(isAndroid ? { ...devices['Pixel 7'], serviceWorkers: 'allow' } : {})).newPage()
   const [name, email] = [madeUpName(), madeUpEmail()]
   await setClock(page, now)
   await addressSearch(page)
