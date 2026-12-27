@@ -1,5 +1,6 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig } from '@playwright/test'
 import { localConnection } from './supabase/local/connection'
+import { android, danish, iphone } from './tests/phones'
 
 const live = 'http://127.0.0.1:4173'
 const test = 'http://127.0.0.1:4174'
@@ -16,21 +17,6 @@ const host = (version: string, address: string) => ({
   reuseExistingServer: false,
 })
 
-const android = {
-  ...devices['Pixel 7'],
-  // The whole browser without its window. The smaller one that Playwright normally uses can't show notifications.
-  channel: 'chromium',
-  // Set only where Chromium is already installed, see docs/agents/cloud-sessions.md.
-  launchOptions: { executablePath: process.env.CHROMIUM_PATH },
-}
-// WebKit is the engine inside Safari. Every browser on an iPhone uses it.
-const iphone = {
-  ...devices['iPhone 15'],
-  // With a background program, Playwright can't change or answer this engine's requests any more, and most tests do that.
-  // So the background program is only tested in Chromium.
-  serviceWorkers: 'block',
-} as const
-
 /** These have a project of their own below. */
 const special = ['whole-story.spec.ts', 'test-version.spec.ts']
 
@@ -41,8 +27,7 @@ export default defineConfig({
   globalSetup: './tests/browser/setup.ts',
   reporter: 'list',
   use: {
-    locale: 'da-DK',
-    timezoneId: 'Europe/Copenhagen',
+    ...danish,
     // When a test fails at GitHub, the run has these to download. See docs/testing.md.
     screenshot: 'only-on-failure',
     trace: process.env.CI ? 'retain-on-failure' : 'off',

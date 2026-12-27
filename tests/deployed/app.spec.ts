@@ -37,7 +37,8 @@ test('a stranger can not read anything about members', async ({ page, request })
   expect((await ask('/auth/v1/settings')).status()).toBe(200)
   for (const list of ['members', 'trips', 'bookings', 'phones', 'my_profile', 'upcoming_trips', 'trips_i_drive', 'trips_i_joined']) {
     const answer = await ask(`/rest/v1/${list}?limit=1`)
-    expect({ list, status: answer.status() }).toEqual({ list, status: 401 })
+    // Refused, or not there yet: live can be older than this file.
+    expect([401, 404], `${list} answered ${answer.status()}`).toContain(answer.status())
   }
 })
 
