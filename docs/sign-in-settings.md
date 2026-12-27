@@ -4,7 +4,7 @@ Supabase handles codes and passwords. Its settings for a developer's computer ar
 
 | Setting | Value | Why |
 |---|---|---|
-| Confirm email | On | Nobody can use an email that isn't theirs |
+| Confirm email | **On for live**, off for test | On live, nobody can use an email that isn't theirs. For test, see below |
 | Confirm phone | On | The app sends no text messages. But if this is off, signing up with a password tells a stranger whether an email has an account |
 | Code length | 6 digits | The app's text says 6 |
 | Code expiry | 3600 seconds | Codes stop working after an hour |
@@ -15,7 +15,15 @@ Supabase handles codes and passwords. Its settings for a developer's computer ar
 | Signing in, per internet address | 150 per 5 minutes, at most 30 at once | Stops someone from guessing passwords |
 | Emails "Confirm signup" and "Magic link" (once the app has its own email service, see below) | Both with the subject "Din kode til Svendborgturen" and the text in `supabase/templates/code.html` | The same text, so the email doesn't tell whether an account exists |
 
-The three limits per internet address are Supabase's defaults (read 26 December 2026 in [its documentation](https://supabase.com/docs/guides/auth/rate-limits)). **The copy on your computer doesn't apply them**, so no test covers them. Check them by hand on the test version: the 31st wrong code within five minutes must be refused with "too many requests" (429). No test covers that a code expires after an hour either, so try an old code there too.
+The three limits per internet address are Supabase's defaults (read 26 December 2026 in [its documentation](https://supabase.com/docs/guides/auth/rate-limits)). **The copy on your computer doesn't apply them**, so no test covers them. Check them by hand on the test version once it sends real codes (#24): the 31st wrong code within five minutes must be refused with "too many requests" (429). No test covers that a code expires after an hour either, so try an old code there too.
+
+## The test version skips the code
+
+So that the owner can try signing up again and again, the test version sends no email and accepts any 6 digits (`src/emailCodes.ts`). This needs **Confirm email** to be off in the test database, which holds only made-up people.
+
+Live can't be tricked the same way. The shortcut is left out when the live app is built, and the live database refuses to let anyone in without the emailed code, whatever the app says. **So never turn Confirm email off for `svendborgturen-live`.**
+
+Issue #24 brings real emails to the test version. Turn the setting on again there, and remove the shortcut.
 
 ## The emails need our own email service
 

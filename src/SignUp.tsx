@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { Checkbox, Field, Form, PasswordField, ProblemText, type Problems } from './Form'
+import { sendCode, signInWithCode } from './emailCodes'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
+import { isTestVersion, madeUpEmail } from './testVersion'
 import { text, type Problem } from './text'
-
-const sendCode = (email: string) => supabase.auth.signInWithOtp({ email })
 
 export function EmailStep() {
   const navigate = useNavigate()
+  const [suggestion] = useState(() => (isTestVersion ? madeUpEmail() : undefined))
   return (
     <Form
       step={1}
@@ -20,14 +21,21 @@ export function EmailStep() {
       onSubmit={async (values) => {
         const email = values.email!.trim()
         if (!/^\S+@\S+\.\S+$/.test(email)) return { email: 'email_address_invalid' }
-        const { error } = await sendCode(email)
-        if (error) return { email: problemFrom(error) }
+        const problem = await sendCode(email)
+        if (problem) return { email: problem }
         // The email goes with the address, so it survives if the phone reloads the page
         // while the person is reading their email.
         navigate('/opret-profil/kode', { state: { email } })
       }}
     >
-      <Field name="email" label={text.email} help={text.signUp.email.help} type="email" autoComplete="email" />
+      <Field
+        name="email"
+        label={text.email}
+        help={text.signUp.email.help}
+        type="email"
+        autoComplete="email"
+        defaultValue={suggestion}
+      />
     </Form>
   )
 }
@@ -48,9 +56,8 @@ export function CodeStep() {
         setNewCode(undefined)
         const token = code.replace(/\s/g, '')
         if (!token) return { code: 'otp_expired' }
-        // This also signs in someone who already has an account. They go straight to the app.
-        const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
-        if (error) return { code: problemFrom(error) }
+        const problem = await signInWithCode(email, token)
+        if (problem) return { code: problem }
       }}
       extra={
         <>
@@ -60,8 +67,7 @@ export function CodeStep() {
             onClick={async () => {
               if (newCode === 'sending') return
               setNewCode('sending')
-              const { error } = await sendCode(email)
-              setNewCode(error ? problemFrom(error) : 'sent')
+              setNewCode((await sendCode(email)) ?? 'sent')
             }}
           >
             {text.signUp.code.again}
@@ -73,6 +79,7 @@ export function CodeStep() {
         </>
       }
     >
+      {isTestVersion && <p className="note">{text.testVersion.code}</p>}
       <Field
         name="code"
         label={text.signUp.code.label}

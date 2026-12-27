@@ -5,11 +5,10 @@ import { ProfileIcon, SearchIcon, TripsIcon } from './icons'
 import { SignIn } from './SignIn'
 import { CodeStep, EmailStep, FinishSignUp } from './SignUp'
 import { supabase } from './supabase'
+import { isTestVersion, TestVersionMark } from './testVersion'
 import { text } from './text'
 import { useAccount } from './useAccount'
 import { Welcome } from './Welcome'
-
-const isTestVersion = import.meta.env.MODE === 'test'
 
 export function App() {
   const { account, refresh } = useAccount()
@@ -90,14 +89,5 @@ function SignOut() {
     <button type="button" className="button secondary sign-out" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
       {text.signOut}
     </button>
-  )
-}
-
-function TestVersionMark() {
-  return (
-    <header className="test-version">
-      <meta name="robots" content="noindex" />
-      <strong>{text.testVersion.name}</strong> {text.testVersion.warning}
-    </header>
   )
 }
