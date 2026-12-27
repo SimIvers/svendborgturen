@@ -4,6 +4,8 @@ import { callDatabase, type Settings } from './database'
 import { NotDelivered, sendNotifications } from './notifications'
 
 const everyMinute = '* * * * *'
+/** The one of the four daily runs that is at night in Denmark: 2:17 in winter and 3:17 in summer. */
+const nightHour = 1
 
 export default {
   /** Runs at the times set in wrangler.jsonc, and is told which of them it is. */
@@ -19,7 +21,10 @@ export default {
     let failure: unknown
     try {
       if (cron === everyMinute) await sendNotifications(settings)
-      else await useTheDatabase(settings)
+      else {
+        await useTheDatabase(settings)
+        if (new Date(scheduledTime).getUTCHours() === nightHour) await cleanUp(settings)
+      }
     } catch (error) {
       failure = error
     }
@@ -45,6 +50,11 @@ async function useTheDatabase(settings: Settings) {
   if (settings.SENDER_KEY) {
     await callDatabase(settings, 'job_finished', { sender_key: settings.SENDER_KEY, job: 'use_the_database' })
   }
+}
+
+/** Removes personal details from old trips, and accounts that nobody uses. See docs/clean-up.md. */
+async function cleanUp({ SENDER_KEY: sender_key, ...settings }: Settings) {
+  if (sender_key) await callDatabase(settings, 'clean_up', { sender_key })
 }
 
 /** Tells the owner what the database says has stopped working. */
