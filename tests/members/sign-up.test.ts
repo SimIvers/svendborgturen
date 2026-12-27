@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { setTimeout as pause } from 'node:timers/promises'
 import { describe, expect, test } from 'vitest'
 import { madeUpEmail } from '../emails'
-import { details } from '../made-up-people'
+import { address, details, noAddress } from '../made-up-people'
 import { codeFor, signedInMember, signedInWithoutDetails, visitor } from './people'
 
 /** Longer than supabase/config.jsonc makes people wait between two emails. */
@@ -127,7 +127,7 @@ describe('the details', () => {
       phone: ' +45 12 34 56 78 ',
       is_adult: true,
     })
-    const after = await person.from('my_profile').select()
+    const after = await person.from('my_profile').select('name, phone')
 
     expect(before.data).toEqual([])
     expect(error).toBeNull()
@@ -166,6 +166,29 @@ describe('the details', () => {
     expect(profile.data).toEqual([])
   })
 
+  test.each([
+    ['with an address', address],
+    ['without an address', noAddress],
+  ])('can be given %s', async (_, given) => {
+    const person = await signedInWithoutDetails()
+
+    const { error } = await person.rpc('complete_sign_up', { ...details, ...given })
+    const profile = await person.from('my_profile').select()
+
+    expect(error).toBeNull()
+    expect(profile.data).toEqual([{ name: details.name, phone: details.phone, ...given }])
+  })
+
+  test('are refused with half an address, and the sign-up is not completed', async () => {
+    const person = await signedInWithoutDetails()
+
+    const { error } = await person.rpc('complete_sign_up', { ...details, ...address, town: null })
+    const profile = await person.from('my_profile').select()
+
+    expect(error?.message).toBe('address_invalid')
+    expect(profile.data).toEqual([])
+  })
+
   test('can be given only once', async () => {
     const member = await signedInMember()
 
@@ -185,9 +208,11 @@ describe('who can read a profile', () => {
       await visitor().from('my_profile').select(),
       await visitor().from('members').select(),
       await visitor().rpc('complete_sign_up', details),
+      await visitor().rpc('complete_sign_up', { ...details, ...address }),
     ]
 
     expect(refused.map(({ data, error }) => [data, error?.code])).toEqual([
+      [null, '42501'],
       [null, '42501'],
       [null, '42501'],
       [null, '42501'],

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { createHash } from 'node:crypto'
 import { madeUpEmail } from '../emails'
 import { expectAccessible } from './accessibility'
-import { codeFor, leakedPasswords, signIn, signInNewMember } from './people'
+import { addressSearch, codeFor, leakedPasswords, signIn, signInNewMember } from './people'
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 const press = (page: Page, name: string) => page.getByRole('button', { name }).click()
@@ -184,7 +184,27 @@ test('losing the connection while giving details is explained', async ({ page })
   await expect(page.getByRole('alert')).toContainText('Vi kan ikke få forbindelse')
 })
 
-test('all details are required, and what was typed is kept', async ({ page }) => {
+test('someone signing up can add their address', async ({ page }) => {
+  await leakedPasswords(page)
+  await addressSearch(page)
+  await confirmEmail(page)
+  await choosePassword(page)
+  await page.getByLabel('Navn').fill('Asta Prøvesen')
+  await page.getByLabel('Telefon').fill('12 34 56 78')
+  await page.getByLabel('Jeg er 18 år eller ældre').check()
+
+  await page.getByLabel('Adresse (valgfri)').fill('Bergmannsvej 4')
+  await press(page, 'Opret profil')
+  await expect(page.getByRole('alert')).toHaveText('Vælg en adresse på listen, eller lad feltet stå tomt.')
+  await page.getByRole('option', { name: 'Bergmannsvej 4B, Thurø, 5700 Svendborg' }).click()
+  await press(page, 'Opret profil')
+
+  await expect(heading(page, 'Find ture')).toBeVisible()
+  await page.getByRole('link', { name: 'Min profil' }).click()
+  await expect(page.getByText('Bergmannsvej 4B, Thurø, 5700 Svendborg')).toBeVisible()
+})
+
+test('all details except the address are required, and what was typed is kept', async ({ page }) => {
   await leakedPasswords(page)
   await confirmEmail(page)
   await choosePassword(page)

@@ -466,15 +466,16 @@ form {
   font-weight: 600;
 }
 
-.password {
+/* A field with a small button inside it. */
+.with-button {
   position: relative;
 }
 
-.password input:not([type='checkbox']) {
+.with-button input:not([type='checkbox']) {
   padding-right: 72px;
 }
 
-.password button {
+.with-button button {
   position: absolute;
   top: 4px;
   right: 4px;
@@ -489,9 +490,57 @@ form {
   cursor: pointer;
 }
 
-.password button[aria-pressed='true'] {
+.with-button button[aria-pressed='true'] {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.suggestions {
+  margin: 0;
+  padding: 4px 0;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--surface);
+  list-style: none;
+}
+
+.suggestions li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.suggestions li:active,
+.suggestions li[aria-selected='true'] {
+  background: var(--ground);
+}
+
+/* A line as well as a colour, like the tabs. */
+.suggestions li[aria-selected='true'] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.suggestions svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.search-status {
+  font-size: 0.9375rem;
+}
+
+/* Always there, so that a screen reader reads a new message. Takes no space while it is empty. */
+.search-status:empty {
+  margin-top: -6px;
+}
+
+.empty {
+  color: var(--muted);
 }
 
 .field .checkbox {

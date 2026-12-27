@@ -42,3 +42,42 @@ export async function leakedPasswords(page: Page, leaked: string[] = []) {
   })
   return sent
 }
+
+const house = (street: string, number: string, town: string) => ({
+  type: 'husnummer',
+  titel: `${street} ${number}, ${town}`,
+  vejnavn: street,
+  husnummer: number,
+})
+const street = (name: string, postcode: string, town: string) => ({
+  type: 'navngivenvejpostnummer',
+  titel: `${name} ${postcode} ${town}`,
+  vejnavn: name,
+  postnr: postcode,
+  postdistrikt: town,
+})
+
+/** What the real search answered on 27 December 2026, shortened. */
+const answers: Record<string, object[]> = {
+  Mølle: [{ type: 'vejnavn', titel: 'Møllergade', vejNavn: 'Møllergade' }],
+  Møllergade: [street('Møllergade', '5960', 'Marstal'), street('Møllergade', '5700', 'Svendborg')],
+  'Møllergade 12, 5700 Svendborg': [house('Møllergade', '12', '5700 Svendborg')],
+  'Bergmannsvej 4': [
+    house('Bergmannsvej', '4A', 'Thurø, 5700 Svendborg'),
+    house('Bergmannsvej', '4B', 'Thurø, 5700 Svendborg'),
+  ],
+}
+
+/** Stands in for the address search. Returns every search the app made. */
+export async function addressSearch(page: Page) {
+  const searches: URLSearchParams[] = []
+  await page.route('https://adressevaelger.dk/**', async (route) => {
+    const search = new URL(route.request().url()).searchParams
+    searches.push(search)
+    await route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: { status: 'ok', beskrivelse: '', fund: answers[search.get('tekst')!.trim()] ?? [] },
+    })
+  })
+  return searches
+}

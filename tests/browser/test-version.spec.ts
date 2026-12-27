@@ -87,6 +87,29 @@ test('the whole sign-up can be tried with a made-up email, and started over', as
   expect(second).not.toBe(first)
 })
 
+test('starting over does not interrupt someone who is already on their way, even when signing out is slow', async ({
+  page,
+}) => {
+  await signInNewMember(page)
+  let finishSigningOut = () => {}
+  await page.route('**/auth/v1/logout*', async (route) => {
+    await new Promise<void>((resolve) => (finishSigningOut = resolve))
+    await route.continue()
+  })
+  const signingOut = page.waitForRequest('**/auth/v1/logout*')
+  await page.getByRole('button', { name: 'Start forfra' }).click()
+  await page.getByRole('link', { name: 'Opret profil' }).click()
+  await signingOut
+
+  const signedOut = page.waitForResponse('**/auth/v1/logout*')
+  finishSigningOut()
+  await signedOut
+  await page.getByRole('button', { name: 'Send kode' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Skriv koden' })).toBeVisible()
+  await expect(page).toHaveURL(/kode$/)
+})
+
 test('an email that has been tried before is explained', async ({ page }) => {
   await emailsNeedNoCode(page)
   await page.goto('/')

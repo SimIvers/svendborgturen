@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { problemsWithDetails, refusedDetails } from './details'
+import { AddressField } from './AddressField'
+import { addressText, type Address } from './addresses'
+import { pickedAddress, problemsWithDetails, refusedDetails, savedAddress } from './details'
 import { BackButton, Field, Form, PasswordField, ProblemText } from './Form'
 import { ForwardIcon } from './icons'
 import { problemWithPassword } from './passwords'
@@ -14,6 +16,7 @@ interface Profile {
   name: string
   phone: string
   email: string
+  address?: Address
 }
 
 function useProfile() {
@@ -23,11 +26,14 @@ function useProfile() {
   const load = useCallback(async () => {
     setProblem(undefined)
     const [{ data, error, status }, { data: account }] = await Promise.all([
-      supabase.from('my_profile').select('name, phone').retry(false).single(),
+      supabase.from('my_profile').select('name, phone, street, house_number, town').retry(false).single(),
       supabase.auth.getSession(),
     ])
     if (error) setProblem(problemFrom({ ...error, status }))
-    else setProfile({ ...data, email: account.session?.user.email ?? '' })
+    else {
+      const { name, phone } = data
+      setProfile({ name, phone, email: account.session?.user.email ?? '', address: savedAddress(data) })
+    }
   }, [])
 
   useEffect(() => {
@@ -70,6 +76,9 @@ export function MyProfile() {
             <Detail label={text.name}>{profile.name}</Detail>
             <Detail label={text.phone}>{profile.phone}</Detail>
             <Detail label={text.email}>{profile.email}</Detail>
+            <Detail label={text.address.label}>
+              {profile.address ? addressText(profile.address) : <span className="empty">{text.address.empty}</span>}
+            </Detail>
           </dl>
         )}
       </section>
@@ -124,13 +133,14 @@ export function EditProfile() {
         const problems = problemsWithDetails(values)
         if (Object.keys(problems).length) return problems
         const { name, phone } = values
-        const { error, status } = await supabase.rpc('update_my_profile', { name, phone })
+        const { error, status } = await supabase.rpc('update_my_profile', { name, phone, ...pickedAddress(values) })
         if (error) return refusedDetails({ ...error, status })
         navigate(page, { state: { saved: text.editProfile.saved } })
       }}
     >
       <Field name="name" label={text.name} defaultValue={profile.name} autoComplete="name" />
       <Field name="phone" label={text.phone} defaultValue={profile.phone} type="tel" autoComplete="tel" />
+      <AddressField label={text.address.optional} help={text.address.help} defaultValue={profile.address} />
       <dl className="fixed-detail">
         <Detail label={text.email}>
           {profile.email}

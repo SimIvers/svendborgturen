@@ -5,6 +5,11 @@ import { madeUpEmail } from './emails'
 
 export const details = { name: 'Asta Prøvesen', phone: '12 34 56 78', is_adult: true }
 
+/** A real street in Svendborg, so that it looks right. Nobody in the tests lives there. */
+export const address = { street: 'Møllergade', house_number: '12', town: '5700 Svendborg' }
+
+export const noAddress = { street: null, house_number: null, town: null }
+
 type Options = Pick<SupabaseClientOptions<'public'>, 'global'>
 
 export function connect({ url }: Connection, key: string, options: Options = {}) {
