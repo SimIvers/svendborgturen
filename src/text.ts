@@ -105,6 +105,8 @@ export const text = {
     whoSees: 'Chaufføren kan se dit navn og telefonnummer. De andre passagerer kan kun se dit navn.',
     contactDriver:
       'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket.',
+    /** The driver changed it while the member was deciding. The new time and place are shown above. */
+    changed: 'Chaufføren har lige ændret turen. Tjek tid og sted, før du booker.',
     submit: 'Book plads',
     submitAndContact: 'Book, jeg kontakter chaufføren',
     cancel: 'Fortryd',
@@ -453,7 +455,7 @@ export const text = {
         ],
         after: [
           'Loven kræver en grund til at bruge dine oplysninger. Vi bruger de fleste, fordi vi ellers ikke kan levere det, du har tilmeldt dig (databeskyttelsesforordningens artikel 6, stk. 1, litra b). Sikkerhed, fejlrapporter, sikkerhedskopier, statistik, svar på henvendelser og beskyttelse mod misbrug bygger på vores interesse i en tryg app, der virker (litra f). Notifikationer på telefonen kræver, at du siger ja (litra a).',
-          'På din telefon gemmer appen, at du er logget ind, hvilke nyheder om dine ture du har set, og om du har lukket påmindelsen om notifikationer. Den bruger ikke cookies til reklamer eller statistik.',
+          'På din telefon gemmer appen, at du er logget ind, hvilke nyheder om dine ture du har set, om du har lukket påmindelsen om notifikationer, og en side, der vises uden internet. Den bruger ikke cookies til reklamer eller statistik.',
         ],
       },
       {

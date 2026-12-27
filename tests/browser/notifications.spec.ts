@@ -129,6 +129,8 @@ test.describe('on an iPhone', () => {
 
   test.describe('from the home screen', () => {
     const reminder = (page: Page) => page.getByRole('region', { name: 'Husk notifikationer' })
+    /** Not 1, because the browser may place it a fraction of a pixel off, depending on how long the list of trips is. */
+    const whole = { ratio: 0.99 }
     const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name })
 
     /** The app on the home screen starts without permission, whatever the member chose in the browser. */
@@ -150,17 +152,17 @@ test.describe('on an iPhone', () => {
       await openFromHomeScreen(page, 'granted')
 
       await expect(reminder(page)).toContainText('Du får ikke besked om ture.')
-      await expect(reminder(page)).toBeInViewport({ ratio: 1 })
+      await expect(reminder(page)).toBeInViewport(whole)
       await expectAccessible(page)
       await card(page, name).last().scrollIntoViewIfNeeded()
-      await expect(reminder(page)).toBeInViewport({ ratio: 1 })
+      await expect(reminder(page)).toBeInViewport(whole)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 
       // Also with large text, it leaves most of the screen to the trips.
       await page.evaluate(() => (document.documentElement.style.fontSize = '150%'))
       const { height } = (await reminder(page).boundingBox())!
       expect(height).toBeLessThan(568 / 4)
-      await expect(page.getByRole('navigation')).toBeInViewport({ ratio: 1 })
+      await expect(page.getByRole('navigation')).toBeInViewport(whole)
       await page.evaluate(() => (document.documentElement.style.fontSize = ''))
 
       // It isn't in the way.
@@ -168,7 +170,7 @@ test.describe('on an iPhone', () => {
       await page.getByRole('dialog').getByRole('button', { name: 'Fortryd' }).click()
 
       await tab(page, 'Mine ture').click()
-      await expect(reminder(page)).toBeInViewport({ ratio: 1 })
+      await expect(reminder(page)).toBeInViewport(whole)
       // The profile has the whole explanation and the same button.
       await tab(page, 'Min profil').click()
       await expect(page.getByText('Ikke slået til på denne telefon')).toBeVisible()

@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto'
 import type { Plugin } from 'vite'
+import { offlineStyle } from '../src/offlinePage.ts'
 
 /**
  * Tells the browser what the app may do, so that a mistake in the code or in a component does less harm.
@@ -22,7 +24,8 @@ export function securityHeaders(env: Record<string, string>): Plugin {
         'default-src': "'none'",
         // Only the app's own files. Never add 'unsafe-inline' to script-src: it would let in code from others.
         'script-src': "'self'",
-        'style-src': "'self'",
+        // And the style inside the page for phones without internet, known by its fingerprint.
+        'style-src': `'self' 'sha256-${createHash('sha256').update(offlineStyle).digest('base64')}'`,
         // Small pictures, such as the logo, are put inside the code as data.
         'img-src': "'self' data:",
         'font-src': "'self'",
