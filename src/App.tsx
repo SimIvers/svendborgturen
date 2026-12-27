@@ -13,6 +13,7 @@ import { SignIn } from './SignIn'
 import { CodeStep, EmailStep, FinishSignUp } from './SignUp'
 import { isTestVersion, TestVersionMark } from './testVersion'
 import { text } from './text'
+import { TripNewsProvider, useNews } from './TripNews'
 import { TurnOnNotifications } from './TurnOnNotifications'
 import { useAccount } from './useAccount'
 import { useNotificationTaps } from './useNotificationTaps'
@@ -69,7 +70,13 @@ const tabs = [
 function MemberScreens() {
   return (
     <Routes>
-      <Route element={<Tabs />}>
+      <Route
+        element={
+          <TripNewsProvider>
+            <Tabs />
+          </TripNewsProvider>
+        }
+      >
         {tabs.map(({ path, screen }) => (
           <Route key={path} path={path} element={screen} />
         ))}
@@ -86,6 +93,7 @@ function MemberScreens() {
 
 /** A tab's screen with the tabs below it. Forms have a back arrow instead. */
 function Tabs() {
+  const { unseen } = useNews()
   return (
     <>
       <Outlet />
@@ -94,6 +102,14 @@ function Tabs() {
           <NavLink key={path} to={path} className="tab">
             <Icon />
             {label}
+            {path === '/mine-ture' && unseen.length > 0 && (
+              <>
+                <span className="tab-mark" aria-hidden="true">
+                  {unseen.length}
+                </span>
+                <span className="visually-hidden"> {text.news.count(unseen.length)}</span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

@@ -63,7 +63,7 @@ describe('cancelling a trip', () => {
     const [{ id }] = (await drives(driver.person)).data!
     await book(first.person, id)
     await book(second.person, id)
-    const contact = ({ name, phone }: typeof driver) => ({ name, phone })
+    const contact = ({ name, phone }: typeof driver) => ({ name, phone, gets_notifications: false })
 
     await cancel(driver.person, id)
 

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { LoadProblem, ProblemText } from './Form'
 import { AddToScreenIcon, BellIcon, CheckIcon, MenuIcon, ShareIcon, TripsIcon } from './icons'
 import { brand, isInstalled, type Brand } from './phone'
@@ -21,6 +21,12 @@ export function NotificationSettings({ notifications }: { notifications: Notific
             <p className="phone-state-name">{text.notifications.states[phone].name}</p>
             <p>{text.notifications.states[phone].help}</p>
           </div>
+        </div>
+      )}
+      {phone && phone !== 'on' && (
+        <div>
+          <p className="phone-state-name">{text.notifications.risk.name}</p>
+          <p>{text.notifications.risk.explanation}</p>
         </div>
       )}
       {problem && <ProblemText problem={problem} />}
@@ -52,6 +58,23 @@ export function NotificationSettings({ notifications }: { notifications: Notific
         />
       </label>
     </>
+  )
+}
+
+/** Tells members with trips what they risk without notifications on this phone. */
+export function NotificationRisk({ notifications: { phone } }: { notifications: Notifications }) {
+  if (!phone || phone === 'on') return
+  return (
+    <div className="phone-state">
+      <BellIcon />
+      <div>
+        <p className="phone-state-name">{text.notifications.risk.name}</p>
+        <p>{text.notifications.risk.explanation}</p>
+        <Link to="/notifikationer" state={{ from: '/mine-ture' }} className="text-button">
+          {text.notifications.turnOn}
+        </Link>
+      </div>
+    </div>
   )
 }
 

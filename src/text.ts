@@ -85,7 +85,7 @@ export const text = {
   },
   bookTrip: {
     title: 'Book en plads?',
-    tellsDriver: 'Når du booker, sender vi en notifikation til chaufføren.',
+    tellsDriver: 'Chaufføren får besked med det samme, hvis notifikationer er slået til.',
     whoSees: 'Chaufføren kan se dit navn og telefonnummer. De andre passagerer kan kun se dit navn.',
     contactDriver:
       'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket.',
@@ -123,7 +123,20 @@ export const text = {
     mark: 'Aflyst',
     yourMessage: 'Din besked',
     driversMessage: 'Besked fra chaufføren',
-    tellPassengers: 'Passagerer med notifikationer får besked. Ring eller skriv, hvis du vil være sikker.',
+    passengersTold: 'Dine passagerer får besked.',
+    tellPassengers: 'Ring eller skriv selv til dem, der ikke får notifikationer.',
+  },
+  /** People who only hear about a change if someone calls or texts them. */
+  withoutNotifications: {
+    mark: 'Får ikke notifikationer',
+    title: 'Ring eller skriv selv',
+    explanation: (names: string[]) =>
+      names.length === 1 ? `${names[0]} får ikke notifikationer.` : 'De her får ikke notifikationer.',
+  },
+  /** What has happened on the member's own trips since they last looked. */
+  news: {
+    title: 'Nyt om dine ture',
+    count: (count: number) => (count === 1 ? '1 nyhed' : `${count} nyheder`),
   },
   messageHelp: 'Højst 200 tegn.',
   offerTrip: {
@@ -170,6 +183,12 @@ export const text = {
     guide: 'Guide til iPhone og Android',
     turnOn: 'Slå notifikationer til',
     later: 'Ikke nu',
+    /** For members without notifications on this phone. */
+    risk: {
+      name: 'Du kan overse en aflysning',
+      explanation:
+        'Denne telefon får ikke besked, når en af dine ture bliver ændret eller aflyst. Du skal selv tjekke Mine ture, før du tager af sted.',
+    },
     alerts: 'Besked om nye ture',
     alertsHelp: 'Når andre slår en tur op. Gælder ikke besked om dine egne ture.',
     /** Whether notifications work on this phone. */
@@ -236,8 +255,7 @@ export const text = {
     seatsHelp: (booked: number) => (booked ? `Uden dig selv. ${booked} er booket.` : 'Uden dig selv'),
     submit: 'Gem ændringer',
     saved: 'Din tur er ændret.',
-    savedTellPassengers:
-      'Din tur er ændret. Passagerer med notifikationer får besked. Ring eller skriv, hvis du vil være sikker.',
+    savedTellPassengers: 'Din tur er ændret. Passagerer med notifikationer får besked.',
   },
   save: 'Gem',
   showPassword: 'Vis',

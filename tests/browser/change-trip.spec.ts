@@ -95,7 +95,7 @@ test('with passengers the day is locked, and the driver is told who hears about 
 
   await expect(heading(page, 'Mine ture')).toBeVisible()
   await expect(page.getByRole('status')).toHaveText(
-    'Din tur er ændret. Passagerer med notifikationer får besked. Ring eller skriv, hvis du vil være sikker.',
+    'Din tur er ændret. Passagerer med notifikationer får besked.',
   )
   await expect(mine(page)).toContainText('07.45')
   await expect(mine(page)).toContainText('Ingen ledige pladser')

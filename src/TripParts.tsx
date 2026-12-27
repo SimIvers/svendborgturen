@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { addressText, mapLink, type Address } from './addresses'
 import { PhoneIcon, PlaceIcon, PlusIcon, SeatIcon, SmsIcon } from './icons'
@@ -72,8 +72,15 @@ export function Driver({ name }: { name: string }) {
   )
 }
 
+interface ContactProps {
+  person: Person
+  role?: string
+  /** Leave out that they get no notifications, where that has just been said. */
+  hideMark?: boolean
+}
+
 /** Someone on the same trip, with buttons to call and text them. */
-export function Contact({ person, role }: { person: Person; role?: string }) {
+export function Contact({ person, role, hideMark }: ContactProps) {
   // Phones don't understand spaces in a link.
   const number = person.phone.replace(/[^0-9+]/g, '')
   return (
@@ -82,6 +89,7 @@ export function Contact({ person, role }: { person: Person; role?: string }) {
         {role && <p className="role">{role}</p>}
         <p className="name">{person.name}</p>
         <p>{person.phone}</p>
+        {!person.gets_notifications && !hideMark && <p>{text.withoutNotifications.mark}</p>}
       </div>
       <a href={`tel:${number}`} className="icon-button outlined" aria-label={text.trip.call(person.name)}>
         <PhoneIcon />
@@ -104,6 +112,22 @@ export function CallAsWell({ people, children }: { people: Person[]; children: s
         <Contact key={index} person={person} />
       ))}
     </>
+  )
+}
+
+/** After a change: the people who won't hear about it unless the member calls or texts them. */
+export function TellYourself({ people }: { people: Person[] }) {
+  const id = useId()
+  const unreached = people.filter((person) => !person.gets_notifications)
+  if (!unreached.length) return
+  return (
+    <section className="note urgent tell-yourself" aria-labelledby={id}>
+      <h2 id={id}>{text.withoutNotifications.title}</h2>
+      <p>{text.withoutNotifications.explanation(unreached.map(({ name }) => name))}</p>
+      {unreached.map((person, index) => (
+        <Contact key={index} person={person} hideMark />
+      ))}
+    </section>
   )
 }
 
