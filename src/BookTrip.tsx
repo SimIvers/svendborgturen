@@ -17,21 +17,50 @@ interface BookTripProps {
 }
 
 /** Asks the member to confirm before a seat is booked. Show it only while it is open. */
-export function BookTrip({ trip, onRefused, onClose }: BookTripProps) {
+export function BookTrip({ trip: chosen, onRefused, onClose }: BookTripProps) {
   const navigate = useNavigate()
+  // What the member is looking at. It changes only when they are told so.
+  const [trip, setTrip] = useState(chosen)
+  const [isChanged, setIsChanged] = useState(false)
   const [problem, setProblem] = useState<Problem>()
   const [busy, setBusy] = useState(false)
   // The database decides. It may say that it is time even if the phone's clock doesn't.
   const [databaseSaysSoon, setDatabaseSaysSoon] = useState(false)
   const mustContactDriver = databaseSaysSoon || isSoon(trip.departs_at)
 
+  /** The driver has just changed the trip. The member must see the new time and place before they book. */
+  async function showChanges() {
+    const { data, error, status } = await supabase
+      .from('upcoming_trips')
+      .select()
+      .eq('id', trip.id)
+      .retry(false)
+      .abortSignal(AbortSignal.timeout(longestWait))
+      .maybeSingle()
+    if (error) return setProblem(problemFrom({ ...error, status }))
+    onRefused()
+    if (!data) return setProblem('trip_not_found')
+    setProblem(undefined)
+    setTrip(data)
+    setIsChanged(true)
+    setDatabaseSaysSoon(false)
+  }
+
   async function book() {
     if (busy) return
     setBusy(true)
     const { error, status } = await supabase
-      .rpc('book_seat', { trip_id: trip.id, will_contact_driver: mustContactDriver })
+      .rpc('book_seat', {
+        trip_id: trip.id,
+        will_contact_driver: mustContactDriver,
+        seen_departs_at: trip.departs_at,
+        seen_street: trip.street,
+        seen_town: trip.town,
+      })
       .abortSignal(AbortSignal.timeout(longestWait))
+    if (error?.message === 'trip_changed') await showChanges()
     setBusy(false)
+    if (error?.message === 'trip_changed') return
     // If the answer to the first try got lost, this is how we learn that it worked.
     const firstTryWorked = error?.message === 'already_booked' && isUnanswered(problem)
     if (!error || firstTryWorked) {
@@ -54,6 +83,11 @@ export function BookTrip({ trip, onRefused, onClose }: BookTripProps) {
           <TripHeading trip={trip} />
           <Stops trip={trip} place={`${trip.street}, ${trip.town}`} />
           <Driver name={trip.driver_name} />
+          {isChanged && !problem && (
+            <p role="alert" className="note urgent">
+              {text.bookTrip.changed}
+            </p>
+          )}
           {!mustContactDriver && <p className="help">{text.bookTrip.tellsDriver}</p>}
           <p className="help">{text.bookTrip.whoSees}</p>
           {mustContactDriver && !problem && (

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { madeUpName } from '../made-up-people'
 import { expectAccessible } from './accessibility'
-import { bookTrip, postTrips, setClock, signIn, signInNewMember } from './people'
+import { bookTrip, moveTrip, postTrips, setClock, signIn, signInNewMember } from './people'
 
 const now = '2026-03-02T06:00:00+01:00'
 
@@ -102,6 +102,57 @@ test('a member who is a moment too late for the last seat is told so', async ({ 
   await sheet(page).getByRole('button', { name: 'Luk' }).click()
   await expect(sheet(page)).toHaveCount(0)
   await expect(card(page, driver).getByText('Fuldt', { exact: true })).toBeVisible()
+})
+
+test('a member sees the new time before booking a trip that the driver has just changed', async ({ page }) => {
+  const driver = madeUpName()
+  const login = await postTrips(driver, now, [{ day: '2026-03-03', departure: '07:30' }])
+  await signInNewMember(page)
+  await askToBook(page, driver)
+  await moveTrip(login, now, '07:45')
+
+  await confirm(page)
+
+  await expect(sheet(page).getByRole('alert')).toHaveText(
+    'Chaufføren har lige ændret turen. Tjek tid og sted, før du booker.',
+  )
+  await expect(sheet(page).getByRole('listitem')).toHaveText(['07.45Møllergade, 5700 Svendborg', 'ca. 08.25Nyborg Station'])
+  await expectAccessible(page)
+
+  await confirm(page)
+  await expect(page.getByRole('status')).toHaveText('Du har fået en plads.')
+  await expect(card(page, driver)).toContainText('07.45')
+})
+
+test('a trip that is changed to leave soon also asks for the promise to contact the driver', async ({ page }) => {
+  const driver = madeUpName()
+  const login = await postTrips(driver, now, [{ day: '2026-03-02', departure: '07:30' }])
+  await signInNewMember(page)
+  await askToBook(page, driver)
+  await moveTrip(login, now, '06:20')
+
+  await confirm(page)
+
+  await expect(sheet(page).getByRole('alert')).toHaveCount(2)
+  await sheet(page).getByRole('button', { name: 'Book, jeg kontakter chaufføren' }).click()
+  await expect(page.getByRole('status')).toHaveText('Du har fået en plads. Ring eller skriv til chaufføren nu.')
+})
+
+test('without a connection to fetch a changed trip, the member can try again', async ({ page }) => {
+  const driver = madeUpName()
+  const login = await postTrips(driver, now, [{ day: '2026-03-03', departure: '07:30' }])
+  await signInNewMember(page)
+  await askToBook(page, driver)
+  await moveTrip(login, now, '07:45')
+  await page.route('**/rest/v1/upcoming_trips*', (route) => route.abort())
+
+  await confirm(page)
+  await expect(sheet(page).getByRole('alert')).toContainText('Vi kan ikke få forbindelse')
+
+  await page.unroute('**/rest/v1/upcoming_trips*')
+  await confirm(page)
+  await expect(sheet(page).getByRole('alert')).toContainText('Chaufføren har lige ændret turen')
+  await expect(sheet(page)).toContainText('07.45')
 })
 
 test('within 30 minutes of departure, the member promises to contact the driver', async ({ page }) => {
