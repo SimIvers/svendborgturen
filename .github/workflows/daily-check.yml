@@ -39,8 +39,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run test:deployed -- --grep-invert @after-release
         env:
-          # Change this to https://svendborgturen.dk once that address opens the app.
-          APP_ADDRESS: https://svendborgturen.simon-sport.workers.dev
+          APP_ADDRESS: https://svendborgturen.dk
       - name: Warn the owner
         if: failure()
         run: node scripts/warn-daily-check.ts
