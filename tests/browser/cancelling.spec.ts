@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { madeUpName } from '../made-up-people'
 import { expectAccessible } from './accessibility'
-import { bookTrip, cancelTrip, postTrips, setClock, signIn } from './people'
+import { bookTrip, cancelTrip, nextMorning, postTrips, setClock, signIn } from './people'
 
 const now = '2026-03-02T06:00:00+01:00'
 const tomorrow = { day: '2026-03-03', departure: '07:30' }
@@ -44,7 +44,7 @@ test.beforeEach(({ page }) => setClock(page, now))
 
 test('a driver cancels a trip with a message, and can still reach the passengers', async ({ page }) => {
   const passenger = madeUpName()
-  const driver = await openAsDriver(page, [passenger], [tomorrow, { day: '2026-03-04', departure: '07:30' }])
+  const driver = await openAsDriver(page, [passenger], [nextMorning, { day: '2026-03-04', departure: '07:30' }])
 
   await askToCancel(page)
   await expect(sheet(page)).toContainText('Tirsdag 3. marts (i morgen)')

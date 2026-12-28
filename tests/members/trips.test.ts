@@ -134,8 +134,10 @@ describe('two trips by the same driver', () => {
     const driver = await signedInMember()
     await post(driver)
 
-    const before = await post(driver, { departure: '06:50' })
-    const after = await post(driver, { departure: '08:10' })
+    // The day after, a trip the other way comes first.
+    const after = await post(driver, { departure: '08:10', direction: 'from_nyborg' })
+    await post(driver, { day: '2027-01-05' })
+    const before = await post(driver, { day: '2027-01-05', departure: '06:50', direction: 'from_nyborg' })
 
     expect([before.error, after.error]).toEqual([null, null])
   })

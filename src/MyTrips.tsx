@@ -11,7 +11,7 @@ import { dayName, dayOf, hasDeparted, timeOf } from './time'
 import { NotificationRisk } from './NotificationParts'
 import { useTabContext } from './NotificationReminder'
 import { NewsList, useNews, useNewsToRead } from './TripNews'
-import { Contact, LoadingTrips, MapLink, NoTrips, Seats, Stops, TellYourself, TripHeading, TripsTitle } from './TripParts'
+import { Contact, LoadingTrips, MapLink, NoTrips, ReportLink, Seats, Stops, TellYourself, TripHeading, TripsTitle } from './TripParts'
 import { driverOf, useTrips, type CancelledTrip, type Person, type Trip, type TripIDrive, type TripIJoined } from './trips'
 
 export function MyTrips() {
@@ -191,6 +191,7 @@ function DrivingCard({ trip, onCancel }: { trip: TripIDrive; onCancel: () => voi
           ))}
         </ul>
       )}
+      {trip.passengers.some(({ phone }) => !phone) && <p className="help">{text.trip.phonesLater}</p>}
       {isPlanned && (
         <button
           type="button"
@@ -201,12 +202,14 @@ function DrivingCard({ trip, onCancel }: { trip: TripIDrive; onCancel: () => voi
           {text.cancelTrip.open}
         </button>
       )}
+      {trip.passengers.length > 0 && <ReportLink trip={trip} />}
     </article>
   )
 }
 
 function CancelledCard({ trip }: { trip: CancelledTrip }) {
   const { is_mine, message, contacts, other_passengers } = trip
+  const isTooEarly = contacts.some(({ phone }) => !phone)
   return (
     <article className="trip cancelled">
       <div className="trip-top">
@@ -225,7 +228,9 @@ function CancelledCard({ trip }: { trip: CancelledTrip }) {
           <p>
             {contacts.every((person) => person.gets_notifications)
               ? text.cancelledTrip.passengersTold
-              : text.cancelledTrip.tellPassengers}
+              : isTooEarly
+                ? text.cancelledTrip.passengersToldLater
+                : text.cancelledTrip.tellPassengers}
           </p>
           <ul className="passengers" aria-label={text.trip.passengers}>
             {contacts.map((person, index) => (
@@ -237,7 +242,9 @@ function CancelledCard({ trip }: { trip: CancelledTrip }) {
         </>
       )}
       {!is_mine && contacts.map((person, index) => <Contact key={index} person={person} role={text.trip.driver} />)}
+      {isTooEarly && <p className="help">{is_mine ? text.trip.phonesLater : text.trip.detailsLater}</p>}
       {other_passengers.length > 0 && <p className="others">{text.myTrips.others(other_passengers)}</p>}
+      {contacts.length > 0 && <ReportLink trip={trip} driver={is_mine ? undefined : contacts[0]!.name} />}
     </article>
   )
 }
@@ -252,11 +259,13 @@ function JoinedCard({ trip, onLeave }: { trip: TripIJoined; onLeave: () => void 
         <p className="others">{text.myTrips.others(trip.other_passengers)}</p>
         <MapLink address={trip} />
       </div>
+      {!trip.driver_phone && <p className="help">{text.trip.detailsLater}</p>}
       {!hasDeparted(trip.departs_at) && (
         <button type="button" className="button secondary" onClick={onLeave}>
           {text.leaveTrip.open}
         </button>
       )}
+      <ReportLink trip={trip} driver={trip.driver_name} />
     </article>
   )
 }

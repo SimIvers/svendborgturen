@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { madeUpName } from '../made-up-people'
 import { expectAccessible } from './accessibility'
-import { addressSearch, bookTrip, postTrips, setClock, signIn } from './people'
+import { addressSearch, bookTrip, nextMorning, postTrips, setClock, signIn } from './people'
 
 // A Monday.
 const now = '2026-03-02T06:00:00+01:00'
@@ -77,7 +77,7 @@ test('a driver changes the day, time, address and seats of a trip nobody has boo
 
 test('with passengers the day is locked, and the driver is told who hears about a new time', async ({ page }) => {
   const passenger = madeUpName()
-  await openMyTrips(page, [passenger, madeUpName()])
+  await openMyTrips(page, [passenger, madeUpName()], nextMorning)
   await openChange(page)
 
   await expect(page.getByText('Tirsdag 3. marts (i morgen)')).toBeVisible()
@@ -97,7 +97,7 @@ test('with passengers the day is locked, and the driver is told who hears about 
   await expect(page.getByRole('status')).toHaveText(
     'Din tur er ændret. Passagerer med notifikationer får besked.',
   )
-  await expect(mine(page)).toContainText('07.45')
+  await expect(mine(page)).toContainText('05.45')
   await expect(mine(page)).toContainText('Ingen ledige pladser')
   await expect(mine(page).getByRole('link', { name: `Ring til ${passenger}` })).toBeVisible()
 })

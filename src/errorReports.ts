@@ -17,6 +17,9 @@ const warnings = {
   notifications_failing: 'Notifications are not reaching members',
   emails_failing: 'Emails can not be sent',
   job_late: 'A regular job has not run on time',
+  // Something to look at rather than something broken. The date is sent along, never who it is.
+  many_cancellations: 'Someone has cancelled or left many trips',
+  many_drivers: 'Someone has booked with many drivers',
 }
 export type Warning = keyof typeof warnings
 
@@ -32,12 +35,15 @@ export function reportCrash(reporter: Reporter, error: unknown) {
   })
 }
 
-/** Tells the owner that something has stopped working. The job is the name of a regular job, from the database. */
-export function warn(reporter: Reporter, warning: Warning, job?: string) {
+/**
+ * Tells the owner that something needs a look. `about` is the name of a regular job or a date, from the database.
+ * Each has its own problem at Sentry.
+ */
+export function warn(reporter: Reporter, warning: Warning, about?: string) {
   return sendEvent(reporter, {
     // Sentry gathers reports with the same fingerprint in one problem, and emails about it once.
-    fingerprint: [warning, job ?? ''],
-    exception: { values: [{ type: warnings[warning], value: job ?? 'See docs/warnings.md' }] },
+    fingerprint: [warning, about ?? ''],
+    exception: { values: [{ type: warnings[warning], value: about ?? 'See docs/warnings.md' }] },
   })
 }
 

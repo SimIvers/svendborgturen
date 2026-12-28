@@ -4,7 +4,7 @@ import { addressText, mapLink, type Address } from './addresses'
 import { HouseIcon, PhoneIcon, PlaceIcon, PlusIcon, SeatIcon, SmsIcon, TrainIcon } from './icons'
 import { Logo } from './Logo'
 import { text } from './text'
-import { dayOf, dayTitle, timeOf } from './time'
+import { dayName, dayOf, dayTitle, timeOf } from './time'
 import type { Direction, Person, Trip } from './trips'
 
 /** The title of a tab with trips, and the way to offer one. */
@@ -101,7 +101,7 @@ interface ContactProps {
   hideMark?: boolean
 }
 
-/** Someone on the same trip, with buttons to call and text them. */
+/** Someone on the same trip, with buttons to call and text them once their number is shown. */
 export function Contact({ person, role, hideMark }: ContactProps) {
   // Phones don't understand spaces in a link.
   const number = person.phone.replace(/[^0-9+]/g, '')
@@ -110,16 +110,33 @@ export function Contact({ person, role, hideMark }: ContactProps) {
       <div>
         {role && <p className="role">{role}</p>}
         <p className="name">{person.name}</p>
-        <p>{person.phone}</p>
+        {person.phone && <p>{person.phone}</p>}
         {!person.gets_notifications && !hideMark && <p>{text.withoutNotifications.mark}</p>}
       </div>
-      <a href={`tel:${number}`} className="icon-button outlined" aria-label={text.trip.call(person.name)}>
-        <PhoneIcon />
-      </a>
-      <a href={`sms:${number}`} className="icon-button outlined" aria-label={text.trip.sms(person.name)}>
-        <SmsIcon />
-      </a>
+      {number && (
+        <>
+          <a href={`tel:${number}`} className="icon-button outlined" aria-label={text.trip.call(person.name)}>
+            <PhoneIcon />
+          </a>
+          <a href={`sms:${number}`} className="icon-button outlined" aria-label={text.trip.sms(person.name)}>
+            <SmsIcon />
+          </a>
+        </>
+      )}
     </div>
+  )
+}
+
+/** Opens an email to the owner about a trip, for a member who has seen someone misuse the app. */
+export function ReportLink({ trip, driver }: { trip: Trip; driver?: string }) {
+  const { link, subject, body, trip: describe } = text.report
+  const about = describe(text.direction[trip.direction], dayName(dayOf(trip.departs_at)), timeOf(trip.departs_at), driver)
+  // Not URLSearchParams: mail programs would show its plus signs instead of spaces.
+  const email = `subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body(about))}`
+  return (
+    <a href={`mailto:${text.contactEmail}?${email}`} className="report">
+      {link}
+    </a>
   )
 }
 
@@ -142,10 +159,21 @@ export function TellYourself({ people }: { people: Person[] }) {
   const id = useId()
   const unreached = people.filter((person) => !person.gets_notifications)
   if (!unreached.length) return
+  const names = unreached.map(({ name }) => name)
+  // They are on the same trip, so either all the numbers are shown or none.
+  if (!unreached[0]!.phone) {
+    const { title, explanation } = text.withoutNotifications.later
+    return (
+      <section className="note tell-yourself" aria-labelledby={id}>
+        <h2 id={id}>{title}</h2>
+        <p>{explanation(names)}</p>
+      </section>
+    )
+  }
   return (
     <section className="note urgent tell-yourself" aria-labelledby={id}>
       <h2 id={id}>{text.withoutNotifications.title}</h2>
-      <p>{text.withoutNotifications.explanation(unreached.map(({ name }) => name))}</p>
+      <p>{text.withoutNotifications.explanation(names)}</p>
       {unreached.map((person, index) => (
         <Contact key={index} person={person} hideMark />
       ))}

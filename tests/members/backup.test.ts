@@ -145,7 +145,8 @@ describe('after a restore', () => {
 
     const { data } = await driverAgain.from('trips_i_drive').select().single()
     expect(data).toMatchObject({ id: tripId, street: address.street, house_number: address.house_number })
-    expect(data!.passengers).toMatchObject([{ name: passenger.name, phone: details.phone }])
+    expect(data!.passengers).toMatchObject([{ name: passenger.name }])
+    expect((await passengerAgain.from('my_profile').select('phone').single()).data).toEqual({ phone: details.phone })
     expect((await passengerAgain.from('trips_i_joined').select().single()).data).toMatchObject({ id: tripId })
   })
 

@@ -5,7 +5,7 @@ import { isUnanswered, longestWait, problemFrom } from './problems'
 import { Sheet } from './Sheet'
 import { supabase } from './supabase'
 import { text, type Problem } from './text'
-import { isSoon } from './time'
+import { dayName, dayOf, isSoon, timeOf } from './time'
 import { Driver, Stops, TripHeading } from './TripParts'
 import type { UpcomingTrip } from './trips'
 
@@ -23,6 +23,8 @@ export function BookTrip({ trip: chosen, onRefused, onClose }: BookTripProps) {
   const [trip, setTrip] = useState(chosen)
   const [isChanged, setIsChanged] = useState(false)
   const [problem, setProblem] = useState<Problem>()
+  /** When a member who has booked with many drivers can book with a new one. */
+  const [canBookAgain, setCanBookAgain] = useState<string>()
   const [busy, setBusy] = useState(false)
   // The database decides. It may say that it is time even if the phone's clock doesn't.
   const [databaseSaysSoon, setDatabaseSaysSoon] = useState(false)
@@ -71,6 +73,7 @@ export function BookTrip({ trip: chosen, onRefused, onClose }: BookTripProps) {
       setProblem(undefined)
       return setDatabaseSaysSoon(true)
     }
+    if (error.message === 'too_many_drivers') setCanBookAgain(error.details)
     setProblem(problemFrom({ ...error, status }))
     onRefused()
   }
@@ -97,6 +100,7 @@ export function BookTrip({ trip: chosen, onRefused, onClose }: BookTripProps) {
           )}
           <div className="actions">
             {problem && <ProblemText problem={problem} />}
+            {canBookAgain && <p>{text.bookTrip.canBookAgain(dayName(dayOf(canBookAgain)), timeOf(canBookAgain))}</p>}
             {!problem || isUnanswered(problem) ? (
               <>
                 <button type="button" className="button" aria-disabled={busy} onClick={book}>

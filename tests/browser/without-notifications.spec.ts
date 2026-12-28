@@ -6,6 +6,7 @@ import {
   bookTrip,
   cancelTrip,
   moveTrip,
+  nextMorning,
   phoneThatAnswers,
   postTrips,
   setClock,
@@ -164,7 +165,7 @@ test.describe('who to call', () => {
   /** Opens My trips as the driver of a trip with one passenger who gets notifications and one who doesn't. */
   async function openAsDriver(page: Page) {
     const [driverName, reached, notReached] = [madeUpName(), madeUpName(), madeUpName()]
-    const driver = await postTrips(driverName, now, [tomorrow])
+    const driver = await postTrips(driverName, now, [nextMorning])
     await bookTrip(driverName, now, reached, { hasPhone: true })
     await bookTrip(driverName, now, notReached)
     await open(page, driver)
@@ -211,7 +212,7 @@ test.describe('who to call', () => {
 
   test('nobody is shown when every passenger gets notifications', async ({ page }) => {
     const driverName = madeUpName()
-    const driver = await postTrips(driverName, now, [tomorrow])
+    const driver = await postTrips(driverName, now, [nextMorning])
     await bookTrip(driverName, now, undefined, { hasPhone: true })
     await open(page, driver)
     await myTripsTab(page).click()
@@ -226,7 +227,7 @@ test.describe('who to call', () => {
 
   test('a passenger who books and then leaves sees the driver, until they go on', async ({ page }) => {
     const driver = madeUpName()
-    await postTrips(driver, now, [tomorrow])
+    await postTrips(driver, now, [nextMorning])
     await signInNewMember(page)
     await page.getByRole('article').filter({ hasText: driver }).getByRole('button', { name: 'Book plads' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Book plads' }).click()

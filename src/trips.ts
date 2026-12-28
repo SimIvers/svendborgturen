@@ -25,6 +25,7 @@ export interface UpcomingTrip extends Trip {
 /** Someone on the same trip, and how to reach them. */
 export interface Person {
   name: string
+  /** Empty until 24 hours before departure. */
   phone: string
   /** If not, someone must call or text them. */
   gets_notifications: boolean
@@ -37,6 +38,7 @@ export interface TripIDrive extends Trip {
 }
 
 export interface TripIJoined extends Trip {
+  /** Empty until 24 hours before departure, like the driver's phone number. */
   house_number: string
   driver_name: string
   driver_phone: string

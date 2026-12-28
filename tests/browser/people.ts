@@ -20,6 +20,9 @@ export async function setClock(page: Page, time: string) {
   )
 }
 
+/** Less than 24 hours after 6 o'clock on 2 March, so phone numbers and house numbers show. */
+export const nextMorning = { day: '2026-03-03', departure: '05:30' }
+
 interface Trip {
   day: string
   departure: string
@@ -65,11 +68,13 @@ export async function postTrips(name: string, time: string, trips: Trip[]) {
 
 interface Passenger {
   hasPhone?: boolean
+  /** Someone who is a member already, instead of a new one. */
+  login?: Awaited<ReturnType<typeof createMember>>
 }
 
-/** A new made-up member books the first trip by this driver, without using the app. Returns their login. */
-export async function bookTrip(driverName: string, time: string, name?: string, { hasPhone }: Passenger = {}) {
-  const { member, login } = await memberAt(time, name)
+/** A made-up member books the first trip by this driver, without using the app. Returns their login. */
+export async function bookTrip(driverName: string, time: string, name?: string, { hasPhone, login: known }: Passenger = {}) {
+  const { member, login } = known ? { member: await signedInAt(time, known), login: known } : await memberAt(time, name)
   if (hasPhone) {
     const connected = await member.rpc('connect_phone', makePhone().connection)
     if (connected.error) throw connected.error

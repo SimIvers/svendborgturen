@@ -20,9 +20,11 @@ const isTaken = [
   await warn(reporter, 'notifications_failing', name),
   await warn(reporter, 'emails_failing', name),
   await warn(reporter, 'job_late', name),
+  await warn(reporter, 'many_cancellations', name),
+  await warn(reporter, 'many_drivers', name),
   // As if the program had stopped. Its next real sign of life, within half an hour, ends this problem.
   await giveSignOfLife(reporter, 'error'),
   await giveSignOfLife(reporter, 'error'),
 ]
 if (isTaken.includes(false)) throw new Error('Sentry did not take every report. Is SENTRY_DSN copied correctly?')
-console.log('Sentry has taken one report of each kind. Five problems should arrive by email within half an hour. Some may share an email.')
+console.log('Sentry has taken one report of each kind. Seven problems should arrive by email within half an hour. Some may share an email.')
