@@ -1482,6 +1482,23 @@ h3 {
   color: inherit;
 }
 
+/* Rarely needed, so it is quiet, but still tall enough to tap. */
+.report {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-bottom: -10px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-underline-offset: 4px;
+}
+
+.driving .report,
+.driving .help {
+  color: inherit;
+}
+
 /* Someone on the trip: who they are, then the buttons to call and text them. */
 .contact {
   display: flex;

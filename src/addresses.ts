@@ -8,7 +8,7 @@ export interface Address {
   town: string
 }
 
-/** The house number is empty on a cancelled trip if the driver has deleted their account. */
+/** The house number is empty until 24 hours before departure, or if the driver has deleted their account. */
 export const addressText = ({ street, house_number, town }: Address) =>
   `${[street, house_number].filter(Boolean).join(' ')}, ${town}`
 

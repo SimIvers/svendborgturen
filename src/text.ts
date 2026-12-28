@@ -45,7 +45,7 @@ export const text = {
   address: {
     label: 'Adresse',
     optional: 'Adresse (valgfri)',
-    help: 'Din egen adresse eller et sted, hvor du samler op. Vi udfylder den for dig, når du tilbyder en tur. Alle medlemmer kan se vej og by på dine ture, men kun dine passagerer kan se husnummeret.',
+    help: 'Din egen adresse eller et sted, hvor du samler op. Vi udfylder den for dig, når du tilbyder en tur. Alle medlemmer kan se vej og by på dine ture, men kun dine passagerer kan se husnummeret, og først 24 timer før afgang.',
     empty: 'Ikke udfyldt',
     suggestions: 'Forslag',
     clearShort: 'Ryd',
@@ -73,6 +73,9 @@ export const text = {
     call: (name: string) => `Ring til ${name}`,
     sms: (name: string) => `Send sms til ${name}`,
     map: (address: string) => `Vis ${address} på Google Maps`,
+    /** For a passenger, and for the driver, who knows the house number. */
+    detailsLater: 'Du kan se telefonnummer og husnummer fra 24 timer før afgang.',
+    phonesLater: 'Du kan se telefonnumre fra 24 timer før afgang.',
   },
   calendar: {
     title: 'Vælg dato',
@@ -102,7 +105,8 @@ export const text = {
   bookTrip: {
     title: 'Book en plads?',
     tellsDriver: 'Chaufføren får besked med det samme, hvis notifikationer er slået til.',
-    whoSees: 'Chaufføren kan se dit navn og telefonnummer. De andre passagerer kan kun se dit navn.',
+    whoSees:
+      'Chaufføren kan se dit navn og fra 24 timer før afgang også dit telefonnummer. De andre passagerer kan kun se dit navn.',
     contactDriver:
       'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket.',
     /** The driver changed it while the member was deciding. The new time and place are shown above. */
@@ -111,6 +115,8 @@ export const text = {
     submitAndContact: 'Book, jeg kontakter chaufføren',
     cancel: 'Fortryd',
     saved: 'Du har fået en plads.',
+    /** After "too many drivers". */
+    canBookAgain: (day: string, time: string) => `Du kan booke hos en ny chauffør igen ${day.toLowerCase()} kl. ${time}.`,
     savedContactDriver: 'Du har fået en plads. Ring eller skriv til chaufføren nu.',
   },
   leaveTrip: {
@@ -143,6 +149,8 @@ export const text = {
     driversMessage: 'Besked fra chaufføren',
     passengersTold: 'Dine passagerer får besked.',
     tellPassengers: 'Ring eller skriv selv til dem, der ikke får notifikationer.',
+    /** While the driver can't see the numbers yet. */
+    passengersToldLater: 'Dem, der ikke får notifikationer, ser det først, når de åbner appen.',
   },
   /** People who only hear about a change if someone calls or texts them. */
   withoutNotifications: {
@@ -150,11 +158,27 @@ export const text = {
     title: 'Ring eller skriv selv',
     explanation: (names: string[]) =>
       names.length === 1 ? `${names[0]} får ikke notifikationer.` : 'De her får ikke notifikationer.',
+    /** Instead of the two above, more than 24 hours before departure, when nobody can see a number. */
+    later: {
+      title: 'Ikke alle får besked med det samme',
+      explanation: (names: string[]) =>
+        names.length === 1
+          ? `${names[0]} får ikke notifikationer og ser det først i appen.`
+          : `De her får ikke notifikationer og ser det først i appen: ${names.join(', ')}.`,
+    },
   },
   /** What has happened on the member's own trips since they last looked. */
   news: {
     title: 'Nyt om dine ture',
     count: (count: number) => (count === 1 ? '1 nyhed' : `${count} nyheder`),
+  },
+  /** Opens an email to us about a trip. The member can change everything before it is sent. */
+  report: {
+    link: 'Rapportér misbrug',
+    subject: 'Misbrug i Svendborgturen',
+    body: (trip: string) => `Hvad skete der, og hvem drejer det sig om?\n\n\n\nTuren: ${trip}`,
+    trip: (direction: string, day: string, time: string, driver?: string) =>
+      `${direction}, ${day.toLowerCase()} kl. ${time}${driver ? `, chauffør: ${driver}` : ''}`,
   },
   messageHelp: 'Højst 200 tegn.',
   offerTrip: {
@@ -167,7 +191,7 @@ export const text = {
     arrival: (time: string, toNyborg: boolean) => `Ankomst ca. ${time}${toNyborg ? ' ved Nyborg Station' : ''}.`,
     from: 'Opsamlingssted',
     to: 'Afsætningssted',
-    addressHelp: 'Alle medlemmer kan se vej og by. Kun dine passagerer kan se husnummeret.',
+    addressHelp: 'Alle medlemmer kan se vej og by. Kun dine passagerer kan se husnummeret, og først 24 timer før afgang.',
     addressUnavailable: 'Vi kan ikke søge efter adresser lige nu. Prøv igen senere.',
     seats: 'Ledige pladser',
     seatsHelp: 'Uden dig selv',
@@ -348,7 +372,7 @@ export const text = {
       nameHelp:
         'Alle medlemmer kan se dit navn på de ture, du kører. Når du booker en plads, ser kun chaufføren og de andre passagerer det.',
       phoneHelp:
-        'Så I kan ringe eller skrive til hinanden om turen. Når du kører, kan dine passagerer se nummeret. Når du booker en plads, kan chaufføren se det. Det kan ingen andre medlemmer.',
+        'Så I kan ringe eller skrive til hinanden om turen. Når du kører, kan dine passagerer se nummeret fra 24 timer før afgang. Når du booker en plads, kan chaufføren også. Det kan ingen andre medlemmer.',
       adult: 'Jeg er 18 år eller ældre',
       submit: 'Opret profil',
     },
@@ -403,7 +427,7 @@ export const text = {
    */
   privacy: {
     title: 'Sådan bruger vi dine oplysninger',
-    changed: 'Senest ændret 27. december 2026',
+    changed: 'Senest ændret 28. december 2026',
     intro:
       'Vi gemmer kun det, der skal til, for at I kan køre sammen. Vi sælger det ikke, viser ikke reklamer og følger ikke, hvad du laver på nettet.',
     sections: [
@@ -468,11 +492,11 @@ export const text = {
         items: [
           {
             name: 'Når du kører',
-            text: 'Alle medlemmer kan se dit navn, tidspunktet, vej og by. Kun dine passagerer kan se husnummeret og dit telefonnummer.',
+            text: 'Alle medlemmer kan se dit navn, tidspunktet, vej og by. Kun dine passagerer kan se husnummeret og dit telefonnummer, og først 24 timer før afgang.',
           },
           {
             name: 'Når du er passager',
-            text: 'Chaufføren kan se dit navn og telefonnummer. De andre passagerer kan kun se dit navn.',
+            text: 'Chaufføren kan se dit navn og fra 24 timer før afgang også dit telefonnummer. De andre passagerer kan kun se dit navn.',
           },
           {
             name: 'Får du ikke notifikationer?',
@@ -480,7 +504,7 @@ export const text = {
           },
           {
             name: 'Simon Iversen, der står bag appen',
-            text: 'Har adgang til det, der er gemt, og bruger det kun, når det er nødvendigt, for eksempel for at hjælpe dig eller stoppe misbrug.',
+            text: 'Har adgang til det, der er gemt, og bruger det kun, når det er nødvendigt, for eksempel for at hjælpe dig eller stoppe misbrug. Appen giver besked, hvis nogen aflyser mange ture eller booker hos mange forskellige chauffører.',
           },
         ],
       },
@@ -506,6 +530,10 @@ export const text = {
           {
             name: 'Hvis du bliver fjernet for misbrug',
             text: 'Så gemmer vi din e-mail i en form, der ikke kan læses, så længe appen findes. Den bruges kun til at afvise, at samme e-mail opretter sig igen.',
+          },
+          {
+            name: 'Hvem du har booket hos',
+            text: 'For at stoppe folk, der samler på telefonnumre, husker vi i cirka en uge, hvilke chauffører du har booket hos. Det gælder også, hvis du sletter din konto. Din e-mail er da omregnet, så den ikke kan læses.',
           },
           { name: 'Fejlrapporter og liste over sendte e-mails', text: 'Cirka en måned.' },
           { name: 'Det, du skriver til os', text: 'Højst et år efter, at vi har svaret.' },
@@ -590,6 +618,9 @@ export const text = {
     trip_too_far_ahead: 'Du kan højst slå en tur op et år frem.',
     trip_overlaps: 'Du har allerede en tur på det tidspunkt. Vælg et andet, eller se dine ture under Mine ture.',
     too_many_trips: 'Du kan højst have 60 kommende ture. Aflyste ture tæller med, indtil de skulle have kørt.',
+    one_trip_a_day:
+      'Du kan slå én tur op om dagen i hver retning. Skal tid eller sted være anderledes, så ændr turen under Mine ture. En aflyst tur tæller med, hvis nogen havde booket den.',
+    too_many_drivers: 'Du har booket hos 10 forskellige chauffører på 7 dage, og det er det højeste. Ture, du har afmeldt, tæller med.',
     too_many_changes: 'Du har booket eller ændret turen for mange gange, så det kan du ikke gøre igen.',
     address_missing: 'Vælg en adresse på listen.',
     trip_full: 'En anden har lige taget den sidste plads. Find en anden tur.',

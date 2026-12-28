@@ -72,7 +72,7 @@ async function cleanUp({ SENDER_KEY: sender_key, ...settings }: Settings) {
   await callDatabase(settings, 'job_finished', { sender_key, job: 'clean_up' })
 }
 
-/** Tells the owner what the database says has stopped working. */
+/** Tells the owner what the database says has stopped working, or may be misuse. */
 async function reportProblems(reporter: Reporter, settings: Settings) {
   const { SENDER_KEY: sender_key } = settings
   if (!sender_key) return

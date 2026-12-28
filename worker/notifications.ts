@@ -17,7 +17,7 @@ interface Delivery {
   departs_at: string
   arrives_at: string
   street: string
-  /** Only for a passenger whose trip has changed. */
+  /** Only for a passenger whose trip has changed, and empty until 24 hours before departure. */
   house_number: string | null
   town: string
   /** Empty if they have deleted their account. */
@@ -186,7 +186,7 @@ function wording(trip: Delivery): { title: string; lines: (string | false | null
         lines: [
           newTripAlert.when(day, departure, arrival),
           trip.overlaps && ownTrip.overlaps,
-          `${trip.street} ${trip.house_number}, ${trip.town}`,
+          `${[trip.street, trip.house_number].filter(Boolean).join(' ')}, ${trip.town}`,
           ownTrip.driver(trip.driver_name),
         ],
       }

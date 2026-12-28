@@ -2,6 +2,8 @@
 
 For the owner, when someone misuses the app. There is no screen for it, so that nobody who gets into the app can do it.
 
+If a warning email or a report made you suspicious, [Misuse](misuse.md) shows how to see who it is about.
+
 Removing someone does the same as when they delete their account themselves:
 
 - Their upcoming trips are cancelled, and their seats on other trips become free. The people affected are told, but not who it was or why.

@@ -419,6 +419,18 @@ describe('the clean-up', () => {
     expect(await isLate()).toBe(false)
   })
 
+  test('forgets who booked with whom after 7 days', async () => {
+    const { driver } = await bookedTrip()
+    const noted = async () => (await owner.from('recent_drivers').select().eq('driver_id', await idOf(driver))).data
+
+    at('2027-01-11T05:59:00+01:00')
+    await cleanUp()
+    expect(await noted()).toHaveLength(1)
+    at('2027-01-11T06:00:00+01:00')
+    await cleanUp()
+    expect(await noted()).toEqual([])
+  })
+
   test('forgets which accounts were closed when no backup is old enough to have them', async () => {
     const id = await idOf(await signedInWithoutDetails())
     await owner.auth.admin.deleteUser(id)

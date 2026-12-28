@@ -89,12 +89,14 @@ describe('cancelling a trip', () => {
 
   test('frees the time for other trips, for the driver and the passengers', async () => {
     const [{ id, driver, passenger }, { id: another }] = await Promise.all([bookedTrip(), postedTrip()])
-    expect((await post(driver)).error?.message).toBe('trip_overlaps')
+    // The other way, because a driver has only one trip a day in each direction.
+    const wayBack = { direction: 'from_nyborg' }
+    expect((await post(driver, wayBack)).error?.message).toBe('trip_overlaps')
     expect((await book(passenger, another)).error?.message).toBe('booking_overlaps')
 
     await cancel(driver, id)
 
-    expect((await post(driver)).error).toBeNull()
+    expect((await post(driver, wayBack)).error).toBeNull()
     expect((await book(passenger, another)).error).toBeNull()
   })
 

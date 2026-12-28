@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { connect, madeUpName } from '../made-up-people'
 import { expectAccessible } from './accessibility'
-import { bookTrip, database, postTrips, setClock, signIn, signInNewMember } from './people'
+import { bookTrip, database, nextMorning, postTrips, setClock, signIn, signInNewMember } from './people'
 
 const now = '2026-03-02T06:00:00+01:00'
 
@@ -72,7 +72,7 @@ test('a driver sees which trips are cancelled, and who won’t hear about it', a
   await page.setViewportSize({ width: 320, height: 568 })
   const [name, reached, notReached] = [madeUpName(), madeUpName(), madeUpName()]
   const login = await postTrips(name, now, [
-    { day: '2026-03-03', departure: '07:30' },
+    nextMorning,
     { day: '2026-03-04', departure: '07:30' },
   ])
   await bookTrip(name, now, reached, { hasPhone: true })
@@ -101,7 +101,7 @@ test('close to departure, everyone on the trip is there to call', async ({ page 
 
 test('a passenger sees that the seat is given up, and the driver to call', async ({ page }) => {
   const driver = madeUpName()
-  await postTrips(driver, now, [{ day: '2026-03-03', departure: '07:30' }])
+  await postTrips(driver, now, [nextMorning])
 
   await openAs(page, await bookTrip(driver, now))
 

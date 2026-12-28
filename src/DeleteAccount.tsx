@@ -39,7 +39,7 @@ export function DeleteAccount() {
   ]
   const hasOthers = others.some(({ people }) => people.length)
   const toCall = others.flatMap(({ trip, people }) =>
-    people.filter((person) => !person.gets_notifications || isSoon(trip.departs_at)),
+    people.filter((person) => person.phone && (!person.gets_notifications || isSoon(trip.departs_at))),
   )
 
   return (

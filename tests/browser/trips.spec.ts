@@ -243,9 +243,10 @@ test('Find trips shows one direction by day, soonest first, for all days or one'
   const [name, homeward] = [madeUpName(), madeUpName()]
   await postTrips(name, now, [
     { day: '2026-03-04', departure: '06:10' },
-    { day: '2026-03-03', departure: '16:00' },
     { day: '2026-03-03', departure: '07:30' },
   ])
+  // A driver has only one trip a day in each direction. The name is the start of the other one, so both are found.
+  await postTrips(`${name} Junior`, now, [{ day: '2026-03-03', departure: '16:00' }])
   await postTrips(homeward, now, [{ day: '2026-03-03', departure: '17:15', direction: 'from_nyborg' }])
   await signInNewMember(page)
   const day = (title: string) => page.getByRole('region', { name: title }).getByRole('article').filter({ hasText: name })

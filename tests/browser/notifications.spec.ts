@@ -144,7 +144,7 @@ test.describe('on an iPhone', () => {
       await postTrips(
         name,
         now,
-        ['07:00', '09:00', '11:00', '13:00', '15:00'].map((departure) => ({ day: '2026-03-03', departure })),
+        [3, 4, 5, 6, 7].map((day) => ({ day: `2026-03-0${day}`, departure: '07:00' })),
       )
       await page.setViewportSize({ width: 320, height: 568 })
       await openFromHomeScreen(page, 'granted')

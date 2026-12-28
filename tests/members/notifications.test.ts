@@ -324,6 +324,20 @@ describe('a notification about a member’s own trip', () => {
     expect(pushes).toHaveLength(1)
   })
 
+  test('leaves the house number out until 24 hours before departure', async () => {
+    const { driver, passenger } = await sharedTrip()
+    await done(post(driver.member, { day: '2027-01-06' }))
+    const { id } = (await drives(driver.member)).data![1]
+    await done(book(passenger.member, id))
+    await runSender()
+    pushes = []
+
+    await done(change(driver.member, id, { day: '2027-01-06', street: 'Kullinggade' }))
+    await runSender()
+
+    expect(received(passenger.phone)).toMatchObject([{ body: expect.stringContaining('\nKullinggade, 5700 Svendborg\n') }])
+  })
+
   test.each([
     ['time', { departure: '07:35' }],
     ['house number', { house_number: '14' }],
@@ -858,6 +872,14 @@ test('nobody can open the tables behind notifications', async () => {
 })
 
 describe('the owner', () => {
+  beforeEach(async () => {
+    // What people did in other tests looks like misuse, and would be warned about here.
+    for (const table of ['trips', 'recent_drivers']) {
+      const { error } = await owner.from(table).delete().not('driver_id', 'is', null)
+      if (error) throw error
+    }
+  })
+
   test('gets a report when the program crashes, without what the database said about anyone', async () => {
     databaseAnswer = () => new Response('Asta Prøvesen, Møllergade 12, 12 34 56 78')
 
@@ -927,6 +949,34 @@ describe('the owner', () => {
       },
     ])
   })
+
+  test('is told once a day about someone who cancels a lot or books with many drivers, without who it is', async () => {
+    // Later than everything the other tests have done.
+    at('2027-02-10T06:00:00+01:00')
+    await owner.from('jobs').update({ finished_at: time }).not('name', 'is', null)
+    const member = await signedInMember()
+    for (let i = 0; i < 10; i++) {
+      const name = madeUpName()
+      await post(await signedInMember(name), { day: '2027-02-20' })
+      const { id } = (await find(member, name)).data![0]
+      expect((await book(member, id)).error).toBeNull()
+      expect((await leave(member, id)).error).toBeNull()
+    }
+    const mentioned = () => problems().map(({ fingerprint }) => fingerprint).sort()
+
+    await runSender()
+    expect(mentioned()).toEqual([
+      ['many_cancellations', '2027-02-10'],
+      ['many_drivers', '2027-02-10'],
+    ])
+    expect(JSON.stringify(reports)).not.toMatch(/Prøvesen|12 34 56 78/)
+
+    // The owner can press Resolve without hearing about the same thing again.
+    reports = []
+    at('2027-02-10T08:30:00+01:00')
+    await runSender()
+    expect(mentioned()).toEqual([])
+  }, 20_000)
 
   test('is warned by Sentry when the program stops, because it gives a sign of life twice an hour', async () => {
     await runAt(0, 1, 29)

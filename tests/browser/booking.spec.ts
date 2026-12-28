@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { madeUpName } from '../made-up-people'
 import { expectAccessible } from './accessibility'
-import { bookTrip, moveTrip, postTrips, setClock, signIn, signInNewMember } from './people'
+import { bookTrip, moveTrip, nextMorning, postTrips, setClock, signIn, signInNewMember } from './people'
 
 const now = '2026-03-02T06:00:00+01:00'
 
@@ -16,7 +16,7 @@ test.beforeEach(({ page }) => setClock(page, now))
 
 test('a member books a seat, and then sees how to reach the driver and where to meet', async ({ page }) => {
   const [driver, other] = [madeUpName(), madeUpName()]
-  await postTrips(driver, now, [{ day: '2026-03-03', departure: '07:30' }])
+  await postTrips(driver, now, [nextMorning])
   await bookTrip(driver, now, other)
   await signInNewMember(page)
   await expect(card(page, driver)).toContainText('2 ledige pladser')
@@ -32,7 +32,7 @@ test('a member books a seat, and then sees how to reach the driver and where to 
   await expect(page.getByRole('status')).toHaveText('Du har fået en plads.')
   const trip = page.getByRole('region', { name: 'Du er passager' }).getByRole('article')
   await expect(trip).toContainText('Tirsdag 3. marts (i morgen)')
-  await expect(trip.getByRole('listitem')).toHaveText(['07.30Møllergade 12, 5700 Svendborg', 'ca. 08.10Nyborg Station'])
+  await expect(trip.getByRole('listitem')).toHaveText(['05.30Møllergade 12, 5700 Svendborg', 'ca. 06.10Nyborg Station'])
   await expect(trip).toContainText(driver)
   await expect(trip).toContainText('12 34 56 78')
   await expect(trip.getByRole('link', { name: `Ring til ${driver}` })).toHaveAttribute('href', 'tel:12345678')
@@ -52,7 +52,7 @@ test('a member books a seat, and then sees how to reach the driver and where to 
 
 test('the driver sees who has booked and how to reach them', async ({ page }) => {
   const [driver, first, second] = [madeUpName(), madeUpName(), madeUpName()]
-  const login = await postTrips(driver, now, [{ day: '2026-03-03', departure: '07:30', seats: 2 }])
+  const login = await postTrips(driver, now, [{ ...nextMorning, seats: 2 }])
   await bookTrip(driver, now, first)
   await bookTrip(driver, now, second)
   await page.goto('/log-ind')
@@ -266,7 +266,7 @@ test('a member whose answer got lost is told about the seat when they try again'
 
 test('My trips shows the trips it could fetch when the others are missing', async ({ page }) => {
   const [driver, passenger] = [madeUpName(), madeUpName()]
-  const login = await postTrips(driver, now, [{ day: '2026-03-03', departure: '07:30' }])
+  const login = await postTrips(driver, now, [nextMorning])
   await bookTrip(driver, now, passenger)
   await page.goto('/log-ind')
   await signIn(page, login)

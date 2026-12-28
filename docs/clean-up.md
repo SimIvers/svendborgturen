@@ -1,10 +1,11 @@
 # The nightly clean-up
 
-Every night at 2:17 (3:17 in summer), the small program at Cloudflare asks the database to clean up. It calls `clean_up_trips`, and then `delete_unused_accounts`. Both are in `supabase/migrations/20261228140000_clean_up.sql`. Last, it calls `forget_closed_accounts` in `20261228170000_backup.sql`. **What it removes can't be brought back**, except from a [backup](backups.md), which is kept for 30 days.
+Every night at 2:17 (3:17 in summer), the small program at Cloudflare asks the database to clean up. It calls `clean_up_trips`, and then `delete_unused_accounts`. Both began in `supabase/migrations/20261228140000_clean_up.sql`, and the newest version of the first is in `20261229090000_misuse.sql`. Last, it calls `forget_closed_accounts` in `20261228170000_backup.sql`. **What it removes can't be brought back**, except from a [backup](backups.md), which is kept for 30 days.
 
 | What | When | What is removed | What stays |
 |---|---|---|---|
 | A trip | The first night after 30 days have passed since departure | The driver, the passengers, the house number, everything written about the trip, and every saved notification about it | Date, time, direction, street, town, seats, number of bookings, and whether it was cancelled |
+| The note of which driver someone booked with, which the [limit of 10 drivers](misuse.md) needs | The first night after 7 days | The note | Nothing |
 | An unused account | The first night after both: nobody has used it for two years, and 30 days have passed since the warning email | The whole account, as when a member deletes it | Nothing about the member, apart from the line below |
 | The note that an account was closed (a random code and the time), which a restored [backup](backups.md) needs | The first night after 35 days | The note | Nothing |
 

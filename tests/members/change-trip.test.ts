@@ -178,7 +178,7 @@ describe('changing a trip that someone has booked', () => {
 describe('a new time that overlaps another trip', () => {
   test('is refused when the driver drives or rides on the other one', async () => {
     const [{ id, driver }, other] = await Promise.all([postedTrip(), postedTrip({ departure: '12:00' })])
-    await post(driver, { departure: '10:00' })
+    await post(driver, { departure: '10:00', direction: 'from_nyborg' })
     await book(driver, other.id)
 
     for (const departure of ['09:21', '10:39', '11:21', '12:39']) {
