@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router'
 import { CodeField, EmailForm, NewCodeButton, tidyCode } from './CodeForms'
 import { signInWithCode } from './emailCodes'
 import { Form, PasswordField } from './Form'
+import { humanCheck } from './humanCheck'
 import { problemWithPassword } from './passwords'
 import { problemFrom } from './problems'
 import { createTemporaryClient, supabase } from './supabase'
@@ -56,7 +57,7 @@ export function ResetPassword() {
           return { form: reason }
         }
 
-        const { error } = await supabase.auth.signInWithPassword({ email, password })
+        const { error } = await supabase.auth.signInWithPassword({ email, password, options: await humanCheck() })
         if (error) return { form: problemFrom(error) }
       }}
     >

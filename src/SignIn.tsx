@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Field, Form, PasswordField } from './Form'
+import { humanCheck } from './humanCheck'
 import { problemFrom } from './problems'
 import { supabase } from './supabase'
 import { text } from './text'
@@ -18,7 +19,11 @@ export function SignIn() {
       onSubmit={async ({ email = '', password = '' }) => {
         // An empty field can't be right either, and gets the same answer.
         if (!email.trim() || !password) return { form: 'invalid_credentials' }
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+          options: await humanCheck(),
+        })
         if (error) return { form: problemFrom(error) }
       }}
     >

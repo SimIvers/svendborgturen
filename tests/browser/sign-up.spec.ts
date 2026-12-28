@@ -346,3 +346,36 @@ test('a new screen never takes the focus from a field that someone has begun to 
 
   await expect(page.getByLabel('E-mail')).toBeFocused()
 })
+
+test('the last step of signing up is not skipped on a slow phone', async ({ page }) => {
+  await leakedPasswords(page)
+  // React draws the screen when it gets a message from itself. Here the messages are late once the profile is saved,
+  // so the app knows that they are a member before it has drawn the next screen.
+  await page.addInitScript(() => {
+    const realFetch = window.fetch
+    const post = MessagePort.prototype.postMessage as (this: MessagePort, message: unknown) => void
+    let isSlow = false
+    window.fetch = async (input, init) => {
+      const answer = await realFetch(input, init)
+      if (String(input instanceof Request ? input.url : input).includes('/rpc/complete_sign_up')) isSlow = true
+      return answer
+    }
+    MessagePort.prototype.postMessage = function (message: unknown) {
+      if (isSlow) setTimeout(() => post.call(this, message), 500)
+      else post.call(this, message)
+    }
+  })
+  const email = madeUpEmail()
+  await page.goto('/opret-profil')
+  await page.getByLabel('E-mail').fill(email)
+  await press(page, 'Send kode')
+  await page.getByLabel('Kode').fill(await codeFor(email))
+  await press(page, 'Fortsæt')
+  await choosePassword(page)
+  await page.getByLabel('Navn').fill('Asta Prøvesen')
+  await page.getByLabel('Telefon').fill('12 34 56 78')
+  await page.getByLabel('Jeg er 18 år eller ældre').check()
+  await press(page, 'Opret profil')
+
+  await expect(heading(page, 'Få besked på telefonen')).toBeVisible()
+})

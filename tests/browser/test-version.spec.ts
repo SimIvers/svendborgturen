@@ -3,6 +3,8 @@ import { expectAccessible } from './accessibility'
 import { madeUpEmail } from '../emails'
 import { codeFor, signInNewMember } from './people'
 
+test.beforeEach(({ page }) => page.route('https://challenges.cloudflare.com/**', (route) => route.abort()))
+
 test('every tab is clearly marked as a test', async ({ page }) => {
   await signInNewMember(page)
   for (const address of ['/find-ture', '/mine-ture', '/min-profil']) {

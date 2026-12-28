@@ -546,7 +546,7 @@ export const text = {
           { name: 'Supabase', text: 'Database og login. Dine oplysninger ligger i EU.' },
           {
             name: 'Cloudflare',
-            text: 'Viser appen, sender beskeder og e-mails videre, og videresender det, du skriver til os.',
+            text: 'Viser appen, sender beskeder og e-mails videre, og videresender det, du skriver til os. Tjekker også, at du er et menneske, når du logger ind eller beder om en kode. Til det får de din internetadresse og oplysninger om din browser.',
           },
           { name: 'Brevo', text: 'Sender vores e-mails. Ligger i EU.' },
           { name: 'GitHub', text: 'Opbevarer sikkerhedskopierne. De er låst, så GitHub ikke kan læse dem.' },
@@ -592,7 +592,14 @@ export const text = {
     openAgain: 'Åbn appen igen',
   },
   /** What to tell people when something is refused. The names come from the sign-in service, the database and the app. */
+  /** Cloudflare's check of whether someone is a person. Most people never see it. */
+  humanCheck: {
+    title: 'Bekræft, at du er et menneske',
+    cancel: 'Fortryd',
+  },
   problems: {
+    captcha_failed:
+      'Vi kunne ikke bekræfte, at du er et menneske. Prøv igen. Bruger du en reklameblokker, så slå den fra her.',
     email_address_invalid: 'Skriv en rigtig e-mail, for eksempel navn@eksempel.dk.',
     over_email_send_rate_limit: 'Vi kan ikke sende en kode lige nu. Vent et minut, og prøv igen.',
     over_request_rate_limit: 'Der har været for mange forsøg. Vent fem minutter, og prøv igen.',
