@@ -39,7 +39,7 @@ The app asks Cloudflare and gives the answer to Supabase, which checks it with a
 1. At [Cloudflare](https://dash.cloudflare.com), open **Turnstile** and press **Add widget**. Name it `svendborgturen`. Add the addresses `svendborgturen.dk`, `svendborgturen.simon-sport.workers.dev` and `svendborgturen-test.simon-sport.workers.dev`. Choose the mode **Managed**, and create it. You get a **site key** (public) and a **secret key**. Leave the page open.
 2. Open [Actions variables](https://github.com/SimIvers/svendborgturen/settings/variables/actions), press **New repository variable**, name it `TURNSTILE_SITE_KEY`, and paste the **site key**. Never put the secret key there.
 3. Release to test again: open the newest run under [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml) and press **Re-run all jobs**. Wait until the test version is updated.
-4. At [Supabase](https://supabase.com/dashboard), choose `svendborgturen-test`. Open **Authentication**, **Attack Protection**, turn on **Enable Captcha protection**, choose **Turnstile by Cloudflare**, paste the **secret key**, and save. The names may differ a little.
+4. At [Supabase](https://supabase.com/dashboard), choose `svendborgturen-test`. Open **Authentication**, **Bot and Abuse Protection** (it may also be called **Attack Protection**), turn on **Enable Captcha protection**, choose **Turnstile by Cloudflare**, paste the **secret key**, and save. The names may differ a little.
 5. Open the test version, sign out and sign in again. If it works, do step 4 for `svendborgturen-live`, but only **after** live has been released with the site key.
 
 ### Turning it off

@@ -23,7 +23,8 @@ const special = ['whole-story.spec.ts', 'test-version.spec.ts', 'human-check.spe
 export default defineConfig({
   testDir: 'tests/browser',
   forbidOnly: !!process.env.CI,
-  timeout: 15_000,
+  // GitHub's computers are sometimes half as fast. Each step in a test still has only 5 seconds.
+  timeout: process.env.CI ? 30_000 : 15_000,
   globalSetup: './tests/browser/setup.ts',
   reporter: 'list',
   use: {
