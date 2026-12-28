@@ -89,6 +89,12 @@ elif [[ ! $sentry_dsn =~ ^https://[a-z0-9]+@[a-z0-9.-]+/[0-9]+$ ]]; then
   echo "::error::SENTRY_DSN is not an address from Sentry. Copy it again. See docs/warnings.md."
   exit 1
 fi
+# Cloudflare's check that someone is a person. Without the key, the app doesn't ask.
+if [ -n "${VITE_TURNSTILE_SITE_KEY:-}" ] && [[ ! $VITE_TURNSTILE_SITE_KEY =~ ^0x[A-Za-z0-9_-]{10,30}$ ]]; then
+  # The secret key has the same start but is usually longer, and the app would show it to everyone.
+  echo "::error::TURNSTILE_SITE_KEY must be the site key from Cloudflare, and never the secret key. See docs/sign-in-settings.md."
+  exit 1
+fi
 commit=$(git rev-parse HEAD)
 
 echo "Updating the $version app"

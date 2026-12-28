@@ -28,9 +28,10 @@ Each release updates the database first and the app after that. If the database 
 
 The old app is back within a minute or two. Reload the page to see it. If GitHub doesn't work, do it at Cloudflare: **Workers & Pages**, choose the app, **Deployments**, the three dots next to the older version, **Rollback**.
 
-Three things to know:
+Four things to know:
 
 - **Only the app goes back, not the database.** Nothing that members have saved is lost.
+- **Is the check for people on?** Going back to a version from before 28 December 2026 locks people out unless you [turn it off](sign-in-settings.md#turning-it-off) first.
 - **Press it once.** Pressing it again goes back to the version you just left. If the same faulty app comes back, choose an older version at Cloudflare as described above.
 - **The next release brings the newest code again.** Fix the mistake, or undo it with the **Revert** button on its pull request, before you approve another release.
 
@@ -114,7 +115,7 @@ Do this for `svendborgturen-test` and then for `svendborgturen-live` at [Supabas
 3. Leave **Phone** as it is. The app sends no text messages.
 4. Open **Authentication**, **Rate Limits**. Check that verifying codes and asking for codes are both at `30` per 5 minutes. Don't raise those. The number of emails per hour is set in [Emails](emails.md).
 
-[Sign-in settings](sign-in-settings.md) explains each value.
+[Sign-in settings](sign-in-settings.md) explains each value, and how to [check that people are people](sign-in-settings.md#checking-that-people-are-people).
 
 **Nobody can sign up on live before the emails are set up.** [Emails](emails.md) has the steps. Until then, Supabase only sends to the owner's own address, and its email holds a link and not a code.
 

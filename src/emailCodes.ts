@@ -1,3 +1,4 @@
+import { humanCheck } from './humanCheck'
 import { problemFrom } from './problems'
 import { warnIfEmailsFail } from './reporting'
 import { supabase } from './supabase'
@@ -9,7 +10,7 @@ import type { Problem } from './text'
  * so nobody can use the app to find out who is a member.
  */
 export async function sendCode(email: string): Promise<Problem | undefined> {
-  const { error } = await supabase.auth.signInWithOtp({ email })
+  const { error } = await supabase.auth.signInWithOtp({ email, options: await humanCheck() })
   if (!error) return
   warnIfEmailsFail(error)
   return problemFrom(error)

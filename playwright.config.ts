@@ -10,15 +10,15 @@ process.env.TEST_DATABASE ??= JSON.stringify(localConnection())
 const { url, publicKey } = JSON.parse(process.env.TEST_DATABASE)
 
 // The finished build in Cloudflare's own server, so the tests see the same files and settings that members get.
-const host = (version: string, address: string) => ({
+const host = (version: string, address: string, more = {}) => ({
   command: `npm run build:${version} && npx wrangler dev --env ${version} --ip 127.0.0.1 --port ${new URL(address).port} --inspector-port 0 --persist-to .wrangler/${version}`,
   url: address,
-  env: { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLIC_KEY: publicKey, VITE_ADDRESS_SEARCH_CODE: 'made-up-code', VITE_SENTRY_DSN: 'https://made-up-key@reports.example.com/42' },
+  env: { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLIC_KEY: publicKey, VITE_ADDRESS_SEARCH_CODE: 'made-up-code', VITE_SENTRY_DSN: 'https://made-up-key@reports.example.com/42', ...more },
   reuseExistingServer: false,
 })
 
-/** These have a project of their own below. */
-const special = ['whole-story.spec.ts', 'test-version.spec.ts']
+/** These have a project of their own below. Only the test version has the check for people, so that both ways are tried. */
+const special = ['whole-story.spec.ts', 'test-version.spec.ts', 'human-check.spec.ts']
 
 export default defineConfig({
   testDir: 'tests/browser',
@@ -37,7 +37,7 @@ export default defineConfig({
     { name: 'iphone', use: { ...iphone, baseURL: live }, testIgnore: special },
     // Opens an Android phone by itself too.
     { name: 'whole story', use: { ...iphone, baseURL: live }, testMatch: 'whole-story.spec.ts' },
-    { name: 'test version', use: { ...android, baseURL: test }, testMatch: 'test-version.spec.ts' },
+    { name: 'test version', use: { ...android, baseURL: test }, testMatch: ['test-version.spec.ts', 'human-check.spec.ts'] },
   ],
-  webServer: [host('live', live), host('test', test)],
+  webServer: [host('live', live), host('test', test, { VITE_TURNSTILE_SITE_KEY: 'made-up-site-key' })],
 })

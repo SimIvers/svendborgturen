@@ -20,10 +20,13 @@ export function securityHeaders(env: Record<string, string>): Plugin {
         'https://api.pwnedpasswords.com',
         ...(env.VITE_SENTRY_DSN ? [new URL(env.VITE_SENTRY_DSN).origin] : []),
       ]
+      // Turnstile, which checks that someone is a person: a script, and a box that is a page of its own.
+      const humanCheck = env.VITE_TURNSTILE_SITE_KEY ? ['https://challenges.cloudflare.com'] : []
       const rules = {
         'default-src': "'none'",
-        // Only the app's own files. Never add 'unsafe-inline' to script-src: it would let in code from others.
-        'script-src': "'self'",
+        // Only the app's own files, and that check. Never add 'unsafe-inline' to script-src: it would let in code from others.
+        'script-src': ["'self'", ...humanCheck].join(' '),
+        'frame-src': humanCheck[0] ?? "'none'",
         // And the style inside the page for phones without internet, known by its fingerprint.
         'style-src': `'self' 'sha256-${createHash('sha256').update(offlineStyle).digest('base64')}'`,
         // Small pictures, such as the logo, are put inside the code as data.

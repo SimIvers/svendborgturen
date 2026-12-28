@@ -4,6 +4,7 @@ import { AddressField } from './AddressField'
 import { addressText } from './addresses'
 import { pickedAddress, problemsWithDetails, refusedDetails } from './details'
 import { Field, Form, FormLoading, LoadProblem, PasswordField } from './Form'
+import { humanCheck } from './humanCheck'
 import { ForwardIcon } from './icons'
 import { Logo } from './Logo'
 import { NotificationSettings } from './NotificationParts'
@@ -161,10 +162,14 @@ export function ChangePassword() {
         const email = data.session?.user.email ?? ''
         // Someone who signed in with an emailed code could change the password without the current one.
         // Signing in with it first makes sure that it is always asked for.
-        const signedIn = await supabase.auth.signInWithPassword({ email, password: current })
+        const signedIn = await supabase.auth.signInWithPassword({
+          email,
+          password: current,
+          options: await humanCheck(),
+        })
         if (signedIn.error?.code === 'invalid_credentials') {
           if (uncertain.current === password) {
-            const { error } = await supabase.auth.signInWithPassword({ email, password })
+            const { error } = await supabase.auth.signInWithPassword({ email, password, options: await humanCheck() })
             if (!error) return done()
           }
           return { current: 'current_password_invalid' }

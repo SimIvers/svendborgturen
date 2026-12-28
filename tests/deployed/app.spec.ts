@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test'
 // Runs against the real versions, so it must never change anything there or use a member's account. It doesn't look
 // at the Danish text either, because the live version can be older than this file.
 
+// Cloudflare's check would see that this is a program, and ask it to prove that it is a person.
+test.beforeEach(({ page }) => page.route('https://challenges.cloudflare.com/**', (route) => route.abort()))
+
 test('the app opens, and its database answers someone who signs in', async ({ page }) => {
   const crashes: string[] = []
   page.on('pageerror', ({ message }) => crashes.push(message))
@@ -16,8 +19,8 @@ test('the app opens, and its database answers someone who signs in', async ({ pa
   const answer = page.waitForResponse((response) => response.url().includes('/auth/v1/token') && response.request().method() === 'POST')
   await page.locator('button[type="submit"]').click()
 
-  // "Wrong email or password" can only come from a sign-in service that works.
-  expect(await (await answer).text()).toContain('invalid_credentials')
+  // Both answers can only come from a sign-in service that works: "wrong email or password", and "not a person".
+  expect(await (await answer).text()).toMatch(/invalid_credentials|captcha_failed/)
   await expect(page.getByRole('alert')).toBeVisible()
   expect(crashes).toEqual([])
 })
