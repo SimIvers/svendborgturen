@@ -6,7 +6,7 @@
 -- previous app may fail: a member books a seat, and then sees how to reach the driver and where to meet
 -- previous app may fail: the driver sees who has booked and how to reach them
 -- previous app may fail: a driver cancels a trip with a message, and can still reach the passengers
--- previous app may fail: a driver sees which trips are cancelled, and who won’t hear about it
+-- previous app may fail: a driver sees which trips are cancelled
 -- previous app may fail: a passenger sees that the seat is given up, and the driver to call
 -- previous app may fail: a reminder stays in view while the member looks for trips
 -- previous app may fail: a driver who changes a trip sees the passengers without notifications
