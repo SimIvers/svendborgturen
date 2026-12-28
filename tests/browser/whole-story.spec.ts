@@ -58,12 +58,12 @@ test('people with an Android and an iPhone sign up, share a trip and hear about 
   const passenger = await newMember(browser, passengersPhone)
   const driver = await newMember(chrome, driversPhone)
 
-  // The driver posts a trip, and the passenger hears about it.
+  // The driver posts a trip that leaves within 24 hours, and the passenger hears about it.
   await driver.page.goto('/')
   await driver.page.getByRole('link', { name: 'Tilbyd tur' }).click()
   await driver.page.getByRole('button', { name: /^Dato/ }).click()
   await driver.page.getByRole('dialog').getByRole('button', { name: 'Tirsdag 3. marts' }).click()
-  await driver.page.getByRole('combobox', { name: 'Time' }).selectOption('07')
+  await driver.page.getByRole('combobox', { name: 'Time' }).selectOption('05')
   await driver.page.getByRole('combobox', { name: 'Minut' }).selectOption('30')
   await driver.page.getByRole('combobox', { name: /ssted$/ }).fill('Møllergade 12, 5700 Svendborg')
   await driver.page.getByRole('option', { name: 'Møllergade 12, 5700 Svendborg' }).click()
@@ -90,9 +90,9 @@ test('people with an Android and an iPhone sign up, share a trip and hear about 
   await press(driver.page, 'Gem ændringer')
   await expect(heading(driver.page, 'Mine ture')).toBeVisible()
   const changed = (await nextMinute()).toPassenger
-  expect(changed?.body).toContain('07.45')
+  expect(changed?.body).toContain('05.45')
   await passenger.page.goto(changed!.open)
-  await expect(card(passenger.page, driver.name)).toContainText('07.45')
+  await expect(card(passenger.page, driver.name)).toContainText('05.45')
 
   // The car breaks down.
   await card(driver.page, passenger.name).getByRole('button', { name: /^Aflys turen/ }).click()
