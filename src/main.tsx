@@ -15,7 +15,8 @@ createRoot(document.getElementById('root')!, {
   onCaughtError: (error) => window.reportError(error),
 }).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* Otherwise a new address waits for other updates, and someone who has just signed up could skip the last step. */}
+    <BrowserRouter useTransitions={false}>
       <App />
     </BrowserRouter>
   </StrictMode>,
