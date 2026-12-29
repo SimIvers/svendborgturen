@@ -36,6 +36,8 @@ export default defineConfig(({ command, mode, isPreview }) => {
       },
     ],
     // Publishes the readable code next to the app, so that error reports can point to it. The code is public anyway.
-    build: { sourcemap: true },
+    // The oldest browsers the app is made for. This rewrites newer ways of writing code, but it can't add what a
+    // browser lacks (src/olderPhones.ts) or rewrite a search pattern. So a test opens the app in an old one.
+    build: { sourcemap: true, target: ['safari15.4', 'chrome111'] },
   }
 })

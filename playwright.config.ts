@@ -18,7 +18,7 @@ const host = (version: string, address: string, more = {}) => ({
 })
 
 /** These have a project of their own below. Only the test version has the check for people, so that both ways are tried. */
-const special = ['whole-story.spec.ts', 'test-version.spec.ts', 'human-check.spec.ts']
+const special = ['whole-story.spec.ts', 'test-version.spec.ts', 'human-check.spec.ts', 'older-iphone.spec.ts']
 
 export default defineConfig({
   testDir: 'tests/browser',
@@ -41,6 +41,8 @@ export default defineConfig({
     { name: 'iphone', use: { ...iphone, baseURL: live }, testIgnore: special },
     // Opens an Android phone by itself too.
     { name: 'whole story', use: { ...iphone, baseURL: live }, testMatch: 'whole-story.spec.ts' },
+    // Uses an old engine in a container of its own, and only borrows the app and the database from here.
+    { name: 'older iphone', use: { baseURL: live }, testMatch: 'older-iphone.spec.ts' },
     { name: 'test version', use: { ...android, baseURL: test }, testMatch: ['test-version.spec.ts', 'human-check.spec.ts'] },
   ],
   webServer: [host('live', live), host('test', test, { VITE_TURNSTILE_SITE_KEY: 'made-up-site-key' })],

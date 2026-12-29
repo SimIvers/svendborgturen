@@ -91,7 +91,9 @@ jobs:
       - *install
       - run: npx playwright install --with-deps webkit chromium
       - run: npm run db:start
-      - run: npm run test:browser -- --project iphone --project "whole story"
+      # An iPhone that no longer gets updates, see tests/browser/older-iphone.spec.ts. Fetched first, so the test doesn't wait.
+      - run: docker pull --quiet mcr.microsoft.com/playwright:v1.20.0-focal
+      - run: npm run test:browser -- --project iphone --project "older iphone" --project "whole story"
       - *evidence
 
   previous:
