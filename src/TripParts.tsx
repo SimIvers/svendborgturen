@@ -6,6 +6,7 @@ import { Logo } from './Logo'
 import { text } from './text'
 import { dayName, dayOf, dayTitle, timeOf } from './time'
 import type { Direction, Person, Trip } from './trips'
+import { keepOpen } from './useNewRelease'
 
 /** The title of a tab with trips, and the way to offer one. */
 export function TripsTitle({ children }: { children: string }) {
@@ -164,14 +165,14 @@ export function TellYourself({ people }: { people: Person[] }) {
   if (!unreached[0]!.phone) {
     const { title, explanation } = text.withoutNotifications.later
     return (
-      <section className="note tell-yourself" aria-labelledby={id}>
+      <section {...keepOpen} className="note tell-yourself" aria-labelledby={id}>
         <h2 id={id}>{title}</h2>
         <p>{explanation(names)}</p>
       </section>
     )
   }
   return (
-    <section className="note urgent tell-yourself" aria-labelledby={id}>
+    <section {...keepOpen} className="note urgent tell-yourself" aria-labelledby={id}>
       <h2 id={id}>{text.withoutNotifications.title}</h2>
       <p>{text.withoutNotifications.explanation(names)}</p>
       {unreached.map((person, index) => (

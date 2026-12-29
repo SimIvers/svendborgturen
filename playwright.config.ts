@@ -13,7 +13,7 @@ const { url, publicKey } = JSON.parse(process.env.TEST_DATABASE)
 const host = (version: string, address: string, more = {}) => ({
   command: `npm run build:${version} && npx wrangler dev --env ${version} --ip 127.0.0.1 --port ${new URL(address).port} --inspector-port 0 --persist-to .wrangler/${version}`,
   url: address,
-  env: { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLIC_KEY: publicKey, VITE_ADDRESS_SEARCH_CODE: 'made-up-code', VITE_SENTRY_DSN: 'https://made-up-key@reports.example.com/42', ...more },
+  env: { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLIC_KEY: publicKey, VITE_ADDRESS_SEARCH_CODE: 'made-up-code', VITE_SENTRY_DSN: 'https://made-up-key@reports.example.com/42', VITE_RELEASE: 'made-up-release', ...more },
   reuseExistingServer: false,
 })
 

@@ -14,6 +14,7 @@ import {
 import { useNavigate } from 'react-router'
 import { BackIcon } from './icons'
 import { text, type Problem } from './text'
+import { keepOpen } from './useNewRelease'
 
 /** The problem with each field, by the field's name. `form` is for a problem with no field of its own. */
 export type Problems = Record<string, Problem | undefined>
@@ -85,7 +86,7 @@ export function Form({ title, intro, step, back, submitLabel, danger, onSubmit, 
         </h1>
         {intro && <p>{intro}</p>}
       </div>
-      <form ref={form} noValidate onSubmit={submit}>
+      <form {...keepOpen} ref={form} noValidate onSubmit={submit}>
         <ProblemsContext value={{ problems, solved }}>{children}</ProblemsContext>
         <div className="actions">
           {problems.form && <ProblemText problem={problems.form} />}

@@ -2,12 +2,27 @@
 # Checks that the app from before a change still works with the database from after it, so that the release can be
 # undone (docs/releases.md). Also puts the new database rules on top of saved trips and bookings, as a release does.
 #   scripts/check-previous-app.sh [commit to compare with, usually the one before]
-# It rebuilds the database on this computer. GitHub runs it on every pull request.
+#   scripts/check-previous-app.sh live
+# With "live" it compares with what members have now, which can be many changes behind.
+# It rebuilds the database on this computer. GitHub runs it both ways on every pull request.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-previous=$(git rev-parse "${1:-HEAD^1}")
 folder=supabase/migrations
+if [ "${1:-}" = live ]; then
+  if ! previous=$(scripts/live-release.sh https://svendborgturen.dk); then
+    # It must still be possible to merge what repairs live. The daily check tells the owner that live is down.
+    echo "::warning::Live doesn't say which release it is, so this change is only compared with the last merged one."
+    exit 0
+  fi
+  if [ "$previous" = "$(git rev-parse HEAD^1)" ]; then
+    echo "Live has the last merged change, so the other check covers it."
+    exit 0
+  fi
+  echo "Live was made from $previous"
+else
+  previous=$(git rev-parse "${1:-HEAD^1}")
+fi
 
 stop() {
   echo "::error::$1"

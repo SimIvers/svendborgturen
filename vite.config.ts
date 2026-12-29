@@ -27,6 +27,13 @@ export default defineConfig(({ command, mode, isPreview }) => {
           this.emitFile({ type: 'asset', fileName: 'offline.html', source: offlinePage() })
         },
       },
+      {
+        // For open apps (src/useNewRelease.ts), and for checking what is live (scripts/live-release.sh).
+        name: 'release-name',
+        generateBundle() {
+          if (env.VITE_RELEASE) this.emitFile({ type: 'asset', fileName: 'release.txt', source: env.VITE_RELEASE })
+        },
+      },
     ],
     // Publishes the readable code next to the app, so that error reports can point to it. The code is public anyway.
     build: { sourcemap: true },
