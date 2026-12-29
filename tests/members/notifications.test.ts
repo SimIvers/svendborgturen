@@ -874,8 +874,9 @@ test('nobody can open the tables behind notifications', async () => {
 describe('the owner', () => {
   beforeEach(async () => {
     // What people did in other tests looks like misuse, and would be warned about here.
-    for (const table of ['trips', 'recent_drivers']) {
-      const { error } = await owner.from(table).delete().not('driver_id', 'is', null)
+    // Also on trips that have lost their driver, because the driver deleted their account.
+    for (const [table, column] of [['trips', 'id'], ['recent_drivers', 'driver_id']] as const) {
+      const { error } = await owner.from(table).delete().not(column, 'is', null)
       if (error) throw error
     }
   })
