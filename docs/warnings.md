@@ -7,6 +7,7 @@ The owner gets an email when something breaks. The app and the small program at 
 | A technical name, such as **TypeError** | The app or the program has crashed: there is a mistake in the code | At once from the app. Within half an hour from the program |
 | **Notifications are not reaching members** | At least one notification has failed five times, or has waited half an hour without a try | 15 to 60 minutes after the first failure |
 | **Emails can not be sent** | Someone asked for a code, and it could not be emailed. Or the email service refused our key or a warning about an unused account during the night. See [Emails](emails.md) | At once |
+| **Feedback from the app can not be sent to GitHub** | A member sent a bug or an idea, and GitHub didn't take it. The key has probably run out. See [Feedback](feedback.md) | At once |
 | **A regular job has not run on time** | The job named in the email didn't finish when it should | Depends on the job. For `use_the_database`, 13 hours after it last ran. For `clean_up`, 49 hours. For `backup`, 30 hours, and for `closed_accounts`, 7 hours (see [Backups](backups.md)). `daily_check` means that the [daily check](testing.md#4-every-morning) found something wrong: open its newest run at GitHub to see what |
 | **Someone has cancelled or left many trips** | One member has cancelled or left at least 5 trips in 7 days. See [Misuse](misuse.md) | Within half an hour, at most once a day |
 | **Someone has booked with many drivers** | One member has booked with 10 different drivers in 7 days, so they can't book with any new ones for now. See [Misuse](misuse.md) | Within half an hour, at most once a day |
@@ -62,8 +63,8 @@ In the project's **Settings**, open **Security & Privacy**.
 ### 5. Try each warning
 
 1. Open [Try the warnings](https://github.com/SimIvers/svendborgturen/actions/workflows/try-warnings.yml), press **Run workflow**, choose **test**, and press the green **Run workflow** button.
-2. Seven problems should arrive by email, one for each row in the table at the top. Some of them may share an email, so count the problems and not the emails. Give it half an hour.
-3. In Sentry, press **Resolve** on the six that say `only_a_try`. The one about `program-at-cloudflare` ends by itself within half an hour.
+2. Eight problems should arrive by email, one for each row in the table at the top. Some of them may share an email, so count the problems and not the emails. Give it half an hour.
+3. In Sentry, press **Resolve** on the seven that say `only_a_try`. The one about `program-at-cloudflare` ends by itself within half an hour.
 4. Do the same with **live**, but only once the live version sends reports. Otherwise Sentry starts waiting for signs of life that don't come.
 
 No emails? Look under **Issues** in Sentry. If the problems are there, check the alert in part 3. If not, open the run at GitHub and see what it says.

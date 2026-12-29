@@ -9,6 +9,8 @@ Anyone with an email address can join. These rules make it hard to collect other
 | A driver can post **one trip a day in each direction** | The app asks them to change the trip they have. A cancelled trip counts only if someone had booked it |
 | **Rapportér misbrug** (report misuse) on trips with others on them | It opens an email to hej@svendborgturen.dk with the trip already written in it |
 
+A member can also send at most 5 bugs or ideas a day, see [Feedback](feedback.md).
+
 Leaving and cancelling are never limited, because people must always be able to say that they are not coming.
 
 Deleting the account and joining again with the same email doesn't start the count of drivers over. Someone with several emails can still get around the limit.

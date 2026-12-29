@@ -22,7 +22,8 @@
       "vars": { "APP_ADDRESS": "https://svendborgturen-test.simon-sport.workers.dev" },
       "assets": {
         "directory": "dist/test",
-        // Supabase calls one when someone needs a code, and the owner's dashboard the other. The rest belongs to the app.
+        // Supabase calls one when someone needs a code, the owner's dashboard another, and the app the one for feedback.
+        // The rest belongs to the app.
         "run_worker_first": ["/api/*"],
         // The app chooses the screen itself, so every address opens the same page.
         "not_found_handling": "single-page-application"
@@ -34,7 +35,8 @@
       "vars": { "APP_ADDRESS": "https://svendborgturen.dk" },
       "assets": {
         "directory": "dist/live",
-        // Supabase calls one when someone needs a code, and the owner's dashboard the other. The rest belongs to the app.
+        // Supabase calls one when someone needs a code, the owner's dashboard another, and the app the one for feedback.
+        // The rest belongs to the app.
         "run_worker_first": ["/api/*"],
         // The app chooses the screen itself, so every address opens the same page.
         "not_found_handling": "single-page-application"

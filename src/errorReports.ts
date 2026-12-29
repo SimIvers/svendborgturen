@@ -16,6 +16,7 @@ export interface Reporter {
 const warnings = {
   notifications_failing: 'Notifications are not reaching members',
   emails_failing: 'Emails can not be sent',
+  feedback_failing: 'Feedback from the app can not be sent to GitHub',
   job_late: 'A regular job has not run on time',
   // Something to look at rather than something broken. The date is sent along, never who it is.
   many_cancellations: 'Someone has cancelled or left many trips',

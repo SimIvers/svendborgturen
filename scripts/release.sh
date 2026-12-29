@@ -74,6 +74,14 @@ if [ -n "${FIGURES_KEY:-}" ] && [[ ! $FIGURES_KEY =~ ^[A-Za-z0-9_-]{32,}$ ]]; th
   echo "::error::FIGURES_KEY must be at least 32 letters and digits. See docs/statistics.md."
   exit 1
 fi
+# Lets members' feedback into the list at GitHub. The app works without it, but asks them to write an email instead.
+if [ -n "${FEEDBACK_TOKEN:-}" ] && [[ ! $FEEDBACK_TOKEN =~ ^github_pat_[A-Za-z0-9_]+$ ]]; then
+  echo "::error::FEEDBACK_TOKEN must be a fine-grained token from GitHub, which starts with github_pat_. See docs/feedback.md."
+  exit 1
+fi
+if [ -z "${FEEDBACK_TOKEN:-}" ]; then
+  echo "::warning::FEEDBACK_TOKEN is missing, so members of the $version version may not be able to send feedback. See docs/feedback.md."
+fi
 for name in BREVO_API_KEY EMAIL_HOOK_SECRET; do
   if [ -z "${!name:-}" ]; then
     echo "::warning::$name is missing, so the $version version may not be able to send emails. See docs/emails.md."
@@ -84,7 +92,7 @@ if [ "$version" = test ] && [ -z "${ALLOWED_EMAILS:-}" ]; then
 fi
 # The values are read from the environment, so that they are never part of a command that others could see.
 jq '. + ({BREVO_API_KEY: env.BREVO_API_KEY, EMAIL_HOOK_SECRET: env.EMAIL_HOOK_SECRET, ALLOWED_EMAILS: env.ALLOWED_EMAILS,
-  FIGURES_KEY: env.FIGURES_KEY}
+  FIGURES_KEY: env.FIGURES_KEY, FEEDBACK_TOKEN: env.FEEDBACK_TOKEN}
   | with_entries(select((.value // "") != "")))' "$new_keys/secrets.json" >"$new_keys/all-secrets.json"
 
 # Where error reports go. The app works without it.

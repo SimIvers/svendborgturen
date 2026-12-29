@@ -952,6 +952,17 @@ form {
   font-size: 0.9375rem;
 }
 
+/* What to know before writing something. */
+.note p + p {
+  margin-top: 8px;
+}
+
+.help a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
 .problem {
   color: var(--warning);
   font-size: 0.9375rem;

@@ -186,6 +186,22 @@ export const text = {
     trip: (direction: string, day: string, time: string, driver?: string) =>
       `${direction}, ${day.toLowerCase()} kl. ${time}${driver ? `, chauffør: ${driver}` : ''}`,
   },
+  /** A bug or an idea from a member, which becomes public at GitHub. */
+  feedback: {
+    open: 'Meld en fejl eller del en idé',
+    title: 'Fejl eller idé',
+    public:
+      'Alle kan læse det, du skriver. Det kommer på en offentlig liste på GitHub, hvor vi holder styr på fejl og idéer. Dit navn følger ikke med.',
+    leaveOut: 'Skriv ikke navne, telefonnumre eller adresser.',
+    kind: 'Hvad gælder det?',
+    kinds: {
+      bug: { name: 'Fejl', words: 'Hvad skete der?', help: 'Fortæl også, hvad du gjorde lige inden. Højst 1000 tegn.' },
+      idea: { name: 'Idé', words: 'Hvad kunne være bedre?', help: 'Højst 1000 tegn.' },
+    },
+    submit: 'Send',
+    private: 'Vil du have svar, eller handler det om et medlem? Så skriv til',
+    sent: 'Tak! Din besked er sendt.',
+  },
   messageHelp: 'Højst 200 tegn.',
   offerTrip: {
     link: 'Tilbyd tur',
@@ -394,6 +410,7 @@ export const text = {
   myProfile: {
     edit: 'Redigér',
     account: 'Konto',
+    improve: 'Gør appen bedre',
     about: 'Om Svendborgturen',
     contact: 'Spørgsmål eller misbrug',
   },
@@ -433,7 +450,7 @@ export const text = {
    */
   privacy: {
     title: 'Sådan bruger vi dine oplysninger',
-    changed: 'Senest ændret 28. december 2026',
+    changed: 'Senest ændret 29. december 2026',
     intro:
       'Vi gemmer kun det, der skal til, for at I kan køre sammen. Vi sælger det ikke, viser ikke reklamer og følger ikke, hvad du laver på nettet.',
     sections: [
@@ -485,6 +502,10 @@ export const text = {
           {
             name: 'Det, du skriver til os',
             text: 'Din e-mail og det, du skriver, så vi kan svare dig.',
+          },
+          {
+            name: 'Fejl og idéer, du sender i appen',
+            text: 'Det, du skriver, og om du bruger iPhone eller Android, så vi kan gøre appen bedre. Det bliver offentligt på GitHub, men uden dit navn. På din konto gemmer vi, hvilken dag du sidst sendte noget, og hvor mange gange den dag, så ingen kan fylde listen op.',
           },
         ],
         after: [
@@ -543,6 +564,10 @@ export const text = {
           },
           { name: 'Fejlrapporter og liste over sendte e-mails', text: 'Cirka en måned.' },
           { name: 'Det, du skriver til os', text: 'Højst et år efter, at vi har svaret.' },
+          {
+            name: 'Fejl og idéer, du sender i appen',
+            text: 'De bliver på den offentlige liste. Skriv til os, hvis noget skal fjernes.',
+          },
         ],
       },
       {
@@ -555,7 +580,7 @@ export const text = {
             text: 'Viser appen, sender beskeder og e-mails videre, og videresender det, du skriver til os. Tjekker også, at du er et menneske, når du logger ind eller beder om en kode. Til det får de din internetadresse og oplysninger om din browser.',
           },
           { name: 'Brevo', text: 'Sender vores e-mails. Ligger i EU.' },
-          { name: 'GitHub', text: 'Opbevarer sikkerhedskopierne. De er låst, så GitHub ikke kan læse dem.' },
+          { name: 'GitHub', text: 'Opbevarer sikkerhedskopierne. De er låst, så GitHub ikke kan læse dem. Viser også den offentlige liste med fejl og idéer.' },
           { name: 'Sentry', text: 'Modtager fejlrapporter, som ligger i Tyskland.' },
           { name: 'Microsoft', text: 'Har den indbakke, hvor det, du skriver til os, lander.' },
           {
@@ -647,6 +672,10 @@ export const text = {
     phone_not_connected: 'Telefonen kunne ikke slå notifikationer til. Tjek dit internet, og prøv igen.',
     not_booked: 'Du har ikke længere en plads på turen.',
     booking_overlaps: 'Du er allerede med på en tur på det tidspunkt. Se dine ture under Mine ture.',
+    feedback_missing: 'Skriv, hvad du vil fortælle.',
+    feedback_too_long: 'Du kan højst skrive 1000 tegn.',
+    feedback_failed: `Vi kunne ikke sende din besked. Prøv igen senere, eller skriv til ${contactEmail}.`,
+    too_much_feedback: `Du kan sende fem beskeder om dagen. Prøv igen i morgen, eller skriv til ${contactEmail}.`,
     test_email_not_allowed: 'Testversionen må ikke skrive til den adresse. Brug en fra listen ALLOWED_EMAILS hos GitHub.',
     no_connection: 'Vi kan ikke få forbindelse. Tjek dit internet, og prøv igen.',
     unknown: 'Noget gik galt. Prøv igen om lidt.',

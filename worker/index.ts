@@ -2,6 +2,7 @@
 import { giveSignOfLife, isWarning, minutesBetweenSigns, reportCrash, warn, type Reporter } from '../src/errorReports'
 import { callDatabase, type Settings } from './database'
 import { NotEmailed, sendCodeEmail, warnUnusedAccounts } from './emails'
+import { passOnFeedback } from './feedback'
 import { giveFigures } from './figures'
 import { NotDelivered, sendNotifications } from './notifications'
 
@@ -10,22 +11,18 @@ const everyMinute = '* * * * *'
 const nightHour = 1
 
 export default {
-  /** Answers the only two addresses that are not files of the app. */
+  /** Answers the only three addresses that are not files of the app. */
   async fetch(request: Request, settings: Settings): Promise<Response> {
     const asked = `${request.method} ${new URL(request.url).pathname}`
     if (asked === 'POST /api/send-email') return sendCodeEmail(request, settings)
     if (asked === 'GET /api/figures') return giveFigures(request, settings)
+    if (asked === 'POST /api/feedback') return passOnFeedback(request, settings, reporterFor(settings))
     return new Response(null, { status: 404 })
   },
 
   /** Runs at the times set in wrangler.jsonc, and is told which of them it is. */
   async scheduled({ cron, scheduledTime }: { cron: string; scheduledTime: number }, settings: Settings) {
-    const reporter: Reporter = {
-      dsn: settings.SENTRY_DSN,
-      version: settings.VERSION ?? 'unknown',
-      release: settings.RELEASE,
-      part: 'program',
-    }
+    const reporter = reporterFor(settings)
     // Something that fails every minute would use up Sentry's free reports, so most runs don't report.
     const isTimeToReport = cron !== everyMinute || new Date(scheduledTime).getUTCMinutes() % minutesBetweenSigns === 0
     let failure: unknown
@@ -56,6 +53,13 @@ export default {
     if (failure) throw failure
   },
 }
+
+const reporterFor = (settings: Settings): Reporter => ({
+  dsn: settings.SENTRY_DSN,
+  version: settings.VERSION ?? 'unknown',
+  release: settings.RELEASE,
+  part: 'program',
+})
 
 /** Supabase pauses a free database that nobody uses for a week. */
 async function useTheDatabase(settings: Settings) {

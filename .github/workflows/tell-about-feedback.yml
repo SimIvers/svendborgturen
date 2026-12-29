@@ -1,0 +1,24 @@
+# Makes GitHub email the owner about feedback from the app. GitHub doesn't email people about what their own account
+# does, and the app adds the issues with the owner's key. Here, GitHub's own helper puts the owner on the issue, and that
+# gives an email. Explained in docs/feedback.md.
+name: Tell about feedback
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  tell:
+    name: Put the owner on the issue
+    if: contains(github.event.issue.labels.*.name, 'needs-triage')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Only the number of the issue is used, never what someone wrote in it.
+      - run: gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/assignees" -f "assignees[]=$GITHUB_REPOSITORY_OWNER"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
