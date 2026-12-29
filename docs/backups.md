@@ -4,10 +4,10 @@ If the live data is lost, the service can be restored from the night before. A c
 
 | What | When | Kept for |
 |---|---|---|
-| **Nightly backup:** members, trips, bookings, messages, and everything needed to sign in again | Every night at about 3:41 (4:41 in summer), after the [clean-up](clean-up.md) | 30 days |
-| **Closed accounts:** which accounts are gone, and which emails can't sign up again | Every hour | 7 days. Each list covers the last 35 days, so only the newest is needed |
+| **Nightly backup:** members, trips, bookings, messages, and everything needed to sign in again | Every night. Planned for 3:41 (4:41 in summer), but GitHub often starts it later in the morning. Always after the [clean-up](clean-up.md) | 30 days |
+| **Closed accounts:** which accounts are gone, and which emails can't sign up again | Several times a day. We ask for every hour, but GitHub leaves most of them out | 7 days. Each list covers the last 35 days, so only the newest is needed |
 
-GitHub deletes the files by itself when the time is up. It often starts jobs late, sometimes by hours.
+GitHub deletes the files by itself when the time is up. It is not punctual, but that does no harm.
 
 **Why the second list?** A backup still has the accounts that were deleted after it was made. Without the list, a restore would bring those people back.
 
@@ -24,7 +24,7 @@ So someone who gets into GitHub can't read the backups. They could do harm in ot
 
 ## If a backup fails
 
-The owner gets an email in two ways: normally from GitHub as soon as a run fails (it writes to whoever added the files), and from [Sentry](warnings.md) if no backup has finished for 30 hours, or no list for 7 hours. The second also covers runs that never started.
+The owner gets an email in two ways: normally from GitHub as soon as a run fails (it writes to whoever added the files), and from [Sentry](warnings.md) if no backup has finished for 36 hours, or no list for 26 hours. The second also covers runs that never started.
 
 Open **Actions** in `svendborgturen-backup`, choose the failed run, and give Claude the text of the error. **Run workflow** makes a new backup at once.
 
@@ -81,7 +81,7 @@ What the restore does by itself before the app opens: it closes the accounts tha
 
 - **Everything since the backup is gone:** new accounts, trips, bookings, cancellations, and changes to a profile. Everyone should check **Mine ture**, and call or text about trips in the next few days.
 - **Everyone has to sign in again**, with the password they had when the backup was made. Notifications start again on each phone once they have.
-- **If the old database was completely lost,** accounts deleted after the newest list was saved are back. That is normally the last hour, or a few hours if GitHub was late. Those people must delete their account again.
+- **If the old database was completely lost,** accounts deleted after the newest list was saved are back. That can be up to about half a day, because GitHub only saves the list every 4 to 11 hours. Those people must delete their account again.
 
 ## For whoever changes the code
 

@@ -55,10 +55,10 @@ case $task in
 
   finished)
     # The job adds itself the first time, so that only a version that has backups gives a warning when one is late.
-    # GitHub often starts jobs late, sometimes by hours.
+    # GitHub starts the nightly job up to 8 hours late, and the hourly one only every 4 to 11 hours (December 2026).
     case ${2:-} in
-      backup) late_after='30 hours' ;;
-      closed_accounts) late_after='7 hours' ;;
+      backup) late_after='36 hours' ;;
+      closed_accounts) late_after='26 hours' ;;
       *) stop "Say which job: backup or closed_accounts." ;;
     esac
     ask "insert into public.jobs (name, late_after) values ('$2', '$late_after')
