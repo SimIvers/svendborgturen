@@ -36,6 +36,8 @@ A *pull request* is a proposed change on GitHub. It can't be merged before these
 
 **Previous app with new database** (`scripts/check-previous-app.sh`) only has work to do when a change touches the database. It fills a database with the previous app, updates it as a release does, and runs all the previous app's Android tests again. It also refuses a change to a migration (a database update) that was already merged. It runs twice: once with the last merged change, and once with the release that is live now, because live can be many changes behind. So something can only be removed from the database once live has an app that no longer uses it. If live doesn't answer, the second run gives a warning and lets the change through, so that live can still be repaired.
 
+The same checks run once more when the change is merged. There, a browser test that fails gets a second try, because it was green on the pull request a moment before. Something that is really broken fails twice.
+
 ## 3. After every release
 
 A robot opens the real address on both kinds of phone (`tests/deployed`). It checks that the app opens, that the database answers, that a stranger can't read anything about members, and that the program at Cloudflare is there. It changes nothing.
@@ -55,6 +57,8 @@ GitHub turns off daily jobs in a public repository after 60 days without changes
 1. Open the red check on the pull request, and find the line with ✘. The name of the test says what no longer works.
 2. For the browser tests, open **Summary** and download **what-failed** at the bottom. It has a picture of the screen, and a recording called `trace.zip` that can be opened on [trace.playwright.dev](https://trace.playwright.dev). They are kept for a week and show only made-up people.
 3. Fix the code. Never delete, skip or weaken a test to make it green.
+
+When this happens in a release, GitHub sends the owner an email called **Run failed**. The release really has stopped, but members rarely notice: live is only affected if **Live version** or **Try the live version** is red. Open the run to see which.
 
 ## What a person still has to try
 

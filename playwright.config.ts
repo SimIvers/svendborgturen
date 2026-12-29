@@ -25,6 +25,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // GitHub's computers are sometimes half as fast. Each step in a test still has only 5 seconds.
   timeout: process.env.CI ? 30_000 : 15_000,
+  // A release repeats tests that were green on the pull request, so one that fails gets a second try there.
+  // Something that is really broken fails twice. A pull request gets no second try, so that unsteady tests are mended.
+  retries: ['push', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME ?? '') ? 1 : 0,
   globalSetup: './tests/browser/setup.ts',
   reporter: 'list',
   use: {

@@ -16,7 +16,7 @@ There are two copies of the app. They share no database, keys or data.
 2. Open [Release](https://github.com/SimIvers/svendborgturen/actions/workflows/release.yml) and choose the newest run. The box **Test version** has a link. Try the change on your phone.
 3. Happy with it? In the same run, press **Review deployments**, tick **live**, and press **Approve and deploy**.
 
-Not happy? Don't approve. Live stays as it is. Approve only the newest run: an older one stops by itself if something newer has been merged.
+Not happy? Don't approve. Live stays as it is. Approve only the newest run: an older one stops by itself if something newer has been merged. Approving an older one gives a "Run failed" email.
 
 Each release updates the database first and the app after that. If the database can't be updated, the release stops and the old app stays.
 
