@@ -117,7 +117,8 @@ jobs:
     name: Try the test version
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Fetching the browsers usually takes half a minute, but has taken a quarter of an hour on a bad day at GitHub.
+    timeout-minutes: 30
     steps:
       - *checkout
       - *node
@@ -172,7 +173,7 @@ jobs:
     name: Try the live version
     needs: live
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - *checkout
       - *node
