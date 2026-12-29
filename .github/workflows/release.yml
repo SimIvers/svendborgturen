@@ -35,9 +35,34 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+  # When two changes are merged close together, the first one has nothing left to do. It ends quietly here,
+  # because a red run would email the owner about a problem that isn't there.
+  newest:
+    name: Is this the newest change?
+    needs: [checks, protections]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      answer: ${{ steps.look.outputs.answer }}
+    steps:
+      - id: look
+        run: |
+          newest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f 1)
+          if [ -z "$newest" ]; then
+            echo "::error::GitHub did not say which change is the newest."
+            exit 1
+          fi
+          if [ "$newest" = "$GITHUB_SHA" ]; then
+            echo "answer=yes" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::Something newer has been merged since, so this release stops here. Use the newest one."
+            echo "answer=no" >>"$GITHUB_OUTPUT"
+          fi
+
   test:
     name: Test version
-    needs: [checks, protections]
+    needs: newest
+    if: needs.newest.outputs.answer == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
