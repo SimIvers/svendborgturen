@@ -40,7 +40,7 @@ The app knows one route, with a fixed station at one end.
 | The name of the station and the directions | `src/text.ts` |
 | The travel time of 40 minutes | `src/time.ts`, and the function for the arrival time in `supabase/migrations/20261227140000_trips.sql` |
 | Which municipalities the address search covers, and the postcode shown first | `src/addresses.ts` |
-| Danish phone numbers with 8 digits | `supabase/migrations/20261227220000_danish_phones_and_no_emails.sql` |
+| Danish phone numbers with 8 digits | `src/details.ts` and `supabase/migrations/20261227220000_danish_phones_and_no_emails.sql` |
 
 In the code and the database, the directions are called `to_nyborg` and `from_nyborg`. Members never see those names, so the easiest is to leave them. The address search only knows Danish addresses, and the rules follow Danish time. Another country needs more work.
 
