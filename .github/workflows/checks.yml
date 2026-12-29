@@ -93,20 +93,25 @@ jobs:
       - *evidence
 
   previous:
-    name: Previous app with new database
+    name: Previous app with new database (${{ matrix.previous }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The commit before, which is what main holds without this change. And what members have now.
+        previous: [HEAD^1, live]
     steps:
       - *ports
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 2 # Also the commit before, which is what main holds without this change.
+          fetch-depth: 0 # The whole history, because live can be many changes behind.
       - *node
       - *install
       - run: npx playwright install --with-deps chromium
       - *age
-      - run: scripts/check-previous-app.sh
+      - run: scripts/check-previous-app.sh '${{ matrix.previous }}'
 
   # One name for the three above, because GitHub's rules for main ask for "Browser tests".
   browser:

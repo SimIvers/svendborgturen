@@ -34,7 +34,7 @@ A *pull request* is a proposed change on GitHub. It can't be merged before these
 
 **The whole story** (`tests/browser/whole-story.spec.ts`) is an *end-to-end test*: it takes no shortcuts. One person with an Android phone and one with an iPhone sign up with an emailed code. One posts a trip, the other gets the notification and books, the time changes, and the trip is cancelled. The program that sends notifications at Cloudflare does the sending. It finds parts that work alone but not together.
 
-**Previous app with new database** (`scripts/check-previous-app.sh`) only has work to do when a change touches the database. It fills a database with the previous app, updates it as a release does, and runs all the previous app's Android tests again. It also refuses a change to a migration (a database update) that was already merged. It compares with the last merged change. Live may be further behind, so wait with removing something from the database until live has the app that no longer uses it.
+**Previous app with new database** (`scripts/check-previous-app.sh`) only has work to do when a change touches the database. It fills a database with the previous app, updates it as a release does, and runs all the previous app's Android tests again. It also refuses a change to a migration (a database update) that was already merged. It runs twice: once with the last merged change, and once with the release that is live now, because live can be many changes behind. So something can only be removed from the database once live has an app that no longer uses it. If live doesn't answer, the second run gives a warning and lets the change through, so that live can still be repaired.
 
 ## 3. After every release
 

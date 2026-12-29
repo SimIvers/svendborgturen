@@ -20,13 +20,23 @@ Not happy? Don't approve. Live stays as it is. Approve only the newest run: an o
 
 Each release updates the database first and the app after that. If the database can't be updated, the release stops and the old app stays.
 
+### What members notice
+
+Members have either the whole old release or the whole new one.
+
+- **While live is being updated**, for less than a minute, the old app runs on the new database. The checks make sure that this works, see [How the app is tested](testing.md).
+- **Someone who opens the app afterwards** gets the new release.
+- **Someone who already has it open** gets the new release when they come back to the app, for example after locking the phone. It opens itself again on the same screen (`src/useNewRelease.ts`). If they are filling something in, or the screen shows something that is only shown once, it waits until they move on.
+
+A release takes everything that has been merged, so approve it only when all of that is ready for members. A feature that needs several pull requests should not show up in the app before the last of them.
+
 ## Going back to the previous version
 
 1. Open [Go back to the previous version](https://github.com/SimIvers/svendborgturen/actions/workflows/go-back.yml) and press **Run workflow**.
 2. Choose **test** or **live**, and press the green **Run workflow** button.
 3. For live, approve it in the same way as a release.
 
-The old app is back within a minute or two. Reload the page to see it. If GitHub doesn't work, do it at Cloudflare: **Workers & Pages**, choose the app, **Deployments**, the three dots next to the older version, **Rollback**.
+The old app is back within a minute or two. An open app changes when you come back to it, or when you reload the page. If GitHub doesn't work, do it at Cloudflare: **Workers & Pages**, choose the app, **Deployments**, the three dots next to the older version, **Rollback**.
 
 Four things to know:
 

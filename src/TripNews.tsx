@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import { text } from './text'
 import { dayName, dayOf, timeOf } from './time'
 import { useTrips, type TripNews } from './trips'
+import { keepOpen } from './useNewRelease'
 
 /** Where this phone remembers what a member has looked at. The database doesn't know: docs/adr/0001. */
 const placeFor = (memberId: string) => `seen-news-${memberId}`
@@ -61,7 +62,7 @@ export function NewsList({ news }: { news: TripNews[] }) {
   const id = useId()
   if (!news.length) return
   return (
-    <section className="news" aria-labelledby={id}>
+    <section {...keepOpen} className="news" aria-labelledby={id}>
       <h2 id={id}>{text.news.title}</h2>
       <ul>
         {news.map((item) => {

@@ -51,3 +51,8 @@ test('the program that sends emails and notifications is there', { tag: '@after-
   // It refuses, because this doesn't come from Supabase. Before the keys for emails are added, it can't tell: 500.
   expect([401, 500]).toContain(answer.status())
 })
+
+test('the app says which release it is', { tag: '@after-release' }, async ({ request }) => {
+  // Open apps ask for this to find out that they are old, and the check of the previous app to find what is live.
+  expect(await (await request.get('/release.txt')).text()).toMatch(/^[0-9a-f]{40}$/)
+})

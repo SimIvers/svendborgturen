@@ -21,6 +21,7 @@ import { text } from './text'
 import { TripNewsProvider, useNews } from './TripNews'
 import { TurnOnNotifications } from './TurnOnNotifications'
 import { useAccount } from './useAccount'
+import { useNewRelease } from './useNewRelease'
 import { useNotifications } from './useNotifications'
 import { useNotificationTaps } from './useNotificationTaps'
 import { Welcome } from './Welcome'
@@ -28,13 +29,20 @@ import { Welcome } from './Welcome'
 export function App() {
   const { account, refresh } = useAccount()
   useNotificationTaps()
+  const isOpeningAgain = useNewRelease()
   // Anyone can read it, whether they are signed in, halfway through signing up or without a connection.
   const isPrivacy = useLocation().pathname === privacyPage
   return (
     <div className="app" aria-busy={account === 'loading' && !isPrivacy}>
       {isTestVersion && <TestVersionMark />}
       <CatchCrash>
-        {isPrivacy ? <Privacy /> : <AccountScreens account={account} refresh={refresh} />}
+        {isOpeningAgain ? (
+          <Opening />
+        ) : isPrivacy ? (
+          <Privacy />
+        ) : (
+          <AccountScreens account={account} refresh={refresh} />
+        )}
       </CatchCrash>
     </div>
   )

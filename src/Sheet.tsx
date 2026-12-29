@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { keepOpen } from './useNewRelease'
 
 interface SheetProps {
   label: string
@@ -24,6 +25,7 @@ export function Sheet({ label, onClose, locked, children }: SheetProps) {
 
   return (
     <dialog
+      {...keepOpen}
       ref={dialog}
       className="sheet"
       aria-label={label}
