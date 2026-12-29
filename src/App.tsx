@@ -15,6 +15,7 @@ import { forgetClosedReminder, NotificationReminder, useNotificationReminder, ty
 import { OfferTrip } from './OfferTrip'
 import { disconnectPhone, isComputer } from './phone'
 import { Privacy, privacyPage } from './Privacy'
+import { feedbackPage, SendFeedback } from './SendFeedback'
 import { SignIn } from './SignIn'
 import { CodeStep, EmailStep, FinishSignUp } from './SignUp'
 import { isTestVersion, TestVersionMark } from './testVersion'
@@ -121,6 +122,7 @@ function MemberScreens() {
       <Route path="/mine-ture/:id/aendr" element={<ChangeTrip />} />
       <Route path="/min-profil/rediger" element={<EditProfile />} />
       <Route path="/min-profil/adgangskode" element={<ChangePassword />} />
+      <Route path={feedbackPage} element={<SendFeedback />} />
       <Route path="/min-profil/slet" element={<DeleteAccount />} />
       <Route path="*" element={<Navigate to="/find-ture" replace />} />
     </Routes>

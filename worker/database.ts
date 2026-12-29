@@ -21,6 +21,8 @@ export interface Settings {
   ALLOWED_EMAILS?: string
   /** Opens the totals for the owner's dashboard. Also a secret setting, see docs/statistics.md. */
   FIGURES_KEY?: string
+  /** Lets the program add issues at GitHub, for what members write to us. Also a secret setting, see docs/feedback.md. */
+  FEEDBACK_TOKEN?: string
 }
 
 /** Calls one of the database's operations without signing in. */

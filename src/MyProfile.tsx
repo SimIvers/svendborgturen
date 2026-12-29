@@ -12,6 +12,7 @@ import { useTabContext } from './NotificationReminder'
 import { problemWithPassword } from './passwords'
 import { privacyPage } from './Privacy'
 import { problemFrom } from './problems'
+import { feedbackPage } from './SendFeedback'
 import { supabase } from './supabase'
 import { text } from './text'
 import { useProfile } from './useProfile'
@@ -78,6 +79,15 @@ export function MyProfile() {
           </button>
           <Link to={`${page}/slet`} className="row">
             {text.deleteAccount.open}
+            <ForwardIcon />
+          </Link>
+        </div>
+      </section>
+      <section>
+        <h2>{text.myProfile.improve}</h2>
+        <div className="rows">
+          <Link to={feedbackPage} className="row">
+            {text.feedback.open}
             <ForwardIcon />
           </Link>
         </div>

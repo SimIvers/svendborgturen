@@ -185,6 +185,17 @@ export function Field({ name, label, help, ...rest }: FieldProps) {
   )
 }
 
+export function TextArea({ name, label, help, ...rest }: ComponentProps<'textarea'> & { name: string; label: string; help?: string }) {
+  const { input, messages } = useField(name, help)
+  return (
+    <div className="field">
+      <label htmlFor={input.id}>{label}</label>
+      <textarea {...rest} {...input} required />
+      {messages}
+    </div>
+  )
+}
+
 export function PasswordField({ name, label, help, ...rest }: FieldProps) {
   const { input, messages } = useField(name, help)
   const [shown, setShown] = useState(false)

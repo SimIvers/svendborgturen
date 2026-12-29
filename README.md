@@ -8,7 +8,9 @@ Many people in Svendborg drive about 40 minutes to Nyborg to catch the train to 
 
 ## Report a bug or suggest an idea
 
-Open an [issue](https://github.com/SimIvers/svendborgturen/issues/new/choose). Issues are public, so please leave out phone numbers, addresses and other people's names.
+In the app, open **Min profil** and choose **Meld en fejl eller del en idé**. You don't need a GitHub account.
+
+If you have one, you can also open an [issue](https://github.com/SimIvers/svendborgturen/issues/new/choose). Issues are public, so please leave out phone numbers, addresses and other people's names.
 
 Found a way to see or do something that you shouldn't be able to? [Write to us instead](SECURITY.md).
 
@@ -86,7 +88,7 @@ Once a week, Dependabot (GitHub's update helper) opens pull requests with newer 
 
 ## How changes are made
 
-1. Every bug or idea starts as an issue.
+1. Every bug or idea starts as an issue. Those that members send from the app become issues by themselves, see [Feedback](docs/feedback.md).
 2. The change is made on its own branch, starting with a test.
 3. A pull request shows the change, and it is reviewed before it is merged into `main`.
 4. Merging updates the test version. The owner tries it there, and approves it before it goes to the live version.
