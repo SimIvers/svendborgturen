@@ -135,6 +135,14 @@ export const HouseIcon = () => (
   </Icon>
 )
 
+/** A mobile phone. PhoneIcon is for calling. */
+export const DeviceIcon = () => (
+  <Icon>
+    <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+    <path d="M11 18.5h2" />
+  </Icon>
+)
+
 /** Apple's sign for sharing. */
 export const ShareIcon = () => (
   <Icon>

@@ -79,10 +79,45 @@ label {
 /* The app is made for phones. On a wider screen it stays phone-wide in the middle. */
 .app {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  min-height: 100dvh;
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
+}
+
+/* Fills the window. The app takes what the note for computers leaves. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Only on a computer. Across the whole window, so it belongs to the page and not to the screen below. */
+.computer-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 20px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.computer-note svg {
+  flex: none;
+}
+
+.computer-note p {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.computer-note p:first-child {
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .screen {

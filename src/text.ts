@@ -24,6 +24,12 @@ export const text = {
   community:
     'Svendborgturen er et fællesskab for nemmere og grønnere pendling. Det koster ikke noget at være med eller at køre med, men tag gerne snacks og dårlige jokes med som passager.',
   contactEmail,
+  /** Only on a computer, above every screen. */
+  computer: {
+    title: 'Svendborgturen er optimeret til telefon',
+    explanation: (address: string) =>
+      `Åbn ${address} på din telefon. Der kan du også gemme den som app på hjemmeskærmen. Du kan godt fortsætte her på computeren.`,
+  },
   tabs: {
     label: 'Faner',
     findTrips: 'Find ture',
