@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { ChangeTrip } from './ChangeTrip'
+import { ComputerNote } from './ComputerNote'
 import { CatchCrash } from './CrashMessage'
 import { DeleteAccount } from './DeleteAccount'
 import { FindTrips } from './FindTrips'
@@ -12,7 +13,7 @@ import { ChangePassword, EditProfile, MyProfile } from './MyProfile'
 import { MyTrips } from './MyTrips'
 import { forgetClosedReminder, NotificationReminder, useNotificationReminder, type TabContext } from './NotificationReminder'
 import { OfferTrip } from './OfferTrip'
-import { disconnectPhone } from './phone'
+import { disconnectPhone, isComputer } from './phone'
 import { Privacy, privacyPage } from './Privacy'
 import { SignIn } from './SignIn'
 import { CodeStep, EmailStep, FinishSignUp } from './SignUp'
@@ -33,18 +34,21 @@ export function App() {
   // Anyone can read it, whether they are signed in, halfway through signing up or without a connection.
   const isPrivacy = useLocation().pathname === privacyPage
   return (
-    <div className="app" aria-busy={account === 'loading' && !isPrivacy}>
-      {isTestVersion && <TestVersionMark />}
-      <CatchCrash>
-        {isOpeningAgain ? (
-          <Opening />
-        ) : isPrivacy ? (
-          <Privacy />
-        ) : (
-          <AccountScreens account={account} refresh={refresh} />
-        )}
-      </CatchCrash>
-    </div>
+    <>
+      {isComputer && <ComputerNote />}
+      <div className="app" aria-busy={account === 'loading' && !isPrivacy}>
+        {isTestVersion && <TestVersionMark />}
+        <CatchCrash>
+          {isOpeningAgain ? (
+            <Opening />
+          ) : isPrivacy ? (
+            <Privacy />
+          ) : (
+            <AccountScreens account={account} refresh={refresh} />
+          )}
+        </CatchCrash>
+      </div>
+    </>
   )
 }
 

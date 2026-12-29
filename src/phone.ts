@@ -10,6 +10,13 @@ const isApple =
 /** Anything that isn't an iPhone is shown the guide for Android first. */
 export const brand: Brand = isApple ? 'iphone' : 'android'
 
+/**
+ * A computer has a mouse or a touchpad. Some phones and tablets say that they have one too, so they are ruled out by
+ * name, and a phone that asks for the computer version of a page is ruled out by its touch screen.
+ */
+export const isComputer =
+  !isApple && !/Android/.test(navigator.userAgent) && matchMedia('(hover: hover) and (pointer: fine)').matches
+
 /** Whether the app was opened from the home screen, and not in a browser. */
 export const isInstalled = () =>
   matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true)
