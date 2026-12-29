@@ -85,9 +85,13 @@ That address gives eight totals and nothing else: `sign_ups`, `members`, `trips_
 
 The address only answers someone who has the right key. Without a key, it is closed. To open it:
 
-1. Let your password manager make a password of **40 letters and digits, without symbols**. This is the key. Never send it in a chat or an email.
+1. Make the key: 40 random letters and digits, without symbols. On a Mac, open **Terminal**, paste this line and press Enter. It makes a key and copies it without showing it. Paste it in both places below before you copy anything else, and never send it in a chat or an email.
+
+   ```bash
+   openssl rand -hex 20 | tr -d '\n' | pbcopy
+   ```
 2. At GitHub, open [Environments](https://github.com/SimIvers/svendborgturen/settings/environments), choose `live`, press **Add environment secret**, name it `FIGURES_KEY` and paste the key.
-3. At claude.ai, open the project's settings, then the cloud environment, and add a **network secret** for `svendborgturen.dk` with the same key. Claude can then use the key without seeing it.
+3. At claude.ai, open the project's settings, then the cloud environment, and open **Network secrets** and add a secret with `svendborgturen.dk` under **Allowed websites** and the same key as the **Value**. Claude can then use the key without seeing it.
 4. Approve the next release to live. The key works from then on.
 
 To close the address again, delete the secret `FIGURES_KEY` at Cloudflare: open the app `svendborgturen`, **Settings**, **Variables and Secrets**. Delete it at GitHub too, or the next release puts it back.

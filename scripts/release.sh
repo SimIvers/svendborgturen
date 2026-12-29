@@ -70,7 +70,9 @@ if [ -n "${EMAIL_HOOK_SECRET:-}" ] && [[ ! $EMAIL_HOOK_SECRET =~ ^v1,whsec_[A-Za
   exit 1
 fi
 # Opens the totals for the owner's dashboard, so it must be too long to guess. The app works without it.
-if [ -n "${FIGURES_KEY:-}" ] && [[ ! $FIGURES_KEY =~ ^[A-Za-z0-9_-]{32,}$ ]]; then
+# A copied key often ends with a line break that nobody sees, so that is left out.
+FIGURES_KEY=$(printf %s "${FIGURES_KEY:-}")
+if [ -n "$FIGURES_KEY" ] && [[ ! $FIGURES_KEY =~ ^[A-Za-z0-9_-]{32,}$ ]]; then
   echo "::error::FIGURES_KEY must be at least 32 letters and digits. See docs/statistics.md."
   exit 1
 fi
