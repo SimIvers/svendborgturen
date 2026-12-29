@@ -1,9 +1,10 @@
-# Saves the list of closed accounts every hour, so that a restore doesn't bring them back. Explained in docs/backups.md
+# Saves the list of closed accounts several times a day, so that a restore doesn't bring them back. Explained in docs/backups.md
 # of https://github.com/SimIvers/svendborgturen, where this file comes from (backup/workflows).
 name: Closed accounts
 
 on:
   schedule:
+    # GitHub leaves most of these out: in practice it runs every 4 to 11 hours.
     - cron: '23 * * * *'
   workflow_dispatch:
 

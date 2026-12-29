@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, inject, test } from 'vitest'
+import { makeSenderKeys } from '../../scripts/make-sender-keys'
 import { localConnection, type Connection } from '../../supabase/local/connection'
 import { address, connect, createMember, details, madeUpName } from '../made-up-people'
 
@@ -202,16 +203,32 @@ describe('after a restore', () => {
   })
 })
 
-test('the owner is warned when a backup is late, but only once backups have been set up', async () => {
-  const row = async () => (await owner.from('jobs').select().eq('name', 'backup')).data!
-  await owner.from('jobs').delete().eq('name', 'backup')
-  expect(await row()).toEqual([])
+// GitHub starts these jobs up to 11 hours late, and leaves many of the hourly ones out. That is no reason for an email.
+test.each([
+  { job: 'backup', stillFine: 35, late: 37 },
+  { job: 'closed_accounts', stillFine: 25, late: 27 },
+])('the owner is warned when $job is really late, but only once backups have been set up', async ({ job, stillFine, late }) => {
+  const sender = await makeSenderKeys()
+  const { error } = await owner.from('sender').upsert(sender.row)
+  if (error) throw error
+  const isLate = async (hoursAgo: number) => {
+    const finished_at = new Date(Date.now() - hoursAgo * 60 * 60_000).toISOString()
+    await owner.from('jobs').update({ finished_at }).eq('name', job)
+    return reported()
+  }
+  const reported = async () => {
+    const { data, error } = await owner.rpc('problems_to_report', { sender_key: sender.secrets.SENDER_KEY })
+    if (error) throw error
+    return data.some((problem: { job: string }) => problem.job === job)
+  }
+  await owner.from('jobs').delete().eq('name', job)
+  expect(await reported()).toBe(false)
 
-  await backup('finished', 'backup')
-  expect(await row()).toMatchObject([{ late_after: '30:00:00' }])
-  await owner.from('jobs').update({ finished_at: '2026-12-01T00:00:00Z' }).eq('name', 'backup')
+  await backup('finished', job)
+  expect(await isLate(stillFine)).toBe(false)
+  expect(await isLate(late)).toBe(true)
 
-  await backup('finished', 'backup')
-  expect(Date.parse((await row())[0].finished_at)).toBeGreaterThan(Date.now() - 60_000)
-  await owner.from('jobs').delete().eq('name', 'backup')
+  await backup('finished', job)
+  expect(await reported()).toBe(false)
+  await owner.from('jobs').delete().eq('name', job)
 })
