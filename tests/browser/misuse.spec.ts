@@ -30,11 +30,11 @@ test('a passenger sees the numbers from 24 hours before departure, and is told s
   await postTrips(driver, now, [tomorrow])
   await signInNewMember(page)
   await page.getByRole('article').filter({ hasText: driver }).getByRole('button', { name: 'Book plads' }).click()
-  await expect(page.getByRole('dialog')).toContainText('fra 24 timer før afgang også dit telefonnummer')
+  await expect(page.getByRole('dialog')).toContainText('og 24 timer før afgang også dit telefonnummer')
   await page.getByRole('dialog').getByRole('button', { name: 'Book plads' }).click()
 
   await expect(joined(page)).toContainText(driver)
-  await expect(joined(page)).toContainText('Du kan se telefonnummer og husnummer fra 24 timer før afgang.')
+  await expect(joined(page)).toContainText('Du kan se telefonnummer og husnummer 24 timer før afgang.')
   await expect(joined(page).getByRole('listitem').first()).toHaveText('07.30Møllergade, 5700\u00a0Svendborg')
   await expect(page.getByRole('link', { name: /^(Ring|Send sms) til/ })).toHaveCount(0)
   // The driver gets no notifications, and nobody can call yet.
@@ -59,7 +59,7 @@ test('a driver is told when the numbers come, also after cancelling', async ({ p
   await openMyTrips(page, login)
 
   await expect(driving(page)).toContainText(passenger)
-  await expect(driving(page)).toContainText('Du kan se telefonnumre fra 24 timer før afgang.')
+  await expect(driving(page)).toContainText('Du kan se telefonnumre 24 timer før afgang.')
   await expect(driving(page).getByRole('listitem').first()).toContainText('Møllergade 12')
   await expect(page.getByRole('link', { name: /^(Ring|Send sms) til/ })).toHaveCount(0)
   await expectAccessible(page)
@@ -68,7 +68,7 @@ test('a driver is told when the numbers come, also after cancelling', async ({ p
   await page.getByRole('dialog').getByRole('button', { name: 'Aflys turen' }).click()
 
   await expect(driving(page)).toContainText('Dem, der ikke får notifikationer, ser det først, når de åbner appen.')
-  await expect(driving(page)).toContainText('Du kan se telefonnumre fra 24 timer før afgang.')
+  await expect(driving(page)).toContainText('Du kan se telefonnumre 24 timer før afgang.')
   await expect(page.getByRole('link', { name: /^(Ring|Send sms) til/ })).toHaveCount(0)
   await expectAccessible(page)
 })
