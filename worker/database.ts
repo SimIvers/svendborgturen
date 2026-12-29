@@ -19,6 +19,8 @@ export interface Settings {
   EMAIL_HOOK_SECRET?: string
   /** The only addresses that the test version may email. Live doesn't use it. */
   ALLOWED_EMAILS?: string
+  /** Opens the totals for the owner's dashboard. Also a secret setting, see docs/statistics.md. */
+  FIGURES_KEY?: string
 }
 
 /** Calls one of the database's operations without signing in. */

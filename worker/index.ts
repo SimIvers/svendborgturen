@@ -2,6 +2,7 @@
 import { giveSignOfLife, isWarning, minutesBetweenSigns, reportCrash, warn, type Reporter } from '../src/errorReports'
 import { callDatabase, type Settings } from './database'
 import { NotEmailed, sendCodeEmail, warnUnusedAccounts } from './emails'
+import { giveFigures } from './figures'
 import { NotDelivered, sendNotifications } from './notifications'
 
 const everyMinute = '* * * * *'
@@ -9,10 +10,12 @@ const everyMinute = '* * * * *'
 const nightHour = 1
 
 export default {
-  /** Answers the only address that is not a file of the app. */
+  /** Answers the only two addresses that are not files of the app. */
   async fetch(request: Request, settings: Settings): Promise<Response> {
-    const isCode = request.method === 'POST' && new URL(request.url).pathname === '/api/send-email'
-    return isCode ? sendCodeEmail(request, settings) : new Response(null, { status: 404 })
+    const asked = `${request.method} ${new URL(request.url).pathname}`
+    if (asked === 'POST /api/send-email') return sendCodeEmail(request, settings)
+    if (asked === 'GET /api/figures') return giveFigures(request, settings)
+    return new Response(null, { status: 404 })
   },
 
   /** Runs at the times set in wrangler.jsonc, and is told which of them it is. */

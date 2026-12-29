@@ -77,11 +77,28 @@ Look once a month, and ask: **which step loses the most people, and what one thi
 - The numbers stay when people delete their accounts. Your own account counts too.
 - They don't show what people look at in the app. Ask a few members instead.
 
+## The dashboard
+
+The owner has a private dashboard at claude.ai with the totals so far: sign-ups, trips offered and seats booked. Claude fetches them from `https://svendborgturen.dk/api/figures` twice a day, and keeps one reading for each week to show how the numbers grow.
+
+That address gives eight totals and nothing else: `sign_ups`, `members`, `trips_offered`, `trips_cancelled`, `seats_booked`, `upcoming_trips`, `upcoming_seats` and `upcoming_seats_booked`. Claude never sees a name, a phone number or a single trip. The numbers differ from the two tables above, because they also count upcoming trips.
+
+The address only answers someone who has the right key. Without a key, it is closed. To open it:
+
+1. Let your password manager make a password of **40 letters and digits, without symbols**. This is the key. Never send it in a chat or an email.
+2. At GitHub, open [Environments](https://github.com/SimIvers/svendborgturen/settings/environments), choose `live`, press **Add environment secret**, name it `FIGURES_KEY` and paste the key.
+3. At claude.ai, open the project's settings, then the cloud environment, and add a **network secret** for `svendborgturen.dk` with the same key. Claude can then use the key without seeing it.
+4. Approve the next release to live. The key works from then on.
+
+To close the address again, delete the secret `FIGURES_KEY` at Cloudflare: open the app `svendborgturen`, **Settings**, **Variables and Secrets**. Delete it at GitHub too, or the next release puts it back.
+
 ## Before you share them
 
 The figures have no names, but when there are few trips or members, people who know each other may guess who it was. Share only months with many, or add several months together.
 
 ## For whoever changes the code
+
+The dashboard's totals are the operation `figures` in `supabase/migrations/20261229150000_figures.sql`, handed out by `worker/figures.ts`. They leave our own services, so they must never say anything about a single member or trip.
 
 Both views are in `supabase/migrations/20261228230000_member_statistics.sql`. The members' figures come from `counted_steps`, which gets a line with only the month and the step each time someone takes one. Triggers add the lines. Never add who it was, or a more exact time.
 
