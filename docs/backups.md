@@ -4,10 +4,10 @@ If the live data is lost, the service can be restored from the night before. A c
 
 | What | When | Kept for |
 |---|---|---|
-| **Nightly backup:** members, trips, bookings, messages, and everything needed to sign in again | Every night at about 3:41 (4:41 in summer), after the [clean-up](clean-up.md) | 30 days |
+| **Nightly backup:** members, trips, bookings, messages, and everything needed to sign in again | Every night. Planned for 3:41 (4:41 in summer), but GitHub often starts it later in the morning. Always after the [clean-up](clean-up.md) | 30 days |
 | **Closed accounts:** which accounts are gone, and which emails can't sign up again | Several times a day. We ask for every hour, but GitHub leaves most of them out | 7 days. Each list covers the last 35 days, so only the newest is needed |
 
-GitHub deletes the files by itself when the time is up. It often starts jobs late, sometimes by hours.
+GitHub deletes the files by itself when the time is up. It is not punctual, but that does no harm.
 
 **Why the second list?** A backup still has the accounts that were deleted after it was made. Without the list, a restore would bring those people back.
 
