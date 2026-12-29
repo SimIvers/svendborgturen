@@ -108,7 +108,7 @@ export const text = {
     whoSees:
       'Chaufføren kan se dit navn og 24 timer før afgang også dit telefonnummer. De andre passagerer kan kun se dit navn.',
     contactDriver:
-      'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket for at bekræfte turen.',
+      'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket, for at bekræfte turen.',
     /** The driver changed it while the member was deciding. The new time and place are shown above. */
     changed: 'Chaufføren har lige ændret turen. Tjek tid og sted, før du booker.',
     submit: 'Book plads',

@@ -9,7 +9,7 @@ const back = (page: Page) => page.getByRole('button', { name: 'Tilbage' }).click
 
 const notice = 'Sådan bruger vi dine oplysninger'
 const community =
-  'Svendborgturen er et fællesskab for nemmere og grønnere pendling. Det koster ikke noget at køre med, men tag gerne snacks og dårlige jokes med.'
+  'Svendborgturen er et fællesskab for nemmere og grønnere pendling. Det koster ikke noget at være med eller at køre med, men tag gerne snacks og dårlige jokes med som passager.'
 
 test('a visitor reads what the app is and how their details are used, before signing up', async ({ page }) => {
   await page.goto('/')
