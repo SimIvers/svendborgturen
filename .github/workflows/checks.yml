@@ -59,7 +59,8 @@ jobs:
   android:
     name: Android
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Fetching the browsers usually takes half a minute, but has taken a quarter of an hour on a bad day at GitHub.
+    timeout-minutes: 35
     steps:
       - *ports
       - *checkout
@@ -82,7 +83,7 @@ jobs:
   iphone:
     name: iPhone and whole story
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - *ports
       - *checkout
@@ -96,7 +97,7 @@ jobs:
   previous:
     name: Previous app with new database (${{ matrix.previous }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
