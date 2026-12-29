@@ -48,12 +48,13 @@ Do this once before launch, and then once a year. It takes a few minutes and tou
 
 1. In `svendborgturen-backup`, add the secret `BACKUP_SECRET_KEY` with your secret key.
 2. Under **Actions**, open **Restore**, press **Run workflow**, leave it on **practice**, and press the green button.
-3. When it is green, open the step that says **restore**. The last lines say how many accounts, members, trips and bookings came back. Is that about as many as you expect?
+3. When it is green, open the step **Run backup/empty-database.sh start**. The step **Run backup/restore.sh files** is skipped, because it is only for a real restore. The last lines say how many accounts, members, trips and bookings came back. Is that about as many as you expect?
 4. **Delete the secret `BACKUP_SECRET_KEY` again.** The key must not stay in the same place as the backups.
 
 | Practised | With | Result |
 |---|---|---|
 | 27 December 2026, and again in the checks of every pull request | Made-up members, in a local database (`tests/members/backup.test.ts`) | Members could sign in and saw their trips. Accounts closed after the backup stayed closed |
+| 29 December 2026 | The real backup of live, by the owner | The restore was green, and the numbers fitted |
 
 ## Restoring for real
 
