@@ -75,6 +75,8 @@ jobs:
           # For emails, see docs/emails.md. Empty means that none are sent.
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           EMAIL_HOOK_SECRET: ${{ secrets.EMAIL_HOOK_SECRET }}
+          # For the owner's dashboard, see docs/statistics.md. Empty means that nobody can read the totals.
+          FIGURES_KEY: ${{ secrets.FIGURES_KEY }}
           ALLOWED_EMAILS: ${{ secrets.ALLOWED_EMAILS }}
           # Not secret. Empty means the shared code in src/addresses.ts.
           VITE_ADDRESS_SEARCH_CODE: ${{ vars.ADDRESS_SEARCH_CODE }}
@@ -126,6 +128,8 @@ jobs:
           # For emails, see docs/emails.md. Empty means that none are sent.
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           EMAIL_HOOK_SECRET: ${{ secrets.EMAIL_HOOK_SECRET }}
+          # For the owner's dashboard, see docs/statistics.md. Empty means that nobody can read the totals.
+          FIGURES_KEY: ${{ secrets.FIGURES_KEY }}
           # Not secret. Empty means the shared code in src/addresses.ts.
           VITE_ADDRESS_SEARCH_CODE: ${{ vars.ADDRESS_SEARCH_CODE }}
           # Not secret. Empty means no check that people are people, see docs/sign-in-settings.md.

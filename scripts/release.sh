@@ -69,6 +69,11 @@ if [ -n "${EMAIL_HOOK_SECRET:-}" ] && [[ ! $EMAIL_HOOK_SECRET =~ ^v1,whsec_[A-Za
   echo "::error::EMAIL_HOOK_SECRET must be the whole secret from Supabase, which starts with v1,whsec_. See docs/emails.md."
   exit 1
 fi
+# Opens the totals for the owner's dashboard, so it must be too long to guess. The app works without it.
+if [ -n "${FIGURES_KEY:-}" ] && [[ ! $FIGURES_KEY =~ ^[A-Za-z0-9_-]{32,}$ ]]; then
+  echo "::error::FIGURES_KEY must be at least 32 letters and digits. See docs/statistics.md."
+  exit 1
+fi
 for name in BREVO_API_KEY EMAIL_HOOK_SECRET; do
   if [ -z "${!name:-}" ]; then
     echo "::warning::$name is missing, so the $version version may not be able to send emails. See docs/emails.md."
@@ -78,7 +83,8 @@ if [ "$version" = test ] && [ -z "${ALLOWED_EMAILS:-}" ]; then
   echo "::warning::ALLOWED_EMAILS is missing, so the test version may not email anyone. See docs/emails.md."
 fi
 # The values are read from the environment, so that they are never part of a command that others could see.
-jq '. + ({BREVO_API_KEY: env.BREVO_API_KEY, EMAIL_HOOK_SECRET: env.EMAIL_HOOK_SECRET, ALLOWED_EMAILS: env.ALLOWED_EMAILS}
+jq '. + ({BREVO_API_KEY: env.BREVO_API_KEY, EMAIL_HOOK_SECRET: env.EMAIL_HOOK_SECRET, ALLOWED_EMAILS: env.ALLOWED_EMAILS,
+  FIGURES_KEY: env.FIGURES_KEY}
   | with_entries(select((.value // "") != "")))' "$new_keys/secrets.json" >"$new_keys/all-secrets.json"
 
 # Where error reports go. The app works without it.
