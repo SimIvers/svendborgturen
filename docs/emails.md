@@ -1,11 +1,12 @@
 # Emails
 
-The app sends two emails, both in Danish and both from `hej@svendborgturen.dk`:
+The app sends three emails, all in Danish and all from `hej@svendborgturen.dk`:
 
 | Email | When | Says why |
 |---|---|---|
 | A code with 6 digits | Someone signs up or has forgotten their password | Someone has written this address in the app |
 | A warning | An account has not been used for two years, see [the nightly clean-up](clean-up.md) | They have an account with this address |
+| News of a new member, only to the owner | Someone has finished signing up | Nothing about who it is, only how many members there are now |
 
 Everything about trips is sent as [notifications](notifications.md), never as email.
 
@@ -18,7 +19,9 @@ Everything about trips is sent as [notifications](notifications.md), never as em
 
 A warning about an unused account that can't be sent is tried again every night. The 30 days until the account is deleted don't start before Brevo has taken the email.
 
-**The test version emails only the addresses on the owner's list** (`ALLOWED_EMAILS`). Anything after a plus is ignored: with `asta@example.com` on the list, `asta+1@example.com` and `asta+2@example.com` work too. Gmail, Outlook and iCloud deliver them all to the same inbox, so one inbox is enough to sign up many times.
+**The owner gets one email for each new member**, within a minute or two. It goes to `hej@svendborgturen.dk`, which is forwarded to the owner's inbox. It never says who the member is, so members' details stay out of that inbox. After 20 of these emails in a day, the rest are told in one email just after midnight. That leaves room for the codes, which come out of the same 300 emails a day. If Brevo doesn't take one, the program tries again after ten minutes. The test version sends them too, with `SvendborgTest` as the sender.
+
+**Apart from that, the test version emails only the addresses on the owner's list** (`ALLOWED_EMAILS`). Anything after a plus is ignored: with `asta@example.com` on the list, `asta+1@example.com` and `asta+2@example.com` work too. Gmail, Outlook and iCloud deliver them all to the same inbox, so one inbox is enough to sign up many times.
 
 ## Setting it up
 
@@ -101,6 +104,7 @@ A new web address has no reputation, so email services may distrust it for the f
 
 ## For whoever changes the code
 
+- New members wait in the table `new_members` until the owner has been told. The limit of 20 is in `new_members_to_tell`. Both are in the migration `20261229180000_new_member_emails.sql`.
 - `worker/emails.ts` sends, `worker/emailTexts.ts` puts the emails together, and the words are in `src/text.ts`.
 - On a developer's computer Supabase sends the code itself, to a local inbox, with `supabase/templates/code.html`. A test checks that it is the same email. If you change the words, copy the result there.
 - Supabase waits five seconds for the program. More tries, or longer ones, won't fit.

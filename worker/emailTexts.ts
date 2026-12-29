@@ -38,6 +38,19 @@ export function accountWarning(day: string, address: string): Email {
   }
 }
 
+/** Tells the owner that there are new members. NEVER add who they are: the owner's inbox is not one of our services. */
+export function newMembersEmail(joined: number, members: number): Email {
+  const words = text.emails.newMembers
+  return {
+    subject: words.subject(joined, members),
+    html: page([
+      `<p style="margin: 0 0 8px">${words.joined(joined)}</p>`,
+      `<p style="margin: 0">${words.members(members)}</p>`,
+    ]),
+    plain: [text.appName, words.joined(joined), words.members(members)].join('\n\n'),
+  }
+}
+
 const small = (words: string) => `<p style="margin: 0; color: #53605c">${words}</p>`
 
 const page = (parts: string[]) => `<!doctype html>
