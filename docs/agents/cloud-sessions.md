@@ -22,6 +22,6 @@ docker run --rm --network host --ipc host -e TEST_DATABASE -v "$PWD:$PWD" -w "$P
   "mcr.microsoft.com/playwright:v$version-noble" npx playwright test --project iphone --project "whole story"
 ```
 
-After that, the other commands in `README.md` work as written.
+After that, the other commands in `docs/testing.md` work as written.
 
 The `older iphone` project starts a container itself, so run it outside that image: `npx playwright test --project "older iphone"`.
