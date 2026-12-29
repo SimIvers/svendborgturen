@@ -42,10 +42,11 @@ jobs:
     timeout-minutes: 15
     steps:
       # GitHub's computer sometimes gives one of the database's network ports to another program first,
-      # and then the database can't start. This keeps those ports free.
+      # and then the database can't start. This keeps those ports free. The second row is for practising a restore,
+      # see backup/empty-database.sh.
       # It comes first, because it doesn't help with a port that is already taken.
       - &ports
-        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329,55320-55329
       - *checkout
       - *node
       - *install

@@ -4,10 +4,12 @@
 # changes when its database could not be updated.
 set -euo pipefail
 source "$(dirname "$0")/database-address.sh"
+source "$(dirname "$0")/release-keys.sh"
 
 version=$1
 case $version in test | live) ;; *) echo "Say which version: test or live"; exit 1 ;; esac
 
+tidy_keys
 for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN DATABASE_ADDRESS DATABASE_PASSWORD SUPABASE_PUBLISHABLE_KEY; do
   if [ -z "${!name:-}" ]; then
     echo "::error::$name is missing for the $version version. See docs/releases.md."
@@ -26,6 +28,9 @@ if [[ $SUPABASE_PUBLISHABLE_KEY != sb_publishable_* ]]; then
   echo "::error::SUPABASE_PUBLISHABLE_KEY must be the key that starts with sb_publishable_. Never use the secret key here."
   exit 1
 fi
+
+# Before anything is changed, so that a wrong key never leaves the new database with the old app.
+check_optional_keys
 
 # The owner sets these by hand at Supabase, so make sure that nobody can sign up with an email that isn't theirs.
 echo "Checking the sign-in settings"
@@ -60,25 +65,7 @@ if [ "$push_key" = null ]; then
   node scripts/make-sender-keys.ts "$new_keys"
 fi
 
-# What emails need, from the owner. See docs/emails.md. Cloudflare keeps what it got before if one is missing here.
-if [ -n "${BREVO_API_KEY:-}" ] && [[ ! $BREVO_API_KEY =~ ^xkeysib-[A-Za-z0-9-]+$ ]]; then
-  echo "::error::BREVO_API_KEY must be an API key from Brevo, which starts with xkeysib-. See docs/emails.md."
-  exit 1
-fi
-if [ -n "${EMAIL_HOOK_SECRET:-}" ] && [[ ! $EMAIL_HOOK_SECRET =~ ^v1,whsec_[A-Za-z0-9+/]+=*$ ]]; then
-  echo "::error::EMAIL_HOOK_SECRET must be the whole secret from Supabase, which starts with v1,whsec_. See docs/emails.md."
-  exit 1
-fi
-# Opens the totals for the owner's dashboard, so it must be too long to guess. The app works without it.
-if [ -n "${FIGURES_KEY:-}" ] && [[ ! $FIGURES_KEY =~ ^[A-Za-z0-9_-]{32,}$ ]]; then
-  echo "::error::FIGURES_KEY must be at least 32 letters and digits. See docs/statistics.md."
-  exit 1
-fi
-# Lets members' feedback into the list at GitHub. The app works without it, but asks them to write an email instead.
-if [ -n "${FEEDBACK_TOKEN:-}" ] && [[ ! $FEEDBACK_TOKEN =~ ^github_pat_[A-Za-z0-9_]+$ ]]; then
-  echo "::error::FEEDBACK_TOKEN must be a fine-grained token from GitHub, which starts with github_pat_. See docs/feedback.md."
-  exit 1
-fi
+# Cloudflare keeps what it got before if one of the keys is missing here.
 if [ -z "${FEEDBACK_TOKEN:-}" ]; then
   echo "::warning::FEEDBACK_TOKEN is missing, so members of the $version version may not be able to send feedback. See docs/feedback.md."
 fi
@@ -99,15 +86,6 @@ jq '. + ({BREVO_API_KEY: env.BREVO_API_KEY, EMAIL_HOOK_SECRET: env.EMAIL_HOOK_SE
 sentry_dsn=${SENTRY_DSN:-}
 if [ -z "$sentry_dsn" ]; then
   echo "::warning::SENTRY_DSN is missing, so nobody is told if the $version version crashes. See docs/warnings.md."
-elif [[ ! $sentry_dsn =~ ^https://[a-z0-9]+@[a-z0-9.-]+/[0-9]+$ ]]; then
-  echo "::error::SENTRY_DSN is not an address from Sentry. Copy it again. See docs/warnings.md."
-  exit 1
-fi
-# Cloudflare's check that someone is a person. Without the key, the app doesn't ask.
-if [ -n "${VITE_TURNSTILE_SITE_KEY:-}" ] && [[ ! $VITE_TURNSTILE_SITE_KEY =~ ^0x[A-Za-z0-9_-]{10,30}$ ]]; then
-  # The secret key has the same start but is usually longer, and the app would show it to everyone.
-  echo "::error::TURNSTILE_SITE_KEY must be the site key from Cloudflare, and never the secret key. See docs/sign-in-settings.md."
-  exit 1
 fi
 commit=$(git rev-parse HEAD)
 
