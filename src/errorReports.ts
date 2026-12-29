@@ -125,7 +125,7 @@ async function send(
  */
 const harmless = (message: string) =>
   message
-    .replace(/(?<!\p{L})["'`´‘’“”„«»][^]*$/u, '…')
+    .replace(/(^|\P{L})["'`´‘’“”„«»][^]*$/u, '$1…')
     .replace(/\S+@\S+/g, '…')
     .replace(/\?\S+/g, '…')
     .replace(/\+?\d(?:[ .-]?\d){5,}/g, '…')
