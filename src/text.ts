@@ -22,7 +22,7 @@ export const text = {
   },
   /** What the app is. On the front page and in My profile. */
   community:
-    'Svendborgturen er et fællesskab for nemmere og grønnere pendling. Det koster ikke noget at køre med, men tag gerne snacks og dårlige jokes med.',
+    'Svendborgturen er et fællesskab for nemmere og grønnere pendling. Det koster ikke noget at være med eller at køre med, men tag gerne snacks og dårlige jokes med som passager.',
   contactEmail,
   tabs: {
     label: 'Faner',
@@ -74,8 +74,8 @@ export const text = {
     sms: (name: string) => `Send sms til ${name}`,
     map: (address: string) => `Vis ${address} på Google Maps`,
     /** For a passenger, and for the driver, who knows the house number. */
-    detailsLater: 'Du kan se telefonnummer og husnummer fra 24 timer før afgang.',
-    phonesLater: 'Du kan se telefonnumre fra 24 timer før afgang.',
+    detailsLater: 'Du kan se telefonnummer og husnummer 24 timer før afgang.',
+    phonesLater: 'Du kan se telefonnumre 24 timer før afgang.',
   },
   calendar: {
     title: 'Vælg dato',
@@ -91,7 +91,7 @@ export const text = {
     allDays: 'Alle dage',
     none: 'Ingen ture endnu',
     noneThatDay: 'Ingen ture den dag',
-    gone: 'Turen er ikke på listen længere. Den er kørt eller taget af.',
+    gone: 'Turen er ikke på listen længere. Den er kørt eller aflyst.',
     noneHelp: 'Kører du selv? Så slå din tur op, og tag nogen med.',
   },
   myTrips: {
@@ -106,9 +106,9 @@ export const text = {
     title: 'Book en plads?',
     tellsDriver: 'Chaufføren får besked med det samme, hvis notifikationer er slået til.',
     whoSees:
-      'Chaufføren kan se dit navn og fra 24 timer før afgang også dit telefonnummer. De andre passagerer kan kun se dit navn.',
+      'Chaufføren kan se dit navn og 24 timer før afgang også dit telefonnummer. De andre passagerer kan kun se dit navn.',
     contactDriver:
-      'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket.',
+      'Turen kører inden for en halv time. Derfor skal du selv ringe eller skrive til chaufføren, så snart du har booket for at bekræfte turen.',
     /** The driver changed it while the member was deciding. The new time and place are shown above. */
     changed: 'Chaufføren har lige ændret turen. Tjek tid og sted, før du booker.',
     submit: 'Book plads',
@@ -372,7 +372,7 @@ export const text = {
       nameHelp:
         'Alle medlemmer kan se dit navn på de ture, du kører. Når du booker en plads, ser kun chaufføren og de andre passagerer det.',
       phoneHelp:
-        'Så I kan ringe eller skrive til hinanden om turen. Når du kører, kan dine passagerer se nummeret fra 24 timer før afgang. Når du booker en plads, kan chaufføren også. Det kan ingen andre medlemmer.',
+        'Så I kan ringe eller skrive til hinanden om turen. Når du kører, kan dine passagerer se nummeret 24 timer før afgang. Når du booker en plads, kan chaufføren også. Det kan ingen andre medlemmer.',
       adult: 'Jeg er 18 år eller ældre',
       submit: 'Opret profil',
     },
