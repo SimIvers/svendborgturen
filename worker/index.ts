@@ -1,7 +1,7 @@
 // The small program that runs next to the app at Cloudflare. Cloudflare serves the app's files itself.
 import { giveSignOfLife, isWarning, minutesBetweenSigns, reportCrash, warn, type Reporter } from '../src/errorReports'
 import { callDatabase, type Settings } from './database'
-import { NotEmailed, sendCodeEmail, warnUnusedAccounts } from './emails'
+import { NotEmailed, sendCodeEmail, tellAboutNewMembers, warnUnusedAccounts } from './emails'
 import { passOnFeedback } from './feedback'
 import { giveFigures } from './figures'
 import { NotDelivered, sendNotifications } from './notifications'
@@ -27,8 +27,13 @@ export default {
     const isTimeToReport = cron !== everyMinute || new Date(scheduledTime).getUTCMinutes() % minutesBetweenSigns === 0
     let failure: unknown
     try {
-      if (cron === everyMinute) await sendNotifications(settings)
-      else {
+      if (cron === everyMinute) {
+        try {
+          await sendNotifications(settings)
+        } finally {
+          await tellAboutNewMembers(settings)
+        }
+      } else {
         await useTheDatabase(settings)
         if (new Date(scheduledTime).getUTCHours() === nightHour) {
           await cleanUp(settings)
@@ -38,7 +43,8 @@ export default {
     } catch (error) {
       failure = error
     }
-    if (isTimeToReport) {
+    // Few emails are tried in a day, so each one that fails is reported.
+    if (isTimeToReport || failure instanceof NotEmailed) {
       try {
         // Notifications that did not get through are tried again. The database knows if they keep failing.
         if (failure instanceof NotEmailed) await warn(reporter, 'emails_failing')

@@ -1,7 +1,7 @@
 // Emails go through Brevo, and only from here. See docs/emails.md.
 import { dayName } from '../src/time'
 import { callDatabase, type Settings } from './database'
-import { accountWarning, codeEmail, type Email } from './emailTexts'
+import { accountWarning, codeEmail, newMembersEmail, type Email } from './emailTexts'
 
 const brevo = 'https://api.brevo.com/v3'
 /** Replies come to the owner. Brevo only takes emails from an address at a domain that it knows is ours. */
@@ -62,6 +62,19 @@ export async function warnUnusedAccounts({ SENDER_KEY: sender_key, ...settings }
   }
   const failure = results.find((result) => result.status === 'rejected')
   if (failure) throw failure.reason
+}
+
+/**
+ * Tells the owner that someone has finished signing up. The database hands out one email at a time, and not too many
+ * a day. An email that doesn't get through comes back after ten minutes.
+ */
+export async function tellAboutNewMembers({ SENDER_KEY: sender_key, ...settings }: Settings) {
+  if (!sender_key || !settings.BREVO_API_KEY) return
+  const [news]: { ids: number[]; members: number }[] = await callDatabase(settings, 'new_members_to_tell', { sender_key })
+  if (!news) return
+  // Also from the test version: this is our own address, and not a stranger's.
+  await sendEmail(ourAddress, newMembersEmail(news.ids.length, news.members), settings)
+  await callDatabase(settings, 'owner_told', { sender_key, told: news.ids })
 }
 
 /**

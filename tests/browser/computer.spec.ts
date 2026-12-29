@@ -29,11 +29,15 @@ test.describe('on a computer', () => {
   })
 
   test('a member sees it too, and the tabs stay at the bottom of the window', async ({ page }) => {
+    // Without the trips of other tests, which can fill more than the window.
+    await page.route('**/rest/v1/upcoming_trips*', (route) => route.fulfill({ json: [] }))
     await signInNewMember(page)
     await page.goto('/')
 
     await expect(message(page)).toBeVisible()
     await expect(page.getByRole('navigation')).toBeInViewport({ ratio: 1 })
+    // While the trips are on their way, something as tall as two of them stands there.
+    await expect(page.getByRole('main')).toHaveAttribute('aria-busy', 'false')
     // Nothing to scroll for: the message takes its space from the empty part of the screen.
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
     await expectAccessible(page)

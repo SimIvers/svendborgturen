@@ -372,6 +372,15 @@ export const text = {
       nothing: 'Vil du ikke være med længere, behøver du ikke gøre noget.',
       why: 'Du får denne e-mail, fordi du har oprettet en profil i Svendborgturen med denne adresse.',
     },
+    /** To the owner. */
+    newMembers: {
+      subject: (joined: number, members: number) =>
+        joined === 1 ? `Nyt medlem: I er nu ${members}` : `${joined} nye medlemmer: I er nu ${members}`,
+      joined: (joined: number) =>
+        joined === 1 ? 'Et nyt medlem har oprettet en profil.' : `${joined} nye medlemmer har oprettet en profil.`,
+      members: (members: number) =>
+        members === 1 ? 'Svendborgturen har nu 1 medlem.' : `Svendborgturen har nu ${members} medlemmer.`,
+    },
   },
   signUp: {
     step: (step: number) => `Trin ${step} af 5`,
