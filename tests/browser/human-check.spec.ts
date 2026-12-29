@@ -24,6 +24,15 @@ async function cloudflare(page: Page, behaviour: (options: any, place: HTMLEleme
   )
 }
 
+/** How Supabase answers without an answer from Cloudflare, when the check is on there. The local copy never asks for one. */
+const refuse = (page: Page) =>
+  page.route('**/auth/v1/token*', (route) =>
+    route.fulfill({
+      status: 400,
+      json: { code: 400, error_code: 'captcha_failed', msg: 'captcha protection: request disallowed (no captcha_token found)' },
+    }),
+  )
+
 /** The answers that Supabase was given. */
 function answersSent(page: Page) {
   const sent: string[] = []
@@ -85,10 +94,13 @@ test('someone Cloudflare is not sure about gets a box to tick, and can go back',
   await signIn(page, login)
   await expect(panel(page).getByRole('heading')).toBeFocused()
   await expectAccessible(page)
+  // Going back still asks Supabase, which says no. Without this, the local copy would sign them in.
+  await refuse(page)
   await panel(page).getByRole('button', { name: 'Fortryd' }).click()
   await expect(panel(page)).toHaveCount(0)
+  await expect(page.getByRole('alert')).toContainText('Vi kunne ikke bekræfte, at du er et menneske.')
 
-  await page.goto('/log-ind')
+  await page.unroute('**/auth/v1/token*')
   await signIn(page, login)
   await panel(page).getByRole('button', { name: 'Jeg er et menneske' }).click()
   await expect(page.getByRole('heading', { name: 'Find ture' })).toBeVisible()
@@ -105,13 +117,8 @@ for (const [what, prepare] of [
     const login = await createMember(database())
     await page.goto('/log-ind')
 
-    // This is how Supabase answers when the check is on there.
-    await page.route('**/auth/v1/token*', (route) =>
-      route.fulfill({
-        status: 400,
-        json: { code: 400, error_code: 'captcha_failed', msg: 'captcha protection: request disallowed (no captcha_token found)' },
-      }),
-    )
+    // When the check is on at Supabase.
+    await refuse(page)
     await signIn(page, login)
     await expect(page.getByRole('alert')).toContainText('Vi kunne ikke bekræfte, at du er et menneske.')
 
