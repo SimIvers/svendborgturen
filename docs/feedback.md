@@ -20,7 +20,7 @@ Issues that start with `[Test]` come from the test version.
 
 ## Setting it up
 
-This is for the owner, and takes about 5 minutes. The app needs a key (GitHub calls it a *token*) that can add issues to this one repository and nothing else. **Never paste the key into an issue, a pull request or a chat.**
+**This was done in December 2026.** It is kept here in case a new key is needed, which takes about 5 minutes. The app needs a key (GitHub calls it a *token*) that can add issues to this one repository and nothing else. **Never paste the key into an issue, a pull request or a chat.**
 
 1. At GitHub, open [New fine-grained personal access token](https://github.com/settings/personal-access-tokens/new).
 2. Name it `Feedback from the app`. Under **Expiration**, choose **No expiration**.

@@ -25,7 +25,7 @@ A warning about an unused account that can't be sent is tried again every night.
 
 ## Setting it up
 
-This is for the owner. Some buttons may have slightly different names. **Never paste a key into an issue, a pull request or a chat.**
+**This was done in December 2026.** It is kept here in case it has to be done again. Some buttons may have slightly different names. **Never paste a key into an issue, a pull request or a chat.**
 
 ### 1. Connect the web address to Cloudflare
 

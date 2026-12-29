@@ -30,7 +30,7 @@ Open **Actions** in `svendborgturen-backup`, choose the failed run, and give Cla
 
 ## Setting it up
 
-This is for the owner. It takes about 15 minutes. First approve the release with the backups for live. The private repository [svendborgturen-backup](https://github.com/SimIvers/svendborgturen-backup) is already made, and does nothing until step 3.
+**This was done in December 2026.** It is kept here in case it has to be done again, which takes about 15 minutes. The backups run in the private repository [svendborgturen-backup](https://github.com/SimIvers/svendborgturen-backup), which only the owner can open, and do nothing until step 3.
 
 1. **Make the keys.** Open [make-key.html](../backup/make-key.html), press **Download raw file**, open the file on your computer, and press **Make the keys**. Save the secret key in your password manager, and write it on paper. Keep the page open for step 3. It can't send anything.
 2. **Add the live database.** In `svendborgturen-backup`, open [Actions secrets](https://github.com/SimIvers/svendborgturen-backup/settings/secrets/actions), and press **New repository secret** for each of these:
@@ -44,7 +44,7 @@ If the repository ever has to be made again: make it **private**, put the three 
 
 ## Practising a restore
 
-Do this once before launch, and then once a year. It takes a few minutes and touches neither test nor live: the newest backup goes into a database that exists only during the run.
+Do this once a year. It takes a few minutes and touches neither test nor live: the newest backup goes into a database that exists only during the run.
 
 1. In `svendborgturen-backup`, add the secret `BACKUP_SECRET_KEY` with your secret key.
 2. Under **Actions**, open **Restore**, press **Run workflow**, leave it on **practice**, and press the green button.

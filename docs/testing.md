@@ -1,6 +1,6 @@
 # How the app is tested
 
-Every change goes through the same four steps. If something fails, it stops there.
+Every change goes through the same four steps. If something fails, it stops there. To run the tests yourself, see [Running the tests](#running-the-tests-on-your-computer).
 
 ```mermaid
 flowchart TD
@@ -65,6 +65,41 @@ When this happens in a release, GitHub sends the owner an email called **Run fai
 - **Real notifications on real phones.** The tests stop at the door of Apple's and Google's services.
 - **Real emails**, and whether they land in spam.
 - **How it feels** on a phone in the hand. Try each release on the test version before approving live.
+
+## Running the tests on your computer
+
+First [get the app running](../README.md#try-it-on-your-computer). There are two kinds of test, and each has an example to copy:
+
+- **Member tests** sign in as made-up members and check what they can and can't do in a real database. Example: `tests/members/sign-up.test.ts`.
+- **Browser tests** open the whole app at phone size, in the same server that Cloudflare uses, and press the buttons. Example: `tests/browser/sign-up.spec.ts`.
+
+The first time, download the browsers that the tests use:
+
+```bash
+npx playwright install chromium webkit
+```
+
+The test of the backups needs [age](https://github.com/FiloSottile/age#installation), a small program that locks files.
+
+Then:
+
+```bash
+npm run db:start       # start the database (slow the first time)
+npm test               # run both kinds of test
+npm run typecheck      # check that the pieces of code fit together
+npm run db:stop        # stop the database when you are done
+```
+
+You can run one kind with `npm run test:members` or `npm run test:browser`, and one phone with `npm run test:browser -- --project iphone` (or `android`). After changing or downloading something in the `supabase` folder, run `npm run db:reset` to rebuild the database. This deletes what is in the copy on your computer, and nothing else.
+
+### Setting the clock in a test
+
+Many rules depend on the time, so tests can choose it.
+
+- In a member test, call `setClock('2027-01-15T07:30:00+01:00')`. For this to work, database rules must ask `app_now()` for the time, never `now()`.
+- In a browser test that only looks at the app, use Playwright's `page.clock.setFixedTime(...)`. If the database's rules matter too, use `setClock` from `tests/browser/people.ts`.
+
+The database only accepts a chosen time on your computer and in the automatic checks, never in the real app.
 
 ## For whoever changes the code
 

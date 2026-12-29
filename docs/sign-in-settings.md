@@ -34,7 +34,7 @@ The app asks Cloudflare and gives the answer to Supabase, which checks it with a
 
 ### Turning it on
 
-**Follow the order.** If Supabase asks for an answer that the app doesn't give, nobody can sign in or sign up.
+This was done in December 2026, and is kept here in case it has to be done again. **Follow the order.** If Supabase asks for an answer that the app doesn't give, nobody can sign in or sign up.
 
 1. At [Cloudflare](https://dash.cloudflare.com), open **Turnstile** and press **Add widget**. Name it `svendborgturen`. Add the addresses `svendborgturen.dk`, `svendborgturen.simon-sport.workers.dev` and `svendborgturen-test.simon-sport.workers.dev`. Choose the mode **Managed**, and create it. You get a **site key** (public) and a **secret key**. Leave the page open.
 2. Open [Actions variables](https://github.com/SimIvers/svendborgturen/settings/variables/actions), press **New repository variable**, name it `TURNSTILE_SITE_KEY`, and paste the **site key**. Never put the secret key there.

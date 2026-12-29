@@ -71,7 +71,7 @@ In the meantime, members can still save their profile without an address, and dr
 
 ## Setting it up the first time
 
-This is for the owner, and takes about 30 minutes. Some buttons may have slightly different names. **Never paste a password or key into an issue, a pull request or a chat.** They only go into the GitHub pages below.
+**This was done in December 2026.** It is kept here in case it has to be done again, and for those who [run their own copy](your-own-copy.md). It takes about 30 minutes, once the accounts and the two projects at Supabase exist. Some buttons may have slightly different names. **Never paste a password or key into an issue, a pull request or a chat.** They only go into the GitHub pages below.
 
 ### 1. Make two empty apps at Cloudflare
 
@@ -103,7 +103,7 @@ A *secret* is a value that GitHub stores and never shows again. Do this whole pa
 
 - **Add environment secret**: `CLOUDFLARE_API_TOKEN`
 
-**From Supabase, three secrets.** Open the project `svendborgturen-test` (the second time `svendborgturen-live`). You made both when you created the accounts.
+**From Supabase, three secrets.** Open the project `svendborgturen-test` (the second time `svendborgturen-live`). If they don't exist yet, make both at Supabase first, in an EU region, and save each database password in your password manager.
 
 - Press **Connect** at the top, choose **Session pooler** (the kind of address that GitHub can reach), and copy the address. Leave `[YOUR-PASSWORD]` in it as it is.
   **Add environment secret**: `DATABASE_ADDRESS`

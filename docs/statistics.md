@@ -71,7 +71,7 @@ You get one line for each month, with the newest first. The columns follow a new
 
 Look once a month, and ask: **which step loses the most people, and what one thing will we change?**
 
-- **The counting starts when this is released.** Earlier months can't be filled in, and in the first month `opened_app` leaves out those who were members already.
+- **The counting started when the app went live on 28 December 2026.** In that month, `opened_app` leaves out those who were members already.
 - **With few members, count people and not percent.** One person of eight is 12 percent.
 - Someone can ask for a code in one month and book in the next, so the steps of one month are not exactly the same people.
 - The numbers stay when people delete their accounts. Your own account counts too.
