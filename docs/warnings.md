@@ -17,10 +17,19 @@ Each email says whether it is from `test` or `live`. Sentry may put several prob
 
 ## When an email comes
 
-1. Open the link in it. Give Claude the link or the text, and ask what is wrong.
-2. When it is fixed and released, press **Resolve** on the problem in Sentry.
+**Claude picks up most problems by itself.** It looks in Sentry every two hours, from 6:24 to 22:24 Danish time. If there is a mistake in the code, Claude fixes it, tests it and gets a release ready.
 
-**Remember Resolve.** Sentry emails once about each problem, and again only if a problem that you resolved comes back. If you leave an old one open, you won't hear about it the next time.
+| Claude does | You do |
+|---|---|
+| Finds the cause, and fixes it with a test that would have caught it | [Approve the release](releases.md#releasing-a-change) for live when Claude says that it is ready |
+| Merges the fix when all checks pass, so it reaches the test version | Look into the two warnings about **someone** who has cancelled or booked a lot. Claude never sees who it is, see [Misuse](misuse.md) |
+| Presses **Resolve** in Sentry when the fix is on live | What only you can, such as making a new key. Claude tells you how |
+
+You don't have to wait for the next look. Give Claude the link in the email, or the text, and ask what is wrong.
+
+**Remember Resolve** for what you handle yourself. Sentry emails once about each problem, and again only if a problem that was resolved comes back. If an old one is left open, you won't hear about it the next time.
+
+The looks are a scheduled task in the owner's Claude project. Ask Claude there to change how often it looks, or to stop. Those who run [their own copy](your-own-copy.md) don't get this, and have to look at the emails themselves.
 
 ## What is in a report
 
